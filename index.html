@@ -108,7 +108,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .writ .ty{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*4.4);line-height:1.2;font-weight:700;color:var(--pd)}.ty b{display:flex;align-items:center;gap:calc(var(--u)*.8);margin-left:calc(var(--u)*3)}.ty .in{margin:0 0 0 1px}
 .ru{display:block;width:100%;height:calc(var(--u)*3)}
 .eng{position:absolute;left:50%;transform:translate(-50%,-50%);color:#6b4415;pointer-events:none;filter:drop-shadow(0 .7px 0 #fffc)}
-.c .eng{top:calc(var(--u)*121);width:calc(var(--u)*36);opacity:.34}.writ .bx{isolation:isolate}.writ .eng{z-index:-1;top:calc(50% - var(--u)*1);width:calc(var(--u)*46);opacity:.24}.writ .eng.sl{width:calc(var(--u)*58)}.c .eng.sl{width:calc(var(--u)*37)}.ic.sl{width:1.6em;height:1.6em;margin:-.25em 0}.ic.sl [stroke]{stroke-width:7}
+.c .eng{top:calc(var(--u)*121);width:calc(var(--u)*36);opacity:.34}.writ .bx{isolation:isolate}.writ .eng{z-index:-1;top:calc(50% - var(--u)*1);width:calc(var(--u)*46);opacity:.24}.writ .eng.sl{width:calc(var(--u)*52)}.c .eng.sl{width:calc(var(--u)*37)}.ic.sl{width:1.5em;height:1.5em;margin:-.2em 0}.ic.sl [stroke]{stroke-width:7}
 .ic [stroke]{stroke-width:9}.ic{width:1.1em;height:1.1em;flex:none;display:block;fill:currentColor}
 .writ p{margin:0;font-size:calc(var(--u)*4.5);line-height:1.22;font-weight:500;text-wrap:balance}.writ.lng p{font-size:calc(var(--u)*4.2)}
 .writ .mi,.writ .wi{width:calc(var(--u)*17);bottom:calc(var(--u)*2);font-size:calc(var(--u)*13.5)}.writ .pg{font-size:calc(var(--u)*9.5);width:calc(var(--u)*17.5);bottom:calc(var(--u)*3.5)}
@@ -847,11 +847,11 @@ return {
  Inspiration:s('M50 92V56M50 56L22 34M50 56L78 34M50 56V28')+c(50,13,6)+c(14,26,6)+c(86,26,6)+s('M32 82L50 92L68 82'),
  Renewal:s('M50 92V46')+m(s('M50 66C68 66 84 54 82 36C80 20 60 20 60 34C60 44 72 44 71 36'))+c(50,30,5.5)+s('M30 92H70')} })();
 const sign=k=>SIGIL[k]?`<svg class="ic" viewBox="0 0 100 100" aria-hidden="true">${SIGIL[k]}</svg>`:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${SIGN[k]}"/></svg>`;
-/* the sigil of a card. Two or three principles share one circle, each with its slice, starting on the left and going clockwise */
+/* the sigil of a card. Two or three principles share one sigil, each with its slice of a circle that is not drawn, starting on the left and going clockwise */
 const CUT={2:[180,0],3:[210,-30,90]};
 const crest=(d,k)=>{ const p=d.p.split(' + '), n=p.length; if(n<2) return `<svg class="${k}" viewBox="0 0 100 100" aria-hidden="true">${SIGIL[p[0]]}</svg>`;
   const at=(a,r)=>`${q2(50+r*Math.cos(a*Math.PI/180))} ${q2(50+r*Math.sin(a*Math.PI/180))}`;
-  return `<svg class="${k} sl" viewBox="-6 -6 112 112" aria-hidden="true"><circle cx="50" cy="50" r="52" fill="none" stroke="currentColor" stroke-width="4"/>${p.map((x,i)=>{const [a,b]=at(CUT[n][i],3).split(' '); return `<g transform="translate(${q2(a-50)} ${q2(b-50)})"><g clip-path="url(#cut${n}${i})"><g transform="translate(50 50) scale(.84) translate(-50 -50)">${SIGIL[x]}</g></g></g>`}).join('')}<path d="${CUT[n].map((a,i)=>`M50 50L${at(n===2?a-90:a+60,52)}`).join('')}" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>` };
+  return `<svg class="${k} sl" viewBox="-3 -3 106 106" aria-hidden="true">${p.map((x,i)=>{const [a,b]=at(CUT[n][i],3).split(' '); return `<g transform="translate(${q2(a-50)} ${q2(b-50)})"><g clip-path="url(#cut${n}${i})">${SIGIL[x]}</g></g>`}).join('')}<path d="${CUT[n].map((a,i)=>`M50 50L${at(n===2?a-90:a+60,48)}`).join('')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>` };
 const engraved=d=>crest(d,'eng');
 const key=(b,k)=>b.replace('</button>',`<kbd>${k}</kbd></button>`);
 const btn=(l,a,k='',x='')=>`<button class="btn ${k}" data-a='${E(JSON.stringify(a))}' ${x}>${E(l).replace(/^Pay \d|\btap \d+/,m=>m+whole).replace(/\buse up (\d+|this)|^Use up.*/,m=>m+broken)}</button>`;
