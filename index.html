@@ -911,17 +911,21 @@ const writ=c=>kind(D(c))==='guildmaster'?`<div class="duo ${turned?'tu':''}" dat
 /* the front of a guildmaster is all picture: a golden trim that joins the corners, the cost in one of them, the name on a ribbon.
    FULL says which part of the wide picture the tall card shows; keep faces away from the cost at the top left */
 const FULL={avenor:'62%',corvane:'45%',maerith:'30%'};
-const trim=(()=>{ const m=2, soft=(d,w)=>line(d,w+.9,'#1a0f20a0')+line(d,w); // gold on a picture needs a thin dark edge
-  const sunny=(x,r)=>line(quarter(x,0,r),2,'#5a3a0c')+line(quarter(x,0,r),1.3)+dots(quarter(x,0,r+2.2),.9,2.27)+fan(x,0,r+3.6,r+6,94,176,12,.4,.45);
-  // around the cost: the gem's own outline, d wider on every side, in the same place as .fr .co; its edges run on into the trim
-  const X=8.8, hw=4.43, y0=2.76, y1=6.28, y2=14.2, y3=17.7, k=(y3-y2)/hw, v=Math.hypot(1,k), low=(d,x)=>y3+d*v-k*Math.abs(x-X), up=(d,x)=>y0-d*v+k*Math.abs(x-X), R=d=>X+hw+d, F=3.9, D=6.3;
+const trim=(()=>{ const K='#1a0f20b0', soft=(d,w)=>line(d,w+.9,K)+line(d,w); // gold on a picture needs a thin dark edge
+  // around the cost: the gem's own outline, F wider on every side, in the same place as .fr .co
+  const X=8.8, hw=4.43, y0=2.76, y1=6.28, y2=14.2, y3=17.7, k=(y3-y2)/hw, v=Math.hypot(1,k), low=(d,x)=>y3+d*v-k*Math.abs(x-X), up=(d,x)=>y0-d*v+k*Math.abs(x-X), R=d=>X+hw+d, F=3.9;
   const frame=`M${q2(X+(F*v-y0-.6)/k)} -.6L${R(F)} ${q2(up(F,R(F)))}V${q2(low(F,R(F)))}L${X} ${q2(low(F,X))}L-.6 ${q2(low(F,-.6))}`;
   const facets=line([[X+hw,y1,R(F),up(F,R(F))],[X+hw,y2,R(F),low(F,R(F))],[X,y3,X,low(F,X)],[X-hw,y2,X-hw-F,low(F,X-hw-F)]].map(p=>`M${q2(p[0])} ${q2(p[1])}L${q2(p[2])} ${q2(p[3])}`).join(''),.45);
-  const spark=(x,y,a,b,i)=>{ const e=i%2?1.6:2.7; return line(`M${q2(x)} ${q2(y)}L${q2(x+a*e)} ${q2(y+b*e)}`,.45)+dot(x+a*(e+1.2),y+b*(e+1.2),i%2?.3:.45) }, S=D+1.5;
-  const rays=[7.6,9.9,12.2,14.5].map((y,i)=>spark(R(S),y,1,0,i+1)).join('')+[2.2,4.4,6.6,8.8].map((t,i)=>spark(X+t,low(S,X+t),k/v,1/v,i)).join('')+[1.9].map((t,i)=>spark(X-t,low(S,X-t),-k/v,1/v,i)).join('');
-  const gem=soft(`M${q2(X+(F*v-y0+m)/k)} ${m}H78M${m} ${q2(low(F,m))}V111`,.8)+facets+line(frame,2,'#5a3a0c')+line(frame,1.3)+dots(`M77 ${m+2.6}H${q2(R(D))}V${q2(low(D,R(D)))}L${X} ${q2(low(D,X))}L${m+2.6} ${q2(low(D,m+2.6))}V58`,.9,2.4)+rays;
-  return orn('trm',100,140,gem+sunny(100,11)+star(95.6,4.4,2.6)
-    +both(f=>{ const x=f<0?m:100-m, i=x-f*2.6, t=22, bow=`M${x} 60.5A5 8.5 0 0 ${f<0?1:0} ${x} 77.5`; return (f<0?dots(`M${i} 80V110`,.9,2.4):soft(`M${x} ${t}V111`,.8)+dots(`M${i} ${t+1}V58M${i} 80V110`,.9,2.4))+line(bow,1.6,'#5a3a0c')+line(bow,1)+star(x-f*1.6,69,2)+soft(`M${50+f*14.5} ${140-m}H${50+f*21}`,.8) })) })();
+  // along the edges, e in from the card's edge: a fine line with three cut stones on every side; c is the slanted corner
+  const e=3.2, c=9, r=100-e, pt=(x,y)=>`<circle cx="${q2(x)}" cy="${q2(y)}" r=".42" fill="${G}" stroke="${K}" stroke-width=".7" paint-order="stroke"/>`;
+  const stone=(x,y,w,h)=>{ const o=`M${x-w} ${y}L${x} ${y-h}L${x+w} ${y}L${x} ${y+h}Z`; return `<path d="${o}" fill="#1a0f2066" stroke="${K}" stroke-width="1.5"/>`+line(o,.55)+line(w<h?`M${x-w} ${y}H${x+w}`:`M${x} ${y-h}V${y+h}`,.35) };
+  // up: a side at x=q, otherwise the top at y=q; the middle stone is the longest, a dot closes every piece of line
+  const side=(q,a,b,up)=>{ const at=t=>up?[q,t]:[t,q], cut=(t,l,w)=>stone(...at(t),...(up?[w,l]:[l,w])), g=(b-a)/4, m=up?[3.6,6]:[3.2,5.2]; let h='';
+    for(let i=0;i<4;i++){ const A=a+i*g+(i?(i===2?6:4.2):0), B=a+(i+1)*g-(i===3?0:i===1?6:4.2);
+      h+=soft(`M${at(A+1.6).map(q2).join(' ')}L${at(B-(i<3?1.6:0)).map(q2).join(' ')}`,.45)+pt(...at(A+.2))+(i<3?pt(...at(B-.2))+cut(a+(i+1)*g,m[i%2],i===1?1.9:1.4):'') }
+    return h };
+  return orn('trm',100,140,side(e,17.5,r-c)+side(e,19,110,1)+side(r,e+c,110,1)+soft(`M${r-c} ${e}L${r} ${e+c}`,.45)+soft(`M${r-c-4} ${e+3}H${r-c-1.2}L${r-3} ${e+c+1.2}V${e+c+4}`,.35)
+    +`<g transform="rotate(45 95.2 4.8)">${stone(95.2,4.8,3,1.5)}</g>`+facets+line(frame,2,'#5a3a0c')+line(frame,1.3)) })();
 function ribbon(n,sub){ const h=sub?16.6:12.4, y=40.4-h, z=Math.min(9.4,73/(n.length*.4)), W=Math.max(29,Math.min(41,n.length*z*.2+6)), box=`M${50-W} ${y}H${50+W}V${y+h}H${50-W}Z`, t=f=>`M${50+f*(W-4)} ${y+3}H${50+f*(W+7)}L${50+f*(W+3.4)} ${y+3+h/2}L${50+f*(W+7)} ${y+3+h}H${50+f*(W-4)}Z`;
   return orn('nam',100,60,both(f=>`<path d="${t(f)}" fill="#c9ad74" stroke="#5a3a0c" stroke-width="1.6"/>${line(t(f),.8)}<path d="M${50+f*W} ${y+h}L${50+f*(W-4)} ${y+h+3}V${y+h}Z" fill="#4a3110"/>`)
     +`<path d="${box}" fill="url(#parch)" stroke="#5a3a0c" stroke-width="2"/>`+line(box,1.2)+(n.length>16?'':both(f=>`<path d="M${50+f*(W-2.2)} ${y+h/2-1.5}l1.5 1.5l-1.5 1.5l-1.5 -1.5Z" fill="#a8741d"/>`))
