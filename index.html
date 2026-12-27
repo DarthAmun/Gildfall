@@ -864,18 +864,19 @@ const tint=(d,clip)=>{ const p=d.p.split(' + '), n=p.length, at=a=>`L${q2(60*Mat
 const ring=(r,a0=0,a1=360)=>{ const at=a=>`${q2(r*Math.cos(a*Math.PI/180))} ${q2(r*Math.sin(a*Math.PI/180))}`, m=(a0+a1)/2; return `M${at(a0)}A${r} ${r} 0 0 1 ${at(m)}A${r} ${r} 0 0 1 ${at(a1)}` };
 const burst=(n,R,r)=>'M'+Array.from({length:n*2},(_,i)=>{const a=(i/n-.5)*Math.PI, q=i%2?r:R; return `${q2(q*Math.cos(a))} ${q2(q*Math.sin(a))}`}).join('L')+'Z';
 const shape=(d,q)=>{ const w=1.7, edge=e=>line(e,w*1.6,'#5a3a0c')+line(e,w);
-  if(q==='Uncommon') return tint(d,'shC')+edge(ring(9.8)+'Z')+crest(d,0,0,12.8);
-  if(q==='Rare') return tint(d,'shD')+edge('M0 -13.4L13.4 0L0 13.4L-13.4 0Z')+line('M0 -10.9L10.9 0L0 10.9L-10.9 0Z',w*.35)+crest(d,0,0,11.6);
-  if(q==='Legendary') return `<path d="${burst(16,14.2,10)}" fill="${G}" stroke="#5a3a0c" stroke-width="${w*.6}" stroke-linejoin="round"/>`+tint(d,'shS')+edge(ring(8.8)+'Z')+crest(d,0,0,11.6);
+  if(q==='Uncommon') return tint(d,'shC')+edge(ring(9.8)+'Z')+crest(d,0,-1,12.4);
+  if(q==='Rare') return tint(d,'shD')+edge('M0 -13.4L13.4 0L0 13.4L-13.4 0Z')+line('M0 -10.9L10.9 0L0 10.9L-10.9 0Z',w*.35)+crest(d,0,-.8,11.6);
+  if(q==='Legendary') return `<path d="${burst(16,14.2,10)}" fill="${G}" stroke="#5a3a0c" stroke-width="${w*.6}" stroke-linejoin="round"/>`+tint(d,'shS')+edge(ring(8.8)+'Z')+crest(d,0,-.8,11.6);
   return tint(d,'shW')+edge('M-19 7.6L0 -12.5L19 7.6')+crest(d,0,.3,11.8) };
 const INK='#a8741d', ink=(d,w=.5)=>line(d,w,INK), blot=(x,y,r)=>`<circle cx="${q2(x)}" cy="${q2(y)}" r="${r}" fill="${INK}"/>`, lozenge=(x,y,r)=>`<path d="M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z" fill="${INK}"/>`;
 /* what surrounds the shape at the foot of a large card: more with every step */
 const pomp={
   Common:()=>'',
-  Uncommon:()=>`<path d="${ring(12.6,150,390)}" fill="none" stroke="${INK}" stroke-width=".9" stroke-linecap="round" stroke-dasharray="0 2.4"/>`+both(f=>ink(`M${f*13.6} 8.2H${f*19}`,.6)+blot(f*20.4,8.2,.8)),
-  Rare:()=>both(f=>[.34,.52,.7,.88].map((t,i)=>{ const x=f*13.4*t, y=-13.4*(1-t), a=2, b=a+(i%2?1.7:2.8), k=.707; return ink(`M${q2(x+f*a*k)} ${q2(y-a*k)}L${q2(x+f*b*k)} ${q2(y-b*k)}`)+blot(x+f*(b+1.2)*k,y-(b+1.2)*k,i%2?.4:.55) }).join('')+ink(`M${f*10} 6.6H${f*20}`,.6)+lozenge(f*14,6.6,1.7)+lozenge(f*18.4,6.6,1.1)),
-  Legendary:()=>`<g transform="translate(0 -5.4)">${both(f=>ink(`M${f*7} 13.2Q${f*17} 12.6 ${f*20.4} 2.5`,.6)+[[11.5,12.3,20],[15,10.4,38],[17.7,7.6,55],[19.5,4.6,68]].map(([x,y,a])=>[-1,1].map(k=>`<ellipse rx="2" ry=".9" fill="${INK}" transform="translate(${f*x} ${y}) rotate(${-f*(a+k*38)}) translate(${f*1.7} 0)"/>`).join('')).join(''))}</g>` };
-const SEAT={Common:29.6,Uncommon:26.6,Rare:26.4,Legendary:26.2};
+  Uncommon:()=>`<path d="${ring(12.6,150,390)}" fill="none" stroke="${INK}" stroke-width=".9" stroke-linecap="round" stroke-dasharray="0 2.4"/>`+both(f=>ink(`M${f*14.4} 4.4H${f*19}`,.6)+blot(f*20.4,4.4,.8)),
+  Rare:()=>both(f=>[.34,.52,.7,.88].map((t,i)=>{ const x=f*13.4*t, y=-13.4*(1-t), a=2, b=a+(i%2?1.7:2.8), k=.707; return ink(`M${q2(x+f*a*k)} ${q2(y-a*k)}L${q2(x+f*b*k)} ${q2(y-b*k)}`)+blot(x+f*(b+1.2)*k,y-(b+1.2)*k,i%2?.4:.55) }).join('')+ink(`M${f*12} 4.4H${f*21}`,.6)+lozenge(f*15.4,4.4,1.7)+lozenge(f*19.4,4.4,1.1)),
+  Legendary:()=>`<g transform="translate(0 -8.4)">${both(f=>ink(`M${f*7} 13.2Q${f*17} 12.6 ${f*20.4} 2.5`,.6)+[[11.5,12.3,20],[15,10.4,38],[17.7,7.6,55],[19.5,4.6,68]].map(([x,y,a])=>[-1,1].map(k=>`<ellipse rx="2" ry=".9" fill="${INK}" transform="translate(${f*x} ${y}) rotate(${-f*(a+k*38)}) translate(${f*1.7} 0)"/>`).join('')).join(''))}</g>` };
+// how low each shape sits: the card's edge cuts all but the triangle, never the sigil
+const SEAT={Common:29.6,Uncommon:29.4,Rare:29,Legendary:29.4};
 const wedge=d=>`<g transform="translate(50 ${SEAT[d.q]}) scale(.62)">${pomp[d.q]()}${shape(d,d.q)}</g>`;
 const key=(b,k)=>b.replace('</button>',`<kbd>${k}</kbd></button>`);
 const btn=(l,a,k='',x='')=>`<button class="btn ${k}" data-a='${E(JSON.stringify(a))}' ${x}>${E(l).replace(/^Pay \d|\btap \d+/,m=>m+whole).replace(/\buse up (\d+|this)|^Use up.*/,m=>m+broken)}</button>`;
