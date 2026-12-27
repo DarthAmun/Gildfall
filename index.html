@@ -59,6 +59,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 .c.ex{transform:rotate(7deg) scale(.95);filter:saturate(.35) brightness(.68)}
 .c.foe{box-shadow:0 0 0 2px var(--hot)}.c.can{box-shadow:0 0 0 3px var(--mint)}
 .c.s{width:44px;height:58px}.c.s .art{height:58px}.c.s .nm,.c.s .st,.c.s .kw,.c.s .at{display:none}
+.c .vl{position:absolute;right:0;bottom:0;background:#0009;color:#fff;font-size:12px;line-height:17px;font-weight:800;border-radius:6px 0 0 0;padding:0 4px}
 .c.bk{background:#4a2c5c;background-image:repeating-linear-gradient(45deg,#ffffff14 0 5px,transparent 5px 11px);border:3px solid var(--card)}
 .c.bk .co{display:none}.c.peek{border:3px dashed var(--soft);opacity:.95}
 /* bottom */
@@ -190,7 +191,7 @@ const Engine = (() => {
     return st;
   }
   function add(st,id,p,z){ const u=rid(); st.cards[u]={u,id,own:p,p,z,o:st.o++,ex:false,dmg:0,tm:0,mm:0,mw:0,prog:0,up:false}; }
-  function clean(c){ c.ex=false;c.dmg=c.tm=c.mm=c.mw=c.prog=0;c.up=false;delete c.s;delete c.l;delete c.on;delete c.sick }
+  function clean(c){ c.ex=false;c.dmg=c.tm=c.mm=c.mw=c.prog=0;c.up=false;delete c.s;delete c.l;delete c.on }
   // put(): the only place where cards change zones
   function put(st,c,z,x={}) {
     const leaving = inPlay(c) && !['dun','hall'].includes(z);
@@ -199,7 +200,7 @@ const Engine = (() => {
       if (D(k).s==='Gear' && c.z==='dun' && x.death) heir=party(st,c.s,c.own).find(q=>q!==c&&!x.dying?.includes(q.u));
       if (heir) { k.on=heir.u; say(st,`${D(heir).n} picks up ${D(k).n}.`) } else put(st,k,'grave');
     }
-    if (D(c).t==='Guildmaster' && leaving) { if(x.death) st.players[c.own].tax+=2; z='guild' }
+    if (D(c).t==='Guildmaster' && !['dun','hall','stack'].includes(z)) { if(leaving&&x.death) st.players[c.own].tax+=2; z='guild' }
     if (z==='dun'||z==='hall'){ const keep=inPlay(c); if(!keep){clean(c)} delete c.s;delete c.l }
     else clean(c);
     c.z=z; c.p=x.p??c.own; c.o=st.o++;
@@ -262,7 +263,7 @@ const Engine = (() => {
       const c=st.cards[it.u], cd=D(c);
       if(isCre(c)){ const pt=d.s!=null?party(st,d.s,p):[];
         if(pt.length&&pt.length<5){ put(st,c,'dun',{s:d.s,l:d.l||'f'}); c.ex=true; if(c.id==='wyrm') pt.forEach(q=>heal(st,q,99)); say(st,`${cd.n} joins the party at ${DUNGEONS[st.slots[d.s].id].n}.`) }
-        else { put(st,c,'hall'); c.sick=st.turnNo; if(it.veil) c.ex=true; say(st,`${cd.n} joins ${name(st,p)}’s hall.`) } return }
+        else { put(st,c,'hall'); c.ex=true; say(st,`${cd.n} joins ${name(st,p)}’s hall.`) } return }
       if(cd.t==='Relic'){
         if(cd.s==='Gear'){ const b=st.cards[d.u]; if(b&&inPlay(b)){put(st,c,'on',{on:b.u}); say(st,`${D(b).n} now carries ${cd.n}.`)} else put(st,c,'grave') }
         else if(cd.s==='Blueprint'){ put(st,c,'bp'); say(st,`${name(st,p)} builds ${cd.n}.`) }
@@ -363,14 +364,14 @@ const Engine = (() => {
     askpay(st,p,a){ if(!st.ask||st.ask.p!==p) return; const k=st.ask; st.ask=null; if(a.y&&pay(st,p,2)) say(st,`${name(st,p)} pays 2 to keep ${k.label}.`); else cancelItem(st,k.i); st.passes=[]; settle(st) },
     pack(st,p,a,c){ const pl=st.players[p]; if(p!==st.turn) return NEED_TURN; if(!c||c.z!=='hand'||c.own!==p) return; if(pl.packs>=1) return 'You already packed a supply this turn.'; pl.packs++; put(st,c,'sup'); say(st,`${name(st,p)} packs a supply.`) },
     go(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(st.stack.length) return BUSY; const sl=st.slots[a.s]; if(!sl||!c||c.own!==p||c.z!=='hall'||c.p!==p) return 'That creature is not in your hall.';
-      if(c.ex) return 'It is exhausted.'; if(c.sick===st.turnNo) return 'It arrived this turn.'; const pt=party(st,a.s,p); if(pt.length>=5) return 'A party has at most five creatures.';
+      if(c.ex) return 'It is exhausted.'; const pt=party(st,a.s,p); if(pt.length>=5) return 'A party has at most five creatures.';
       put(st,c,'dun',{s:a.s,l:a.l==='b'?'b':'f'}); if(sl.holder==null) sl.holder=p; if(c.id==='wyrm') pt.forEach(q=>heal(st,q,99));
       say(st,`${D(c).n} goes to ${DUNGEONS[sl.id].n}.`); if(c.id==='seer'&&sl.holder!==p) note(st,p,`Truthseer: tap one of ${name(st,sl.holder)}’s supplies to turn it face up.`) },
     home(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(!c||c.own!==p||!inPlay(c)) return; if(on(st,c.u).some(k=>k.id==='crown')) return 'The crown does not let it return home.';
       const fresh=c.z==='dun'&&st.slots[c.s].holder!==p; if(c.ex) return 'It is exhausted.'; put(st,c,'hall'); c.ex=!fresh; say(st,`${D(c).n} returns home.`) },
     line(st,p,a,c){ if(p!==st.turn) return 'You can only rearrange on your own turn.'; if(c&&c.own===p&&c.z==='dun') c.l=c.l==='f'?'b':'f' },
-    rest(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(!c||c.own!==p||c.z!=='hall'||c.ex||c.sick===st.turnNo) return 'It cannot rest right now.'; c.ex=true;c.dmg=0; say(st,`${D(c).n} rests and is healed.`) },
-    use(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(!c||c.own!==p||c.z!=='hall'||c.p!==p||!D(c).use) return; if(c.ex) return 'It is exhausted.'; if(c.sick===st.turnNo) return 'It arrived this turn.'; c.ex=true;
+    rest(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(!c||c.own!==p||c.z!=='hall'||c.ex) return 'It cannot rest right now.'; c.ex=true;c.dmg=0; say(st,`${D(c).n} rests and is healed.`) },
+    use(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(!c||c.own!==p||c.z!=='hall'||c.p!==p||!D(c).use) return; if(c.ex) return 'It is exhausted.'; c.ex=true;
       push(st,{k:'ab',e:c.id,from:c.u,by:p,d:a.d,label:`${D(c).n}’s ability`}) },
     avenor(st,p,a){ const pl=st.players[p]; if(p!==st.turn) return NEED_TURN; if(pl.deck!=='avenor') return; if(pl.gmUsed) return 'Already used this turn.'; const n=pl.path==='fall'?2:3;
       const r=party(st,a.s,p).filter(c=>!c.ex).sort((x,y)=>eff(st,x).m-eff(st,y).m); if(st.slots[a.s]?.holder!==p||r.length<n) return `You need ${n} ready creatures at one dungeon you hold.`;
@@ -381,7 +382,7 @@ const Engine = (() => {
     help(st,p,a,c){ if(p!==st.turn) return NEED_TURN; const r=st.cards[a.r]; if(!c||!r||c.own!==p||r.own!==p||c.s!==r.s||c.ex) return 'It cannot help right now.'; c.ex=true;r.prog++; if(r.prog>=D(r).r) push(st,{k:'ab',e:r.id,from:r.u,by:p,label:D(r).n}) },
     fulfil(st,p,a,c){ if(!c||c.own!==p||c.z!=='pro') return; push(st,{k:'ab',e:c.id,from:c.u,by:p,d:a.d,label:D(c).n}) },
     again(st,p,a){ const g=st.again; if(!g||g.p!==p) return; if(!pay(st,p,g.n)) return 'Not enough ready supplies.'; hurt(st,a.u,3); g.n++ },
-    raid(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(!c||c.own!==p||c.z!=='hall'||c.p!==p||!D(c).k.includes('Infiltrate')||c.ex||c.sick===st.turnNo||!st.players[a.p]||a.p===p) return 'It cannot raid right now.';
+    raid(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(!c||c.own!==p||c.z!=='hall'||c.p!==p||!D(c).k.includes('Infiltrate')||c.ex||!st.players[a.p]||a.p===p) return 'It cannot raid right now.';
       if(zone(st,'hall',a.p).some(q=>q.own===p)) return 'Only one of your infiltrators may be in that hall.'; put(st,c,'hall',{p:a.p}); say(st,`${D(c).n} sneaks into ${name(st,a.p)}’s hall.`) },
     duel(st,p,a,c){ if(p!==st.turn) return NEED_TURN; const t=st.cards[a.t]; if(!c||!t||c.own!==p||c.ex||c.z!=='hall'||t.z!=='hall'||c.p!==t.p||t.own===p) return 'It cannot attack that.'; c.ex=true; push(st,{k:'ab',e:'duel',from:c.u,by:p,d:{u:t.u},label:`${D(c).n} attacks ${D(t).n}`}) },
     attack(st,p,a){ if(p!==st.turn) return NEED_TURN; if(st.stack.length) return BUSY; const sl=st.slots[a.s]; if(!sl||sl.holder===p||sl.holder==null||!party(st,a.s,p).length) return; push(st,{k:'attack',s:a.s,by:p,label:`Attack on ${DUNGEONS[sl.id].n}`}); say(st,`${name(st,p)} attacks ${DUNGEONS[sl.id].n}.`) },
@@ -422,9 +423,11 @@ const Engine = (() => {
     put(st,c,'stack'); say(st,`${name(st,p)} ${veil?'unveils':'plays'} ${cd.n}.`);
     push(st,{k:'card',u:c.u,by:p,d,veil,label:cd.n}) }
 
+  const AFTER=['play','pack','rest','use','avenor','fuse','help','raid','duel','home'];
   function act(st,p,a){ if(!st||!a||!Object.hasOwn(acts,a.a)||!st.players[p]) return 'Unknown action.';
     if(st.winner!=null&&a.a!=='art') return 'The game is over.';
     if((st.fight||st.ask)&&!['order','hit','askpay','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
+    const top=st.stack[st.stack.length-1]; if(top&&top.by===p&&AFTER.includes(a.a)) return `${top.label} has not happened yet. ${st.solo?'Press “No answers, go on” first.':'Wait for your rivals first.'}`;
     const e=acts[a.a](st,p,a,typeof a.u==='string'&&Object.hasOwn(st.cards,a.u)?st.cards[a.u]:undefined); if(!e) sweep(st); return e }
 
   function view(st,p){
@@ -438,6 +441,7 @@ const Engine = (() => {
     v.slots=st.slots.map((s,i)=>s&&{...s,met:met(st,i),might:s.holder!=null?party(st,i,s.holder).reduce((a,c)=>a+eff(st,c).m,0):0});
     const t=st.stack[st.stack.length-1];
     v.waiting=t?st.players.map((_,q)=>q).filter(q=>q!==t.by&&!st.passes.includes(q)&&mayAnswer(st,q)):[];
+    v.pending=v.waiting.length>0; if(!st.solo){ v.waiting=v.waiting.filter(q=>q===p); delete v.passes }
     if(st.fight){ v.fight={...st.fight,A:split(st,st.fight,st.fight.a),D:split(st,st.fight,st.fight.d)} }
     return v }
   return {newGame,act,view,eff,_:{zone,party,put,sweep,draw}};
@@ -470,7 +474,7 @@ const Net = (() => {
 
   /* ---- host ---- */
   function host(me, saved, solo){
-    H={code:saved?.code||code(),seats:saved?.seats||[{name:str(me.name,18)||'Host',deck:okDeck(me.deck),tok:'host'}],st:saved?.st||null,undo:[],conns:{},solo};
+    H={code:saved?.code||code(),seats:saved?.seats||[{name:str(me.name,18)||'Host',deck:okDeck(me.deck),tok:'host'}],st:saved?.st||null,undo:[],conns:{},solo,since:0,held:{}};
     if(solo){ H.seats[0].name='Side one'; H.seats.push({name:'Side two',deck:me.deck==='avenor'?'corvane':'avenor',tok:'solo'}); start(); return }
     open(); push() }
   function open(){ if(!H||H.solo) return;
@@ -491,15 +495,23 @@ const Net = (() => {
     const i=H.seats.findIndex(s=>s.tok===c.seat); if(i<0) return;
     if(m.t==='ping') return c.send({t:'pong'});
     if(m.t==='act') run(i,m.a,c) }
-  function run(i,a,c){ if(!H.st) return; let e;
-    if(a?.a==='undo'){ if(!H.undo.length) e='Nothing to undo.'; else { H.st=JSON.parse(H.undo.pop()); H.st.log.push({i:++H.st.li+1e6,t:`${H.seats[i].name} takes back the last step.`}) } }
+  /* A quick "No answer" would tell the table that you had nothing. So every pass counts after PACE ms at the earliest. */
+  const PACE=2000;
+  function early(i,a){ if(H.solo||a?.a!=='pass'||!H.st.stack.length) return false;
+    const left=H.since+PACE-Date.now(); if(left<=0) return false;
+    if(!H.held[i]) H.held[i]=setTimeout(()=>{ if(H?.held[i]){ delete H.held[i]; run(i,{a:'pass'}) } },left);
+    push(); return true }
+  function opened(was){ const key=st=>st.stack.map(x=>x.i).join(); if(key(H.st)===key(was)) return;
+    H.since=Date.now(); Object.values(H.held).forEach(clearTimeout); H.held={} }
+  function run(i,a,c){ if(!H.st||early(i,a)) return; let e;
+    if(a?.a==='undo'){ if(!H.undo.length) e='Nothing to undo.'; else { const now=JSON.stringify(H.st); H.st=JSON.parse(H.undo.pop()); opened(JSON.parse(now)); H.st.log.push({i:++H.st.li+1e6,t:`${H.seats[i].name} takes back the last step.`}) } }
     else { const was=JSON.stringify(H.st); try{ e=Engine.act(H.st,i,a) }catch(x){ console.error(x); e='That did not work.' }
-      if(e) H.st=JSON.parse(was); else { if(H.solo&&H.st.turn!==JSON.parse(was).turn) H.look=null; H.undo.push(was); if(H.undo.length>25) H.undo.shift() } }
+      if(e) H.st=JSON.parse(was); else { if(H.solo&&H.st.turn!==JSON.parse(was).turn) H.look=null; opened(JSON.parse(was)); H.undo.push(was); if(H.undo.length>25) H.undo.shift() } }
     if(e){ c?c.send({t:'err',m:e}):cb.err(e); if(!c) return } push() }
   function lobby(){ return {t:'lobby',code:H.code,seats:H.seats.map(s=>({name:s.name,deck:s.deck,on:s.tok==='host'||!!H.conns[s.tok]}))} }
   function push(){ if(!H) return; const L=lobby();
-    H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:Engine.view(H.st,i)}) }catch{} });
-    const me=H.solo?(H.look??H.st?.turn??0):0; cb.lobby({...L,you:me,host:true,solo:H.solo}); if(H.st) cb.state(Engine.view(H.st,me));
+    H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:{...Engine.view(H.st,i),held:!!H.held[i]}}) }catch{} });
+    const me=H.solo?(H.look??H.st?.turn??0):0; cb.lobby({...L,you:me,host:true,solo:H.solo}); if(H.st) cb.state({...Engine.view(H.st,me),held:!H.solo&&!!H.held[me]});
     if(!H.solo) store.set('host',{code:H.code,seats:H.seats,st:H.st,at:Date.now()}) }
   function start(){ H.st=Engine.newGame(H.seats,store.get('art')||{}); H.st.solo=!!H.solo; H.undo=[]; push() }
 
@@ -547,7 +559,7 @@ function card(c,o={}){ const f=c.own!==V.me;
   if(c.hid) return `<button class="c bk ${o.s?'s':''} ${c.ex?'ex':''}" data-u="${c.u}" aria-label="Face-down supply${c.ex?', exhausted':''}"></button>`;
   const d=D(c), e=c.e, h=c.hint, g=on(c.u).length;
   return `<button class="c ${o.s?'s':''} ${c.ex?'ex':''} ${o.foe?'foe':''} ${o.peek?'peek':''} ${o.can?'can':''}" data-u="${c.u}" aria-label="${E(d.n)}${e?`, ${e.m} might, ${e.w-c.dmg} will`:''}${c.ex?', exhausted':''}">${art(c)}<span class="nm">${E(d.n.split(',')[0])}</span>
-  ${['hand','guild'].includes(c.z)?`<span class="co">${c.cost??d.c}</span>`:''}${g?`<span class="kw">+${g} card${g>1?'s':''}</span>`:''}<span class="at">${[...d.k,d.v?'Veiled '+d.v:''].filter(Boolean).map((k,i,a)=>a.length>1&&k.startsWith('Veiled')?'V'+d.v:k).join(', ')}</span>
+  ${['hand','guild'].includes(c.z)?`<span class="co">${c.cost??d.c}</span>`:''}${o.s&&d.v?`<span class="vl">V${d.v}</span>`:''}${g?`<span class="kw">+${g} card${g>1?'s':''}</span>`:''}<span class="at">${[...d.k,d.v?'Veiled '+d.v:''].filter(Boolean).map((k,i,a)=>a.length>1&&k.startsWith('Veiled')?'V'+d.v:k).join(', ')}</span>
   ${e?`<span class="st"><i>${e.m}</i><i class="${c.dmg?'hurt':''}">${e.w-c.dmg}</i></span>`:d.r?`<span class="st"><i>${c.prog||0}/${d.r}</i></span>`:''}</button>` }
 
 /* ---- screens ---- */
@@ -571,10 +583,10 @@ function lobby(){ const link=location.protocol.startsWith('http')?location.href.
   <div>${L.seats.map((s,i)=>`<div class="seat"><b>${E(s.name)}${i===L.you?' (you)':''}</b><span>${E(CARDS[DECKS[s.deck].gm].n.split(/,| the/)[0])}${s.on?'':' · away'}</span></div>`).join('')}</div>
   <div class="row">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${btn('Leave',{x:'leave'})}</div></main>` }
 
-function guild(p){ const pl=V.players[p], m=p===V.me, sup=zone('sup',p), hall=zone('hall',p), bp=zone('bp',p), pro=zone('pro',p), gm=zone('guild',p), gr=zone('grave',p);
+function guild(p){ const pl=V.players[p], m=p===V.me, sup=zone('sup',p), hall=zone('hall',p).sort((a,b)=>(D(b).t==='Guildmaster')-(D(a).t==='Guildmaster')), bp=zone('bp',p), pro=zone('pro',p), gm=[...zone('guild',p),...zone('stack',p).filter(cre)], gr=zone('grave',p);
   return `<section class="guild ${V.turn===p?'turn':''}"><div class="gh"><h3>${E(pl.name)}</h3><span class="lab">${m?'':`Hand ${pl.handN} · Deck ${pl.deckN} `}<button class="btn sm" data-a='{"x":"grave","p":${p}}'>Grave ${gr.length}</button>${m?` <button class="btn sm" data-a='{"x":"deck"}'>Deck ${pl.deckN}</button>`:''}</span><span class="pr">${pl.prestige}/${GOAL}<span class="wide"> prestige</span></span></div>
-  <div class="lab">Hall</div><div class="zr" data-k="h${p}">${[...gm,...hall,...bp,...pro].map(c=>card(c,{foe:c.own!==p,peek:c.z==='guild'})).join('')}</div>
-  <div class="lab">Supplies: ${pl.readyN} of ${sup.length} ready</div>${sup.length?`<div class="zr" data-k="s${p}">${sup.map(c=>m&&!c.up?card(c,{s:1,peek:1}):card(c,{s:1})).join('')}</div>`:''}</section>` }
+  <div class="lab">Hall</div><div class="zr" data-k="h${p}">${[...gm,...hall,...bp,...pro].map(c=>card(c,{foe:c.own!==p,peek:c.z==='guild'||c.z==='stack'})).join('')}</div>
+  <div class="lab">Supplies: ${pl.readyN} of ${sup.length} ready${m&&sup.length?`, ${sup.filter(c=>D(c).v).length} Veiled`:''}</div>${sup.length?`<div class="zr" data-k="s${p}">${sup.map(c=>m&&!c.up?card(c,{s:1,peek:1}):card(c,{s:1})).join('')}</div>`:''}</section>` }
 function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl.id], hold=sl.holder, seats=[...new Set(party(s).map(c=>c.own))].sort((a,b)=>(b===hold)-(a===hold)), site=zone('dun').filter(c=>c.s===s&&!cre(c));
   const mineHere=seats.includes(V.me)&&hold!==V.me;
   return `<section class="dun"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'><span class="f">${E(d.n)}</span><span class="pt f" aria-label="${d.pr} prestige">${d.pr}</span><small>${E(d.trial)}</small></button>
@@ -582,13 +594,13 @@ function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl
   ${seats.length?seats.map(p=>{const pt=party(s,p); return `<div class="pt2"><span class="lab">${E(nm(p))} ${p===hold?'holds':'is attacking'} · ${pt.reduce((a,c)=>a+c.e.m,0)} might</span>${['f','b'].map(l=>{const q=pt.filter(c=>c.l===l); return q.length?`<div class="ln"><span class="lab">${l==='f'?'Front':'Back'}</span><div class="zr" data-k="d${s}${p}${l}">${q.map(c=>card(c,{foe:p!==V.me})).join('')}</div></div>`:''}).join('')}</div>`}).join(''):`<div class="vac">Empty. Whoever goes in holds it.</div>`}
   ${site.length?`<div class="pt2"><div class="zr">${site.map(c=>card(c)).join('')}</div></div>`:''}
   ${mineHere&&mine()&&!V.stack.length?`<div style="padding:8px 10px">${btn('Attack now',{a:'attack',s},'hot')}</div>`:''}</section>` }
-function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=V.waiting.includes(V.me)||(L?.solo&&V.waiting.length>0);
+function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=(V.waiting.includes(V.me)&&!V.held)||(L?.solo&&V.waiting.length>0);
   const can=c=>mine()&&!V.fight&&c.cost<=me.readyN;
   const top=V.stack[V.stack.length-1];
   return `<div id="t"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}</header>
   <main class="board" data-k="b"><div class="rivals" style="--r:${rv.length}">${rv.map(guild).join('')}</div><div class="duns" style="--n:${V.slots.filter(Boolean).length||1}">${V.slots.map((_,s)=>dungeon(s)).join('')}</div>${guild(V.me)}</main>
   <footer class="foot">${status?`<div class="note">${E(status)}</div>`:''}${me.note&&me.note.i>noteSeen?`<div class="note"><span>${E(me.note.t)}</span>${btn('OK',{x:'note',i:me.note.i},'sm')}</div>`:''}
-  ${top?`<div class="stack"><ol reversed>${[...V.stack].reverse().map(i=>`<li>${E(i.label)} <span style="font-weight:500">(${E(nm(i.by))})</span></li>`).join('')}</ol><div class="row">${wait?btn(L?.solo?'No answers, go on':'No answer',{a:'pass'},'go'):`<span>Waiting for ${E(V.waiting.map(nm).join(', '))}</span>`}${wait&&(mine()||zone('sup',V.me).some(c=>D(c).v))?`<span>or tap ${mine()?'a card':'a veiled supply'} to answer</span>`:''}</div></div>`:''}
+  ${top?`<div class="stack"><ol reversed>${[...V.stack].reverse().map(i=>`<li>${E(i.label)} <span style="font-weight:500">(${E(nm(i.by))})</span></li>`).join('')}</ol><div class="row">${wait?btn(L?.solo?'No answers, go on':'No answer',{a:'pass'},'go'):`<span>${V.held?'No answer from you. ':''}Waiting for answers…</span>`}${wait&&top.by===V.me?'<span>or switch side to answer</span>':wait&&(mine()||zone('sup',V.me).some(c=>D(c).v))?`<span>or tap ${mine()?'a card':'a veiled supply'} to answer</span>`:''}</div></div>`:''}
   ${V.again&&V.again.p===V.me?`<div class="note"><span>Say it again?</span>${btn(`3 damage for ${V.again.n}`,{x:'again'},'sm')}</div>`:''}
   <div class="act"><span class="msg soft">${E(V.log[V.log.length-1]?.t||'')}</span>${V.winner!=null?btn('Leave',{x:'leave'}):mine()&&!top?btn('End turn',{a:'end'},'go'):''}</div>
   <div class="hand"><div class="zr" data-k="hand">${zone('hand',V.me).map(c=>card(c,{can:can(c)})).join('')||'<span class="soft" style="align-self:center">Your hand is empty.</span>'}</div></div></footer></div>` }
@@ -614,9 +626,9 @@ function options(c){ const o=[], d=c.hid?null:D(c), my=c.own===V.me, t=mine(), A
   if(c.z==='sup'){ if(my&&d.v&&top&&top.by!==V.me) A(`Unveil for ${d.v}`,{x:'way',u:c.u,v:'unveil'},'go'); if(my&&t&&V.players[V.me].deck==='corvane'&&d.t==='Creature') A(`Fuse for ${V.players[V.me].fuse}`,{x:'fuse',u:c.u}); if(my&&t&&!c.up) A('Turn face up',{a:'flip',u:c.u});
     if(my){T(c.ex?'Ready':'Exhaust',{a:'ex',u:c.u});T('Consume',{a:'to',u:c.u,z:'grave'});T('To hand',{a:'to',u:c.u,z:'hand'})} }
   if(inPlay(c)){
-    if(my&&t&&c.z==='hall'&&c.p===V.me){ V.slots.forEach((s,i)=>{if(s&&!c.ex) A(s.holder!=null&&s.holder!==V.me?`Attack ${dn(i)}`:`Go to ${dn(i)}`,{x:'go',u:c.u,s:i},'go')}); if(d.use) A('Use hall ability',{x:'use',u:c.u}); if(c.dmg) A('Rest and heal',{a:'rest',u:c.u});
-      if(d.k.includes('Infiltrate')) V.players.forEach((p,i)=>i!==V.me&&A(`Raid ${p.name}’s hall`,{a:'raid',u:c.u,p:i})) }
-    if(my&&t&&c.z==='hall') zone('hall',c.p).filter(x=>x.own!==V.me&&cre(x)).forEach(x=>(c.p===V.me||x.own===c.p)&&A(`Fight ${D(x).n}`,{a:'duel',u:c.u,t:x.u},'hot'));
+    if(my&&t&&c.z==='hall'&&c.p===V.me){ V.slots.forEach((s,i)=>{if(s&&!c.ex) A(s.holder!=null&&s.holder!==V.me?`Attack ${dn(i)}`:`Go to ${dn(i)}`,{x:'go',u:c.u,s:i},'go')}); if(d.use&&!c.ex) A('Use hall ability',{x:'use',u:c.u}); if(c.dmg&&!c.ex) A('Rest and heal',{a:'rest',u:c.u});
+      if(d.k.includes('Infiltrate')&&!c.ex) V.players.forEach((p,i)=>i!==V.me&&A(`Raid ${p.name}’s hall`,{a:'raid',u:c.u,p:i})) }
+    if(my&&t&&c.z==='hall'&&!c.ex) zone('hall',c.p).filter(x=>x.own!==V.me&&cre(x)).forEach(x=>(c.p===V.me||x.own===c.p)&&A(`Fight ${D(x).n}`,{a:'duel',u:c.u,t:x.u},'hot'));
     if(my&&t&&(c.z==='dun'||c.p!==V.me)){ if(c.z==='dun') A(c.l==='f'?'Move to the back line':'Move to the front line',{a:'line',u:c.u}); zone('dun').filter(x=>x.s===c.s&&x.own===V.me&&D(x).s==='Ritual').forEach(r=>A(`Help ${D(r).n}`,{a:'help',u:c.u,r:r.u})); A('Return home',{a:'home',u:c.u}) }
     if(c.id==='avenor'&&my){ if(t) mySlots().forEach(s=>A(`Ritual at ${dn(s)}`,{a:'avenor',s})); if(V.claimedAny&&!V.players[V.me].path){A('Stay true',{a:'path',v:'true'});A('Fall',{a:'path',v:'fall'})} }
     T('+1 damage',{a:'dmg',u:c.u,n:1});T('−1 damage',{a:'dmg',u:c.u,n:-1});T(c.ex?'Ready':'Exhaust',{a:'ex',u:c.u});T('+1 might',{a:'mod',u:c.u,k:'m',n:1});T('−1 might',{a:'mod',u:c.u,k:'m',n:-1});T('+1 will',{a:'mod',u:c.u,k:'w',n:1});T('−1 will',{a:'mod',u:c.u,k:'w',n:-1});T('To the hall',{a:'to',u:c.u,z:'hall'});T('To the graveyard',{a:'to',u:c.u,z:'grave'});T('To hand',{a:'to',u:c.u,z:'hand'}) }
@@ -634,7 +646,7 @@ function sheet(){
   if(S.k==='deck') return wrap(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='dun'){ const d=DUNGEONS[V.slots[S.s]?.id]; if(!d) return ''; return wrap(`<h2>${E(d.n)}</h2><p style="margin:0"><b>Trial:</b> ${E(d.trial)}.</p>${d.haz?`<p style="margin:0"><b>Hazard:</b> ${E(d.haz)}.</p>`:''}<p style="margin:0"><b>Prestige:</b> ${d.pr}</p><p style="margin:0"><b>Loot:</b> ${E(d.loot)}.</p>${btn('Close',{x:'close'})}`) }
   if(S.k==='more') return wrap(`<h2>Room ${E(L?.code||'')}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('How a turn works',{x:'help'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
-  if(S.k==='help') return wrap(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Players without ready supplies are skipped.</p><p style="margin:0">Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
+  if(S.k==='help') return wrap(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Everyone with a ready supply is asked, whether or not they hold an answer, and a quick No answer only counts after two seconds. So neither the question nor the speed gives anything away. Players without ready supplies are skipped.</p><p style="margin:0">Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
   if(c.hid) return wrap(`<h2>A face-down supply</h2><p class="soft" style="margin:0">It belongs to ${E(nm(c.own))}.</p><div class="opts">${o.map(x=>btn(...x)).join('')}</div>${btn('Close',{x:'close'})}`);
   const d=D(c), att=on(c.u);
