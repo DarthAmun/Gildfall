@@ -64,7 +64,12 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .writ.site .pn{font-size:calc(var(--u)*13.5);bottom:calc(var(--u)*1.5)}
 .writ.site{--w:min(520px,100vw - 32px);--u:calc(var(--w)/140);height:auto;min-height:calc(var(--u)*100);border-radius:calc(var(--u)*5)}.writ.site .ar{flex:1 0 calc(var(--u)*56)}.site .top{height:calc(var(--u)*24)}.writ.site .sun{height:calc(var(--u)*36.4);bottom:calc(var(--u)*-1.4)}
 .writ.site .bx{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 14px;align-items:center;text-align:left;padding:10px 16px 12px}.site .tt{display:grid;gap:5px;justify-items:center;text-align:center}.sheet .site h2{font-size:clamp(27px,8vw,38px);line-height:.92}.site .ty{font-size:14px}.site .tx{display:grid;gap:4px;border-left:1.5px dotted #a8741d;padding-left:14px}.writ.site p{font-size:clamp(14px,3.9vw,16.5px);line-height:1.22;text-wrap:wrap}.site p b{color:var(--pd)}
-.met{background:var(--foil);color:#2a1608;font-weight:800;padding:4px 12px;font-size:15px}
+.met{position:relative;display:flex;align-items:center;gap:12px;background:var(--foil);color:#2a1608;font-weight:500;padding:7px 14px;font-size:15px;line-height:1.2;border:solid #5a3a0c;border-width:1px 0}.met .pls{flex:none;font-size:34px;line-height:1}
+.dun.claim{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 26px #f3d27c90;animation:claim 2.2s ease-in-out infinite}.dun.risk{box-shadow:0 0 0 3px var(--gold),0 0 0 6px #96280f,0 0 26px #f3d27c90}.dun.risk .met{border-bottom:4px solid #96280f}
+@keyframes claim{50%{filter:brightness(1.14)}}
+.shut{background:#7a1f12;color:#fff3dc;font-weight:700;padding:6px 14px;font-size:15px;line-height:1.2}
+.soon{fill:#f3d27c;fill-opacity:.55;stroke-opacity:1;animation:soon 1.1s ease-in-out infinite alternate}@keyframes soon{to{fill-opacity:.1}}
+.sn{background:var(--foil);color:#2a1608;border-radius:9px;padding:0 8px;font-size:16px;line-height:22px}
 .pt2{padding:6px 10px 4px}.pt2+.pt2{border-top:2px dashed var(--hot)}
 .ln{display:grid;grid-template-columns:44px 1fr;align-items:center}
 .vac{padding:14px 12px;color:var(--soft)}
@@ -279,7 +284,7 @@ const Engine = (() => {
     return {m:Math.max(0,m),w};
   }
   function met(st,s){ const sl=st.slots[s]; if(!sl||sl.holder==null) return false; const p=sl.holder;
-    if(sl.id==='peaks') return party(st,s,p).reduce((a,c)=>a+eff(st,c).m,0)>=12;
+    if(sl.id==='peaks') return party(st,s,p).reduce((a,c)=>a+eff(st,c).m-c.tm,0)>=12; // might for this turn only is gone when you claim
     if(sl.id==='academy') return !zone(st,'hand',p).length;
     if(sl.id==='court') return new Set(zone(st,'sup',p).filter(c=>c.up).map(c=>D(c).c)).size>=4;
     if(sl.id==='barrow') return zone(st,'grave',p).filter(isCre).length>=4; }
@@ -402,6 +407,9 @@ const Engine = (() => {
     sweep(st) }
 
   /* ---------- turns ---------- */
+  // the gate that closes when the round ends without a claim. Nothing closes while a party is clearing a trial
+  function closing(st){ if(st.round<4||st.quiet<1||st.claimedNow||st.slots.some((x,i)=>x&&met(st,i))) return -1;
+    return st.slots.reduce((o,x,i)=>x&&(o<0||x.open<st.slots[o].open)?i:o,-1) }
   function closeSlot(st,s,claimer){ const sl=st.slots[s];
     for(const c of all(st).filter(c=>c.z==='dun'&&c.s===s)) if(c.z==='dun') put(st,c,'grave',{death:claimer==null&&isCre(c)});
     st.slots[s]=st.pool.length?{id:st.pool.pop(),open:st.opened++,holder:null}:null; return sl }
@@ -409,20 +417,22 @@ const Engine = (() => {
     for(const c of all(st)) c.tm=0;
     st.turn=(st.turn+1)%st.players.length; st.turnNo++; st.again=null;
     if(st.turn===st.first){
-      if(st.round>=4){ st.quiet=st.claimedNow?0:st.quiet+1;
-        if(st.quiet>=2){ st.quiet=0; let o=-1; st.slots.forEach((x,i)=>{if(x&&(o<0||x.open<st.slots[o].open))o=i});
-          if(o>=0){ say(st,`No claims for two rounds. The gate to ${DUNGEONS[st.slots[o].id].n} closes with everyone inside.`); closeSlot(st,o,null) } } }
+      const o=closing(st); if(st.round>=4) st.quiet=st.claimedNow?0:st.quiet+1;
+      if(o>=0){ st.quiet=0; const dg=DUNGEONS[st.slots[o].id].n, lost=st.slots[o].holder!=null;
+        say(st,`No claims for two rounds. The gate to ${dg} closes${lost?' with everyone inside':''}. Nobody gets its prestige.`);
+        st.big={i:++st.li,t:`The gate to ${dg} closes`,s:`Two rounds without a claim. ${lost?'The party inside is lost, and nobody':'Nobody'} gets its prestige.`}; closeSlot(st,o,null) }
       st.claimedNow=false; st.round++ }
     const p=st.turn, pl=st.players[p]; Object.assign(pl,{fused:0,disc:0,packs:0,gmUsed:false});
     for(const c of all(st)) if(c.own===p) c.ex=false;
     say(st,`${name(st,p)}’s turn.`);
     const won=st.slots.map((x,s)=>s).filter(s=>st.slots[s]&&st.slots[s].holder===p&&met(st,s));
-    for(const s of won){ const inf=zone(st,'bp',p).some(c=>c.id==='infirmary'); const sl=closeSlot(st,s,p), dg=DUNGEONS[sl.id];
+    const gain=[]; for(const s of won){ const inf=zone(st,'bp',p).some(c=>c.id==='infirmary'); const sl=closeSlot(st,s,p), dg=DUNGEONS[sl.id];
       pl.prestige+=dg.pr; pl.claimed.push(sl.id); st.claimedAny=st.claimedNow=true;
-      say(st,`${name(st,p)} claims ${dg.n} for ${dg.pr} prestige.`); st.big={i:++st.li,t:`${name(st,p)} claims ${dg.n}`,s:`+${dg.pr} prestige`};
+      say(st,`${name(st,p)} claims ${dg.n} for ${dg.pr} prestige.`);
       if(sl.id==='peaks') draw(st,p,1); if(sl.id==='academy') draw(st,p,2); if(sl.id==='court') topSupply(st,p,2);
-      const t=[]; if(sl.id==='barrow') t.push('Loot: return a creature from your graveyard to your hand.'); if(inf) t.push('Infirmary: return one of the creatures that stayed behind from your graveyard to your hall.');
+      gain.push(dg); const t=[]; if(sl.id==='barrow') t.push('Loot: return a creature from your graveyard to your hand.'); if(inf) t.push('Infirmary: return one of the creatures that stayed behind from your graveyard to your hall.');
       if(t.length) note(st,p,t.join(' ')) }
+    if(gain.length) st.big={i:++st.li,t:`${name(st,p)} claims ${gain.map(d=>d.n).join(' and ')}`,s:`+${gain.reduce((a,d)=>a+d.pr,0)} prestige, now ${pl.prestige} of ${GOAL}`};
     if(pl.prestige>=GOAL) st.winner=p;
     else if(!st.slots.some(Boolean)){ const mx=Math.max(...st.players.map(x=>x.prestige)); st.winner=pl.prestige===mx&&won.length?p:st.players.findIndex(x=>x.prestige===mx) }
     if(st.winner!=null) say(st,`${name(st,st.winner)} wins with ${st.players[st.winner].prestige} prestige.`);
@@ -512,6 +522,7 @@ const Engine = (() => {
       v.cards[c.u]=see?{...c}:{u:c.u,own:c.own,p:c.p,z:c.z,o:c.o,ex:c.ex,hid:1};
       if(see&&isCre(c)) v.cards[c.u].e=eff(st,c); if(see&&c.own===p&&['hand','guild'].includes(c.z)) v.cards[c.u].cost=cost(st,p,c); }
     v.slots=st.slots.map((s,i)=>s&&{...s,met:met(st,i),might:s.holder!=null?party(st,i,s.holder).reduce((a,c)=>a+eff(st,c).m,0):0});
+    v.closing=closing(st);
     const t=st.stack[st.stack.length-1];
     v.waiting=t?st.players.map((_,q)=>q).filter(q=>q!==t.by&&!st.passes.includes(q)&&mayAnswer(st,q)):[];
     v.pending=v.waiting.length>0; if(!st.solo){ v.waiting=v.waiting.filter(q=>q===p); delete v.passes }
@@ -709,13 +720,15 @@ function lobby(){ const link=location.protocol.startsWith('http')?location.href.
   <div class="row mid">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${btn('Leave',{x:'leave'})}</div></main>` }
 
 function guild(p){ const pl=V.players[p], m=p===V.me, sup=zone('sup',p), hall=zone('hall',p).sort((a,b)=>(D(b).t==='Guildmaster')-(D(a).t==='Guildmaster')), bp=zone('bp',p), pro=zone('pro',p), gm=[...zone('guild',p),...zone('stack',p).filter(cre)], gr=zone('grave',p);
-  return `<section class="guild ${V.turn===p?'turn':''}"><div class="gh"><h3>${E(pl.name)}</h3><span class="lab">${m?'':`Hand ${pl.handN} · Deck ${pl.deckN} `}<button class="btn sm" data-a='{"x":"grave","p":${p}}'>Grave ${gr.length}</button>${m?` <button class="btn sm" data-a='{"x":"deck"}'>Deck ${pl.deckN}</button>`:''}</span><span class="pr"><span class="wide stars">${Array.from({length:GOAL},(_,i)=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q10 10 20 10 10 10 10 20 10 10 0 10 10 10 10 0Z" fill="${i<pl.prestige?'#f3d27c':'none'}" stroke="#d9b05a" stroke-opacity="${i<pl.prestige?1:.55}" stroke-width="1.6"/></svg>`).join('')}</span><span>${pl.prestige}/${GOAL}<span class="wide"> prestige</span></span></span></div>
+  const soon=V.slots.reduce((a,s)=>a+(s?.met&&s.holder===p?DUNGEONS[s.id].pr:0),0);
+  return `<section class="guild ${V.turn===p?'turn':''}"><div class="gh"><h3>${E(pl.name)}</h3><span class="lab">${m?'':`Hand ${pl.handN} · Deck ${pl.deckN} `}<button class="btn sm" data-a='{"x":"grave","p":${p}}'>Grave ${gr.length}</button>${m?` <button class="btn sm" data-a='{"x":"deck"}'>Deck ${pl.deckN}</button>`:''}</span><span class="pr"><span class="wide stars">${Array.from({length:GOAL},(_,i)=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path class="${i>=pl.prestige&&i<pl.prestige+soon?'soon':''}" d="M10 0Q10 10 20 10 10 10 10 20 10 10 0 10 10 10 10 0Z" fill="${i<pl.prestige?'#f3d27c':'none'}" stroke="#d9b05a" stroke-opacity="${i<pl.prestige?1:.55}" stroke-width="1.6"/></svg>`).join('')}</span><span>${pl.prestige}/${GOAL}<span class="wide"> prestige</span></span>${soon?`<span class="sn" aria-label="${soon} prestige about to be claimed">+${soon}</span>`:''}</span></div>
   <div class="lab">Hall</div><div class="zr" data-k="h${p}">${[...gm,...hall,...bp,...pro].map(c=>card(c,{foe:c.own!==p,peek:c.z==='guild'||c.z==='stack'})).join('')}</div>${m&&mine()&&!V.stack.length&&hall.some(c=>c.own===p)&&hall.some(c=>c.own!==p)?`<div>${btn('Fight in your hall now',{a:'attack',h:p},'hot')}</div>`:''}
   <div class="lab">Supplies: ${pl.readyN} of ${sup.length} ready${m&&sup.length?`, ${sup.filter(c=>D(c).v).length} Veiled`:''}</div>${sup.length?`<div class="zr" data-k="s${p}">${sup.map(c=>m&&!c.up?card(c,{s:1,peek:1}):card(c,{s:1})).join('')}</div>`:''}</section>` }
 function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl.id], hold=sl.holder, seats=[...new Set(party(s).map(c=>c.own))].sort((a,b)=>(b===hold)-(a===hold)), site=zone('dun').filter(c=>c.s===s&&!cre(c));
   const mineHere=seats.includes(V.me)&&hold!==V.me;
-  return `<section class="dun"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'><span class="side"><span class="ar"><span class="art">${pic(sl.id)}</span>${SIDE(18)}<span class="pn" aria-label="${d.pr} prestige">${d.pr}</span></span><span class="f"><i>${E(d.n)}</i></span></span><small><b>Trial</b>${E(d.trial)}</small></button>
-  ${sl.met?`<div class="met">${E(nm(hold))} is clearing the trial</div>`:''}
+  const me=hold===V.me, soon=me?'You claim it at the start of your next turn.':`${nm(hold??0)} claims it at the start of their next turn.`;
+  return `<section class="dun ${sl.met?'claim':''} ${sl.met&&!me?'risk':''}"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'><span class="side"><span class="ar"><span class="art">${pic(sl.id)}</span>${SIDE(18)}<span class="pn" aria-label="${d.pr} prestige">${d.pr}</span></span><span class="f"><i>${E(d.n)}</i></span></span><small><b>Trial</b>${E(d.trial)}</small></button>
+  ${sl.met?`<div class="met" role="status"><span class="pls f">+${d.pr}</span><span><b>${me?'You are':E(nm(hold))+' is'} clearing the trial</b><br>${E(soon)}${me?'':' Stop them before that!'}</span></div>`:V.closing===s?`<div class="shut">This gate closes when the round ends, unless someone is clearing a trial by then.${seats.length?' The party inside would be lost.':''}</div>`:''}
   ${seats.length?seats.map(p=>{const pt=party(s,p); return `<div class="pt2"><span class="lab">${E(nm(p))} ${p===hold?'holds':'is attacking'} · ${pt.reduce((a,c)=>a+c.e.m,0)} might</span>${['f','b'].map(l=>{const q=pt.filter(c=>c.l===l); return q.length?`<div class="ln"><span class="lab">${l==='f'?'Front':'Back'}</span><div class="zr" data-k="d${s}${p}${l}">${q.map(c=>card(c,{foe:p!==V.me})).join('')}</div></div>`:''}).join('')}</div>`}).join(''):`<div class="vac">Empty. Whoever goes in holds it.</div>`}
   ${site.length?`<div class="pt2"><div class="zr">${site.map(c=>card(c)).join('')}</div></div>`:''}
   ${mineHere&&mine()&&!V.stack.length?`<div style="padding:8px 10px">${btn('Attack now',{a:'attack',s},'hot')}</div>`:''}</section>` }
@@ -771,7 +784,7 @@ function sheet(){
   if(S.k==='deck') return paper(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='dun'){ const d=DUNGEONS[V.slots[S.s]?.id]; if(!d) return ''; const id=V.slots[S.s].id; return wrap(`<div class="writ site ${id}"><div class="ar"><span class="art">${pic(id)}</span>${TOPS}${SIDE(16,1)}<span class="pn" aria-hidden="true">${d.pr}</span></div><div class="bx"><div class="tt"><h2>${E(d.n)}</h2><div class="ty">Dungeon, ${d.pr} prestige</div></div><div class="tx"><p><b>Trial.</b> ${E(d.trial)}.</p>${d.haz?`<p><b>Hazard.</b> ${E(d.haz)}.</p>`:''}<p><b>Loot.</b> ${E(d.loot)}.</p></div></div></div>${btn('Close',{x:'close'})}`) }
   if(S.k==='more') return paper(`<h2>Room ${E(L?.code||'')}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('How a turn works',{x:'help'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
-  if(S.k==='help') return paper(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">Rivals who share a dungeon or a hall always fight. Exhausted creatures fight too, with 1 less might. Attacking exhausts your party after the fight. If both sides survive, the attackers go home. If a rival is in your hall on your turn, play or bring home as many creatures as you like. The fight starts when you press Fight in your hall now or End turn. Raiders go home after every fight, even if they won.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Everyone with a ready supply is asked, whether or not they hold an answer, and a quick No answer only counts after two seconds. So neither the question nor the speed gives anything away. Players without ready supplies are skipped.</p><p style="margin:0">Costs are gems. A whole gem means you tap a supply, and it is ready again on your next turn. A gem broken in two means the supply is used up and goes to your graveyard or into play. A tapped supply lies sideways with an empty gem. Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
+  if(S.k==='help') return paper(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic. A dungeon that is about to be claimed glows gold.</p><p style="margin:0">From round 4 on, two rounds without a claim close the oldest gate with everyone inside, and nobody gets its prestige. No gate closes while a party is clearing a trial.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">Rivals who share a dungeon or a hall always fight. Exhausted creatures fight too, with 1 less might. Attacking exhausts your party after the fight. If both sides survive, the attackers go home. If a rival is in your hall on your turn, play or bring home as many creatures as you like. The fight starts when you press Fight in your hall now or End turn. Raiders go home after every fight, even if they won.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Everyone with a ready supply is asked, whether or not they hold an answer, and a quick No answer only counts after two seconds. So neither the question nor the speed gives anything away. Players without ready supplies are skipped.</p><p style="margin:0">Costs are gems. A whole gem means you tap a supply, and it is ready again on your next turn. A gem broken in two means the supply is used up and goes to your graveyard or into play. A tapped supply lies sideways with an empty gem. Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
   if(c.hid) return paper(`<h2>A face-down supply</h2><p class="soft" style="margin:0">It belongs to ${E(nm(c.own))}.</p><div class="opts">${o.map(x=>btn(...x)).join('')}</div>${btn('Close',{x:'close'})}`);
   const d=D(c), att=on(c.u);
