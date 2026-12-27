@@ -804,6 +804,8 @@ const SIDE=(r,sky)=>orn('sun',140,26*1.4,sun(70,35,r)+fan(70,35,r+3.6,r+7,-172,-
 /* what tells the card types apart. y is the height of the gold edge in the drawing, r the size of the emblem */
 const dot=(x,y,r)=>`<circle cx="${q2(x)}" cy="${q2(y)}" r="${r}" fill="${G}"/>`, both=f=>[1,-1].map(f).join(''), dark=(d,o=.85)=>`<path fill="var(--pd)" fill-opacity="${o}" d="${d}"/>`;
 const kind=d=>d.t.toLowerCase();
+/* a guildmaster's name in two parts: "Avenor, Keeper of the Long Watch", but also "Corvane the Unfinished" */
+const named=d=>{ const m=kind(d)==='guildmaster'&&d.n.match(/^(.+?)(?:, | (?=the ))(.+)$/); return m?[m[1],m[2][0].toUpperCase()+m[2].slice(1)]:[d.n] };
 const rim=(k,y,w)=>{ const d=k==='spell'?`M0 ${y}Q50 ${y-14} 100 ${y}`:k==='relic'?`M0 ${y}H24L30 ${y-6}H70L76 ${y}H100`:`M0 ${y}H100`; return line(d,w*1.45,'#5a3a0c')+line(d,w) };
 const gear=(x,y,r,n=9)=>{ let d=`M${x-r} ${y}`; for(let i=0;i<n;i++) [[.18,r],[.28,r*1.17],[.72,r*1.17],[.82,r]].forEach(([t,R])=>{const a=Math.PI*(1+(i+t)/n); d+=`L${q2(x+R*Math.cos(a))} ${q2(y+R*Math.sin(a))}`}); return d+`L${x+r} ${y}` };
 const emblem={
@@ -901,7 +903,7 @@ function card(c,o={}){
   const tags=[...d.k,c.org!=null?'Levied':'',g?`+${g} card${g>1?'s':''}`:''].filter(Boolean).map(E); if(d.ph!=null&&(cost||c.z==='pro')) tags.push(omen(c.z==='pro'?c.cost??d.ph:d.ph));
   const q=(x,f)=>`<path fill="${f}" d="${quarter(x,34,27)}L${x} 34Z"/>${line(quarter(x,34,27),4,'#5a3a0c')}${line(quarter(x,34,27),2.4)}`;
   return `<button class="${cls}" style="${col(c)}" data-u="${c.u}" aria-label="${label}${cost?`, cost: ${says(c.cost??d.c,d.eat)}`:''}${c.ex?', exhausted':''}"><span class="ar">${art(c)}${orn('',100,36,(kind(d)!=='creature'?emblem[kind(d)](34,kind(d)==='guildmaster'?19:17):cost?'':sun(50,34,11)+fan(50,34,3,7,-160,-20,6,1,.8))+(e||d.r?q(0,'#96280f'):'')+(e?q(100,c.dmg?'#dc2a2a':'#1d5a40'):'')+rim(kind(d),34,3.4))}
-  ${e?`<span class="mi">${e.m}</span><span class="wi">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}${cost?`<span class="co">${price(c.cost??d.c,d.eat)}</span>`:''}</span><span class="nm ${cost?'lo':''}"><span>${E(d.n.split(',')[0])}</span></span>${tags.length?`<span class="tags">${tags.map(t=>`<i>${t}</i>`).join('')}</span>`:''}</button>` }
+  ${e?`<span class="mi">${e.m}</span><span class="wi">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}${cost?`<span class="co">${price(c.cost??d.c,d.eat)}</span>`:''}</span><span class="nm ${cost?'lo':''}"><span>${E(named(d)[0])}</span></span>${tags.length?`<span class="tags">${tags.map(t=>`<i>${t}</i>`).join('')}</span>`:''}</button>` }
 /* the whole card, with its rules, as it is right now */
 let turned=false; // guildmasters lie on the side you looked at last
 const TURN=()=>turned?'Show the picture':'Read the rules';
@@ -918,9 +920,9 @@ function ribbon(n,sub){ const h=sub?16.6:12.4, y=40.4-h, z=Math.min(9.4,73/(n.le
     +`<path d="${box}" fill="url(#parch)" stroke="#5a3a0c" stroke-width="2"/>`+line(box,1.2)+(n.length>16?'':both(f=>`<path d="M${50+f*(W-2.2)} ${y+h/2-1.5}l1.5 1.5l-1.5 1.5l-1.5 -1.5Z" fill="#a8741d"/>`))
     +`<text x="50" y="${y+(sub?9.1:9.3)}" text-anchor="middle" font-family="'Grenze Gotisch',serif" font-weight="600" font-size="${q2(z)}" fill="var(--pd)"><tspan font-size="${q2(z*1.3)}" fill="var(--pc)">${E(n[0])}</tspan>${E(n.slice(1))}</text>`
     +(sub?`<text x="50" y="${y+13.9}" text-anchor="middle" font-family="'Alegreya Sans',sans-serif" font-weight="700" font-size="4.3" fill="#5a4426">${E(sub)}</text>`:'')) }
-const front=c=>{ const d=D(c), [n,sub]=d.n.split(', '), e=c.e, m=e?e.m:d.m, w=e?e.w-c.dmg:d.w;
+const front=c=>{ const d=D(c), [n,sub]=named(d), e=c.e, m=e?e.m:d.m, w=e?e.w-c.dmg:d.w;
   return `<div class="writ k-guildmaster fr" role="group" aria-label="${E(d.n)}" style="${col(c)}"><div class="ar">${art(c,1).replace(/object-position:[^;"]*/,`object-position:${FULL[c.id]||'50%'} 0`)}${trim}<span class="co" role="img" aria-label="Cost: ${says(c.cost??d.c,d.eat)}">${price(c.cost??d.c,d.eat)}</span></div>${ribbon(n,sub)}${base(d,1,m,w,c.dmg,'guildmaster')}<span class="mi" role="img" aria-label="${m} might">${m}</span><span class="wi" role="img" aria-label="${w} will">${w}</span></div>` };
-function face(c,side=''){ const d=D(c), e=c.e, [n,sub]=d.n.split(', '), m=e?e.m:d.m, w=e?e.w-c.dmg:d.w, st=m!=null, lng=d.x.length+(WHEN[d.on]||'').length+d.k.reduce((n,k)=>n+KEYWORDS[k].length+k.length,0)>108;
+function face(c,side=''){ const d=D(c), e=c.e, [n,sub]=named(d), m=e?e.m:d.m, w=e?e.w-c.dmg:d.w, st=m!=null, lng=d.x.length+(WHEN[d.on]||'').length+d.k.reduce((n,k)=>n+KEYWORDS[k].length+k.length,0)>108;
   return `<div class="writ k-${kind(d)} ${lng?'lng':''} ${side}" style="${col(c)}"><div class="ar">${art(c,1)}${side==='bk'?'':TOP(kind(d))}${SUN(side==='bk'?15:19,kind(d))}<span class="co" role="img" aria-label="Cost: ${says(c.cost??d.c,d.eat)}">${price(c.cost??d.c,d.eat)}</span></div><div class="bx ${st||d.r?'st':''}"><h2>${E(n)}${sub?`<small>${E(sub)}</small>`:''}</h2><div class="ty">${E(d.t)}, ${E(d.s)}${d.h?`<svg class="hm" viewBox="0 0 100 100" role="img" aria-label="Home:"><path d="${P.Blueprint}"/></svg>${E(d.h)}`:''}</div>${RULE}
   <div class="say">${d.k.map(k=>`<p><b>${k}.</b> <i>${E(KEYWORDS[k])}</i></p>`).join('')}${d.x?`<p>${gems(E(d.x))}</p>`:''}${d.ph!=null?`<p><b class="ph">Ruse <span role="img" aria-label="${d.ph}">${gem(d.ph,64)}</span></b>: ${E(WHEN[d.on])}.</p>`:''}</div></div>${base(d,1,st||d.r,st,c.dmg,kind(d))}
   ${st?`<span class="mi" role="img" aria-label="${m} might">${m}</span><span class="wi" role="img" aria-label="${w} will">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}</div>` }
@@ -928,7 +930,7 @@ function face(c,side=''){ const d=D(c), e=c.e, [n,sub]=d.n.split(', '), m=e?e.m:
 const site=id=>{const d=DUNGEONS[id]; return `<span class="side"><span class="ar"><span class="art">${pic(id)}</span>${SIDE(18)}<span class="pn" aria-label="${d.pr} prestige">${d.pr}</span></span><span class="f"><i>${E(d.n)}</i></span></span>`};
 const siteWrit=id=>{const d=DUNGEONS[id]; return `<div class="writ site ${id}"><div class="ar"><span class="art">${pic(id)}</span>${TOPS}${SIDE(16,1)}<span class="pn" aria-hidden="true">${d.pr}</span></div><div class="bx"><div class="tt"><h2>${E(d.n)}</h2><div class="ty">Dungeon, ${d.pr} prestige</div></div><div class="tx"><p><b>Trial.</b> ${E(d.trial)}.</p>${d.haz?`<p><b>Hazard.</b> ${E(d.haz)}.</p>`:''}<p><b>Loot.</b> ${E(d.loot)}.</p></div></div></div>`};
 /* a supply that was just used up, shown for a moment */
-const goneCard=c=>{const h=card({...c,hid:0,z:'x',ex:false},{s:1}).replace(/<span class="gm">.*?<\/svg><\/span>/,'').replace(/<(\/?)button/g,'<$1div').replace(/ data-u="[^"]*"/,''); return `<div class="gone" role="status"><div class="two">${h}${h}<div class="big" style="${col(c)}">${broken}</div></div><b>${E(D(c).n.split(',')[0])} is used up</b></div>`};
+const goneCard=c=>{const h=card({...c,hid:0,z:'x',ex:false},{s:1}).replace(/<span class="gm">.*?<\/svg><\/span>/,'').replace(/<(\/?)button/g,'<$1div').replace(/ data-u="[^"]*"/,''); return `<div class="gone" role="status"><div class="two">${h}${h}<div class="big" style="${col(c)}">${broken}</div></div><b>${E(named(D(c))[0])} is used up</b></div>`};
 
 /* ---- screens ---- */
 function render(){ const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
@@ -1010,13 +1012,13 @@ const waiting=()=>!!V&&!V.fight&&!V.ask&&V.stack.length>0&&(L?.solo?V.waiting.le
 const omens=()=>V.stack.at(-1)?.by===V.me?[]:zone('pro',V.me);
 function answer(top){ const solo=L?.solo, my=omens();
   return `<div class="ans">${key(btn(solo?'No answers, go on':'No answer',{a:'pass'},'go'),'N')}${solo?'':key(btn('No answer this turn',{a:'pass',t:1}),'T')}
-  ${my.map((c,i)=>{ const ok=c.fit&&c.cost<=V.players[V.me].readyN; return key(btn(`${D(c).n.split(',')[0]}: ${!c.fit?'not now':c.cost?`tap ${c.cost}`:'free'}`,{x:'way',u:c.u,v:'spring'},ok?'hot':'',ok?'':'disabled'),i+1) }).join('')}</div>
+  ${my.map((c,i)=>{ const ok=c.fit&&c.cost<=V.players[V.me].readyN; return key(btn(`${named(D(c))[0]}: ${!c.fit?'not now':c.cost?`tap ${c.cost}`:'free'}`,{x:'way',u:c.u,v:'spring'},ok?'hot':'',ok?'':'disabled'),i+1) }).join('')}</div>
   ${top.by===V.me?'<span>Or switch side to answer.</span>':mine()?'<span>Or tap a card in your hand to answer.</span>':''}` }
 
 /* ---- choices for a tapped card ---- */
 const mySlots=()=>V.slots.map((x,s)=>s).filter(s=>V.slots[s]&&V.slots[s].holder!=null&&party(s,V.me).length);
 const dn=s=>DUNGEONS[V.slots[s].id].n;
-const creOpt=(f,mk)=>Object.values(V.cards).filter(c=>inPlay(c)&&f(c)).map(c=>({l:`${D(c).n.split(',')[0]} ${c.e.m}/${c.e.w-c.dmg} · ${c.own===V.me?'yours':nm(c.own)}, ${c.z==='dun'?dn(c.s):'hall'}`,a:mk(c)}));
+const creOpt=(f,mk)=>Object.values(V.cards).filter(c=>inPlay(c)&&f(c)).map(c=>({l:`${named(D(c))[0]} ${c.e.m}/${c.e.w-c.dmg} · ${c.own===V.me?'yours':nm(c.own)}, ${c.z==='dun'?dn(c.s):'hall'}`,a:mk(c)}));
 const sites=x=>V.slots.map((_,s)=>s).filter(s=>V.slots[s]&&!(x.z==='dun'&&x.s===s)&&party(s,x.own).length<5); // where a creature can be moved
 const TITLE={burn:'Use up which supply?',summons:'Move which creature?',borrowed:'Who loses 3 might?',bury:'Kill which creature?'};
 function ways(c,verb){ const base={a:verb,u:c.u}, go=d=>({...base,d}), d=D(c), hit=verb==='spring'&&V.stack.at(-1)?.k==='attack'?V.stack.at(-1):null;
@@ -1081,7 +1083,7 @@ function fight(){ const f=V.fight, inIt=V.me===f.a||V.me===f.d; const r=V.me===f
   if(!inIt) return `<div class="veil"><div class="sheet paper">${corners}<h2>Fight ${E(at(f))}</h2>${RULE}<p>${E(nm(f.a))} attacks ${E(nm(f.d))}.</p></div></div>`;
   return `<div class="veil"><div class="sheet paper" role="dialog" aria-modal="true" data-k="fight">${corners}<h2>Fight ${E(at(f))}</h2>${RULE}<div><b>You deal ${r.n} to ${E(nm(foe))}</b>${!done&&r.out.length>1?'<div class="soft">Tap a creature to finish it first.</div>':''}</div>${list(r,!done&&r.out.length>1)}<div><b>${E(nm(foe))} deals ${o.n} to you</b></div>${list(o)}${done?`<p class="soft" style="margin:0">Waiting for ${E(nm(foe))}.</p>${L?.solo?btn(`Decide for ${nm(foe)}`,{x:'look',p:foe},'go'):''}`:btn('Deal damage',{a:'hit'},'hot')}</div></div>` }
 function ask(){ if(V.ask.k==='seer') return paper(`<h2>Truthseer</h2><p style="margin:0">Turn one of ${E(nm(V.ask.foe))}’s ruses face up.</p><div class="opts">${zone('pro',V.ask.foe).filter(c=>c.hid).map((c,i)=>btn(`Ruse ${i+1}`,{a:'seer',u:c.u})).join('')}</div>`);
-  if(V.ask.k==='save') return paper(`<h2>Who returns?</h2><p style="margin:0">You claim ${E(dn(V.ask.s))}. Your Infirmary brings one creature back to your hall as it is, with its gear, fused cards and wounds. The others stay behind.</p><div class="opts">${party(V.ask.s,V.me).filter(c=>!V.ask.keep.includes(c.u)).map(c=>btn(`${D(c).n.split(',')[0]} ${c.e.m}/${c.e.w-c.dmg}${on(c.u).length?`, with ${on(c.u).map(x=>D(x).n).join(', ')}`:''}`,{a:'save',u:c.u})).join('')}</div>`);
+  if(V.ask.k==='save') return paper(`<h2>Who returns?</h2><p style="margin:0">You claim ${E(dn(V.ask.s))}. Your Infirmary brings one creature back to your hall as it is, with its gear, fused cards and wounds. The others stay behind.</p><div class="opts">${party(V.ask.s,V.me).filter(c=>!V.ask.keep.includes(c.u)).map(c=>btn(`${named(D(c))[0]} ${c.e.m}/${c.e.w-c.dmg}${on(c.u).length?`, with ${on(c.u).map(x=>D(x).n).join(', ')}`:''}`,{a:'save',u:c.u})).join('')}</div>`);
   return paper(`<h2>Pay 2?</h2><p style="margin:0">Empty Hands cancels ${E(V.ask.label)} unless you pay 2.</p><div class="opts">${btn('Pay 2',{a:'askpay',y:1},'go')}${btn('Let it be cancelled',{a:'askpay',y:0})}</div>`) }
 
 /* ---- input ---- */
@@ -1097,7 +1099,7 @@ function local(a){ const c=V?.cards[a.u]; fail='';
     grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, help(){S={k:'help'};render()},
     way(){ const n=c.id==='burn'?0:D(c).eat||0, got=a.eat||[]; if(got.length<n) return choose(`Use up which supply? ${got.length+1} of ${n}`,zone('sup',V.me).filter(x=>!got.includes(x.u)).map(x=>({l:`${D(x).n}${x.ex?' (tapped)':''}`,a:{...a,eat:[...got,x.u]}})),'You have too few supplies.');
       choose(TITLE[c.id]||D(c).n,ways(c,a.v).map(o=>n?{...o,a:{...o.a,d:{...o.a.d,eat:got}}}:o),'There is no target for it right now.')},
-    move(){const x=V.cards[a.w]; choose(`Move ${D(x).n.split(',')[0]} to`,sites(x).map(s=>({l:`${dn(s)}${V.slots[s].holder==null?', empty':V.slots[s].holder===x.own?', joins the party':`, fights ${nm(V.slots[s].holder)}`}`,a:{a:a.v,u:a.u,d:{u:a.w,s}}})))},
+    move(){const x=V.cards[a.w]; choose(`Move ${named(D(x))[0]} to`,sites(x).map(s=>({l:`${dn(s)}${V.slots[s].holder==null?', empty':V.slots[s].holder===x.own?', joins the party':`, fights ${nm(V.slots[s].holder)}`}`,a:{a:a.v,u:a.u,d:{u:a.w,s}}})))},
     lend(){choose('Who gains 3 might?',creOpt(x=>x.own===V.me,x=>({a:a.v,u:a.u,d:{u:a.w,t:x.u}})))},
     levy(){choose('Levy who? They join your hall, exhausted',V.levy.map(u=>({l:`${D(V.cards[u]).n} ${D(V.cards[u]).m}/${D(V.cards[u]).w} · ${V.cards[u].own===V.me?'yours':nm(V.cards[u].own)}`,a:{a:'levy',u}})),'Nobody died this turn whom you could levy.')},
     go(){S={k:'pick',title:dn(a.s),o:[{l:'Front line',a:{a:'go',u:a.u,s:a.s,l:'f'}},{l:'Back line',a:{a:'go',u:a.u,s:a.s,l:'b'}}]};render()},
