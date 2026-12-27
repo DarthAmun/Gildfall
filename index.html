@@ -160,7 +160,7 @@ const CARDS = {
   blade: {n:'Parrying Blade', p:'Loyalty', c:2, v:1, t:'Relic', s:'Gear', k:[], x:'The bearer has +1 might and +2 will.'},
   oath: {n:'Oath of a Hundred Hands', p:'Loyalty', c:2, t:'Spell', s:'Ritual', r:5, k:[], x:'Put the top two cards of your deck into play as supplies.'},
   rally: {n:'Rally the Line', p:'Loyalty', c:3, v:2, t:'Spell', s:'Sorcery', k:[], x:'Creatures in one of your parties have +1 might this turn. Heal 2 damage from each of them.'},
-  infirmary: {n:'Infirmary', p:'Loyalty', c:3, t:'Relic', s:'Blueprint', k:[], x:'When you claim a dungeon, one of your creatures there returns to your hall instead of being discarded.'},
+  infirmary: {n:'Infirmary', p:'Loyalty', c:3, t:'Relic', s:'Blueprint', k:[], x:'When you claim a dungeon, one of your creatures there returns to your hall as it is, instead of being discarded.'},
 
   archivist: {n:'Hall Archivist', p:'Wisdom', c:2, t:'Creature', s:'Elf', h:'Mage Academy', m:1, w:3, k:[], use:1, x:'Exhaust in your hall: draw a card, then put a card from your hand on the bottom of your deck.'},
   scout: {n:'Longbow Scout', p:'Wisdom', c:2, t:'Creature', s:'Elf', h:'Barrow Fields', m:3, w:3, k:['Ranged'], x:''},
@@ -426,15 +426,24 @@ const Engine = (() => {
     for(const c of all(st)) if(c.own===p) c.ex=false;
     say(st,`${name(st,p)}’s turn.`);
     const won=st.slots.map((x,s)=>s).filter(s=>st.slots[s]&&st.slots[s].holder===p&&met(st,s));
-    const gain=[]; for(const s of won){ const inf=zone(st,'bp',p).some(c=>c.id==='infirmary'); const sl=closeSlot(st,s,p), dg=DUNGEONS[sl.id];
-      pl.prestige+=dg.pr; pl.claimed.push(sl.id); st.claimedAny=st.claimedNow=true;
+    claims(st,{p,won,gain:[],keep:[]}) }
+  /* Claims one dungeon after the other. With an Infirmary it stops and asks who returns, before anything is discarded. */
+  function claims(st,q){ const p=q.p, pl=st.players[p];
+    while(q.won.length){ const s=q.won[0], pt=party(st,s,p).filter(c=>!q.keep.includes(c.u));
+      const beds=zone(st,'bp',p).filter(c=>c.id==='infirmary').length-q.keep.length;
+      if(beds>0&&pt.length>beds){ st.ask={...q,k:'save',s}; say(st,`${name(st,p)} chooses who returns from ${DUNGEONS[st.slots[s].id].n}.`); return }
+      if(beds>0) q.keep.push(...pt.map(c=>c.u));
+      for(const u of q.keep){ put(st,st.cards[u],'hall'); say(st,`${D(st.cards[u]).n} returns to the hall from the Infirmary.`) }
+      q.won.shift(); q.keep=[];
+      const sl=closeSlot(st,s,p), dg=DUNGEONS[sl.id];
+      pl.prestige+=dg.pr; pl.claimed.push(sl.id); st.claimedAny=st.claimedNow=true; q.gain.push(sl.id);
       say(st,`${name(st,p)} claims ${dg.n} for ${dg.pr} prestige.`);
       if(sl.id==='peaks') draw(st,p,1); if(sl.id==='academy') draw(st,p,2); if(sl.id==='court') topSupply(st,p,2);
-      gain.push(dg); const t=[]; if(sl.id==='barrow') t.push('Loot: return a creature from your graveyard to your hand.'); if(inf) t.push('Infirmary: return one of the creatures that stayed behind from your graveyard to your hall.');
-      if(t.length) note(st,p,t.join(' ')) }
+      if(sl.id==='barrow') note(st,p,'Loot: return a creature from your graveyard to your hand.') }
+    const gain=q.gain.map(id=>DUNGEONS[id]);
     if(gain.length) st.big={i:++st.li,t:`${name(st,p)} claims ${gain.map(d=>d.n).join(' and ')}`,s:`+${gain.reduce((a,d)=>a+d.pr,0)} prestige, now ${pl.prestige} of ${GOAL}`};
     if(pl.prestige>=GOAL) st.winner=p;
-    else if(!st.slots.some(Boolean)){ const mx=Math.max(...st.players.map(x=>x.prestige)); st.winner=pl.prestige===mx&&won.length?p:st.players.findIndex(x=>x.prestige===mx) }
+    else if(!st.slots.some(Boolean)){ const mx=Math.max(...st.players.map(x=>x.prestige)); st.winner=pl.prestige===mx&&gain.length?p:st.players.findIndex(x=>x.prestige===mx) }
     if(st.winner!=null) say(st,`${name(st,st.winner)} wins with ${st.players[st.winner].prestige} prestige.`);
     draw(st,p,2) }
 
@@ -444,7 +453,9 @@ const Engine = (() => {
     play(st,p,a,c){ if(!c||c.own!==p||!['hand','guild'].includes(c.z)) return 'That card is not in your hand.'; if(p!==st.turn) return 'On a rival’s turn you can only unveil supplies.'; return cast(st,p,c,a.d,false) },
     unveil(st,p,a,c){ if(!c||c.own!==p||c.z!=='sup'||!D(c).v) return 'That supply has no Veiled.'; const t=st.stack[st.stack.length-1]; if(!t||t.by===p) return 'You can only unveil as an answer to a rival.'; return cast(st,p,c,a.d,true) },
     pass(st,p){ if(!st.stack.length) return; if(!st.passes.includes(p)) st.passes.push(p); if(st.solo) st.soloGo=true; settle(st) },
-    askpay(st,p,a){ if(!st.ask||st.ask.p!==p) return; const k=st.ask; st.ask=null; if(a.y&&pay(st,p,2)) say(st,`${name(st,p)} pays 2 to keep ${k.label}.`); else cancelItem(st,k.i); st.passes=[]; settle(st) },
+    askpay(st,p,a){ if(!st.ask||st.ask.p!==p||st.ask.k) return; const k=st.ask; st.ask=null; if(a.y&&pay(st,p,2)) say(st,`${name(st,p)} pays 2 to keep ${k.label}.`); else cancelItem(st,k.i); st.passes=[]; settle(st) },
+    save(st,p,a,c){ const q=st.ask; if(q?.k!=='save'||q.p!==p||!c||c.own!==p||!isCre(c)||c.z!=='dun'||c.s!==q.s||q.keep.includes(c.u)) return 'Choose one of your creatures there.';
+      st.ask=null; claims(st,{p,won:q.won,gain:q.gain,keep:[...q.keep,c.u]}); settle(st) },
     pack(st,p,a,c){ const pl=st.players[p]; if(p!==st.turn) return NEED_TURN; if(!c||c.z!=='hand'||c.own!==p) return; if(pl.packs>=1) return 'You already packed a supply this turn.'; pl.packs++; put(st,c,'sup'); say(st,`${name(st,p)} packs a supply.`) },
     go(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(st.stack.length) return BUSY; const sl=st.slots[a.s]; if(!sl||!c||c.own!==p||c.z!=='hall'||c.p!==p) return 'That creature is not in your hall.';
       if(c.ex) return 'It is exhausted.'; const pt=party(st,a.s,p); if(pt.length>=5) return 'A party has at most five creatures.';
@@ -509,7 +520,7 @@ const Engine = (() => {
   const AFTER=['play','pack','rest','use','avenor','fuse','help','raid','home','attack'];
   function act(st,p,a){ if(!st||!a||!Object.hasOwn(acts,a.a)||!st.players[p]) return 'Unknown action.';
     if(st.winner!=null&&a.a!=='art') return 'The game is over.';
-    if((st.fight||st.ask)&&!['order','hit','askpay','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
+    if((st.fight||st.ask)&&!['order','hit','askpay','save','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
     const top=st.stack[st.stack.length-1]; if(top&&top.by===p&&AFTER.includes(a.a)) return `${top.label} has not happened yet. ${st.solo?'Press “No answers, go on” first.':'Wait for your rivals first.'}`;
     const e=acts[a.a](st,p,a,typeof a.u==='string'&&Object.hasOwn(st.cards,a.u)?st.cards[a.u]:undefined); if(!e){ sweep(st); if(clash(st)) settle(st) } return e }
 
@@ -808,7 +819,8 @@ function fight(){ const f=V.fight, inIt=V.me===f.a||V.me===f.d; const r=V.me===f
   const list=(x,tap)=>`<div class="hits">${x.out.map(h=>{const c=V.cards[h.u]; return `<${tap?'button':'div'} class="hit" ${tap?`data-hit="${h.u}"`:''}><b>${E(D(c).n)}${D(c).k.includes('Guard')?' (Guard)':''}</b><span>${f.h!=null?'':c.l==='b'?'back':'front'}${c.ex?`${f.h!=null?'':', '}exhausted, −1 might`:''}</span><span>${h.g} of ${c.e.w-c.dmg}</span><span class="kill">${h.kill?'dies':''}</span></${tap?'button':'div'}>`}).join('')}</div>`;
   if(!inIt) return `<div class="veil"><div class="sheet paper">${corners}<h2>Fight ${E(at(f))}</h2>${RULE}<p>${E(nm(f.a))} attacks ${E(nm(f.d))}.</p></div></div>`;
   return `<div class="veil"><div class="sheet paper" role="dialog" aria-modal="true" data-k="fight">${corners}<h2>Fight ${E(at(f))}</h2>${RULE}<div><b>You deal ${r.n} to ${E(nm(foe))}</b>${!done&&r.out.length>1?'<div class="soft">Tap a creature to finish it first.</div>':''}</div>${list(r,!done&&r.out.length>1)}<div><b>${E(nm(foe))} deals ${o.n} to you</b></div>${list(o)}${done?`<p class="soft" style="margin:0">Waiting for ${E(nm(foe))}.</p>${L?.solo?btn(`Decide for ${nm(foe)}`,{x:'look',p:foe},'go'):''}`:btn('Deal damage',{a:'hit'},'hot')}</div></div>` }
-function ask(){ return paper(`<h2>Pay 2?</h2><p style="margin:0">Empty Hands cancels ${E(V.ask.label)} unless you pay 2.</p><div class="opts">${btn('Pay 2',{a:'askpay',y:1},'go')}${btn('Let it be cancelled',{a:'askpay',y:0})}</div>`) }
+function ask(){ if(V.ask.k==='save') return paper(`<h2>Who returns?</h2><p style="margin:0">You claim ${E(dn(V.ask.s))}. Your Infirmary brings one creature back to your hall as it is, with its gear, fused cards and wounds. The others stay behind.</p><div class="opts">${party(V.ask.s,V.me).filter(c=>!V.ask.keep.includes(c.u)).map(c=>btn(`${D(c).n.split(',')[0]} ${c.e.m}/${c.e.w-c.dmg}${on(c.u).length?`, with ${on(c.u).map(x=>D(x).n).join(', ')}`:''}`,{a:'save',u:c.u})).join('')}</div>`);
+  return paper(`<h2>Pay 2?</h2><p style="margin:0">Empty Hands cancels ${E(V.ask.label)} unless you pay 2.</p><div class="opts">${btn('Pay 2',{a:'askpay',y:1},'go')}${btn('Let it be cancelled',{a:'askpay',y:0})}</div>`) }
 
 /* ---- input ---- */
 const send=a=>{ S=null; if(a.x) return local(a); render(); Net.act(a) };
