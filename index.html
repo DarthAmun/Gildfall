@@ -201,7 +201,7 @@ const DECKS = {
 const DUNGEONS = {
   peaks: {n:'Dragon Peaks', pr:3, trial:'Your party has at least 12 total might', haz:'Attacking parties deal 2 more damage', loot:'Draw a card'},
   academy: {n:'Mage Academy', pr:2, trial:'Your hand is empty', haz:'Creatures in a party clearing this trial have +2 will', loot:'Draw two cards'},
-  court: {n:'Masked Court', pr:1, trial:'At least four of your supplies are face up, with four different costs', haz:'', loot:'Your top two cards become supplies'},
+  court: {n:'Masked Court', pr:1, trial:'Your party has creatures with at least three different costs', haz:'', loot:'Your top two cards become supplies'},
   barrow: {n:'Barrow Fields', pr:2, trial:'At least four creatures are in your graveyard', haz:'Damage here cannot be healed', loot:'Return a creature from your graveyard to your hand'}
 };
 /* Pictures that belong to the game, in the art folder. Cards also have a close-up, art/<id>-card.webp, for the small card.
@@ -286,7 +286,7 @@ const Engine = (() => {
   function met(st,s){ const sl=st.slots[s]; if(!sl||sl.holder==null) return false; const p=sl.holder;
     if(sl.id==='peaks') return party(st,s,p).reduce((a,c)=>a+eff(st,c).m-c.tm,0)>=12; // might for this turn only is gone when you claim
     if(sl.id==='academy') return !zone(st,'hand',p).length;
-    if(sl.id==='court') return new Set(zone(st,'sup',p).filter(c=>c.up).map(c=>D(c).c)).size>=4;
+    if(sl.id==='court') return new Set(party(st,s,p).map(c=>D(c).c)).size>=3;
     if(sl.id==='barrow') return zone(st,'grave',p).filter(isCre).length>=4; }
   function heal(st,c,n){ if(c.z==='dun'&&st.slots[c.s]?.id==='barrow') return false; c.dmg=Math.max(0,c.dmg-n); return true }
   function sweep(st) {
