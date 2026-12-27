@@ -138,6 +138,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .gal{--n:3;--gap:12px;--w:calc((min(100vw,1120px) - 32px - var(--gap)*(var(--n) - 1))/var(--n));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px var(--gap)}.gal.wd{--n:2}.gal>div{display:grid;gap:5px;justify-items:center;align-content:start}
 .gal button:not(.c){border:0;padding:0;background:none;text-align:left}.gal .c,.gal .side{--w:inherit}.gal .side .f{font-size:calc(var(--u)*16)}
 .gal .c .nm{font-size:calc(var(--u)*13.5)}.gal .c .mi,.gal .c .wi{font-size:calc(var(--u)*22)}.gal .c .pg{font-size:calc(var(--u)*18)}.gal .c .co{font-size:calc(var(--u)*39)}
+.book .row .btn{display:flex;align-items:center;gap:6px}.book .btn:not(.go) .ic{color:var(--ic)}
 html:has(.leaf){overflow:hidden}.use{margin:0;text-align:center}.flip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.flip .btn{padding:8px}
 /* bottom */
 .foot{position:relative;background:var(--deep);padding:9px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:4px;box-shadow:0 -6px 18px #0005;z-index:2}
@@ -159,7 +160,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .log p{margin:0;padding:6px 0;border-bottom:1.5px dotted #a8741d80}
 @media(min-width:860px){.side{--w:clamp(180px,15vw,230px)}.dh small{font-size:15.5px}.deck .ar{height:215px}.start{margin:28px auto;width:calc(100% - 40px);min-height:0;border-radius:18px;overflow:hidden;padding:0 36px 36px}.gate{margin:0 -36px}.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
  .c{--w:100px}.c .nm{font-size:14px}.c .mi,.c .wi{font-size:23px}.c .pg{font-size:18px}.c .co{font-size:40px}.tags i{font-size:12px}.c.s{--w:54px}.hand{min-height:152px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px;border-width:2px}}
-@media(max-width:859px){.bar .btn{padding:4px 9px;font-size:15px}.bar .lab{font-size:13px;white-space:nowrap}.wide{display:none}.gh .pr{font-size:22px}.rivals{display:grid;gap:10px}}
+@media(max-width:859px){.book .row{gap:7px}.book .row .btn{padding:4px 10px}.bar .btn{padding:4px 9px;font-size:15px}.bar .lab{font-size:13px;white-space:nowrap}.wide{display:none}.gh .pr{font-size:22px}.rivals{display:grid;gap:10px}}
 @media(min-width:560px){.gal{--n:5;--gap:16px}.gal.wd{--n:3}}@media(min-width:860px){html:has(.book){scrollbar-gutter:stable}.gal{--n:7}.gal.wd{--n:4}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="30" spreadMethod="reflect"><stop offset="0" stop-color="#f8e3a1"/><stop offset=".3" stop-color="#c08a2c"/><stop offset=".6" stop-color="#f3d27c"/><stop offset="1" stop-color="#a8741d"/></linearGradient></defs></svg><div id="app"></div>
@@ -884,20 +885,22 @@ function lobby(){ const link=location.protocol.startsWith('http')?location.href.
 
 /* ---- gallery: every card and dungeon. The address says what is open (#gallery, #gallery/<id>), so the phone's back button works.
    B is null outside the gallery, else {id} with the card that is open large ---- */
-const only={deck:'',type:''}, TYPES=[...new Set(Object.values(CARDS).map(d=>d.t)),'Dungeon'];
+const only={deck:'',path:'',type:''}, paths=id=>CARDS[id]?CARDS[id].p.split(' + '):[], PATHS=[...new Set(Object.keys(CARDS).flatMap(paths))], TYPES=[...new Set(Object.values(CARDS).map(d=>d.t)),'Dungeon'];
 const looking=()=>!V&&!L&&!!B?.id, first=id=>CARDS[id].n.split(/,| the/)[0];
 const copies=(k,id)=>DUNGEONS[id]?+DECKS[k].dungeons.includes(id):DECKS[k].gm===id?1:DECKS[k].list[id]||0;
-const shown=t=>(t==='Dungeon'?Object.keys(DUNGEONS):Object.keys(CARDS).filter(id=>CARDS[id].t===t)).filter(id=>(!only.type||only.type===t)&&(!only.deck||copies(only.deck,id)));
+const shown=t=>(t==='Dungeon'?Object.keys(DUNGEONS):Object.keys(CARDS).filter(id=>CARDS[id].t===t)).filter(id=>(!only.type||only.type===t)&&(!only.path||paths(id).includes(only.path))&&(!only.deck||copies(only.deck,id)));
 function route(){ const m=location.hash.match(/^#gallery(?:\/(\w+))?$/), id=m?.[1]; B=m?{id:id&&(Object.hasOwn(CARDS,id)||Object.hasOwn(DUNGEONS,id))?id:null}:null; render() }
 const visit=(hash,swap)=>{ history[swap?'replaceState':'pushState'](swap?history.state:{in:1},'',hash||location.pathname+location.search); route() };
 const back=()=>history.state?.in?history.back():visit(B.id?'#gallery':'',true); // someone may have come straight here by a link
 const flip=n=>{ const l=TYPES.flatMap(shown), i=l.indexOf(B.id); visit('#gallery/'+(i<0?l[0]:l[(i+n+l.length)%l.length]),true) };
 function gallery(){ const chip=(k,v,l)=>btn(l,{x:'only',k,v},`sm ${only[k]===v?'go':''}`,`id="only-${k}-${v}" aria-pressed="${only[k]===v}"`);
+  const list=TYPES.map(t=>[t,shown(t)]).filter(([,l])=>l.length);
   const small=id=>DUNGEONS[id]?`<button class="${id}" data-u="${id}" aria-label="${E(DUNGEONS[id].n)}, dungeon">${site(id)}</button>`:card({id,u:id,z:'hand',dmg:0,e:CARDS[id].m!=null?{m:CARDS[id].m,w:CARDS[id].w}:null});
   return `<main class="book"><header>${btn('Back',{x:'back'},'sm')}<h1>Card gallery</h1></header>
   <div class="row" role="group" aria-label="Deck">${chip('deck','','All decks')}${Object.keys(DECKS).map(k=>chip('deck',k,first(DECKS[k].gm))).join('')}</div>
+  <div class="row" role="group" aria-label="Principle">${chip('path','','All principles')}${PATHS.map(k=>chip('path',k,k).replace('>',` style="--ic:var(--${k}-l)">${sign(k)}`)).join('')}</div>
   <div class="row" role="group" aria-label="Card type">${chip('type','','All types')}${TYPES.map(t=>chip('type',t,t+'s')).join('')}</div>
-  ${TYPES.map(t=>[t,shown(t)]).filter(([,l])=>l.length).map(([t,l])=>`<section><h2>${t}s <small>${l.length}</small></h2><div class="gal ${t==='Dungeon'?'wd':''}">${l.map(id=>`<div>${small(id)}${only.deck&&copies(only.deck,id)>1?`<span class="lab">${copies(only.deck,id)} copies</span>`:''}</div>`).join('')}</div></section>`).join('')}</main>` }
+  ${list.length?'':`<p class="soft">No card fits all of these filters.</p>`}${list.map(([t,l])=>`<section><h2>${t}s <small>${l.length}</small></h2><div class="gal ${t==='Dungeon'?'wd':''}">${l.map(id=>`<div>${small(id)}${only.deck&&copies(only.deck,id)>1?`<span class="lab">${copies(only.deck,id)} copies</span>`:''}</div>`).join('')}</div></section>`).join('')}</main>` }
 function leaf(){ const id=B.id, use=Object.keys(DECKS).filter(k=>copies(k,id)).map(k=>`${first(DECKS[k].gm)}’s deck${copies(k,id)>1?` (${copies(k,id)} copies)`:''}`);
   return wrap(`${DUNGEONS[id]?siteWrit(id):writ({id})}${use.length?`<p class="soft use">In ${E(use.join(' and '))}</p>`:''}<div class="flip">${btn('Previous',{x:'flip',n:-1},'','id="prev"')}${btn('Close',{x:'back'})}${btn('Next',{x:'flip',n:1},'','id="next"')}</div>`,'leaf') }
 
