@@ -24,7 +24,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 .decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .deck{text-align:left;border:3px solid transparent;border-radius:14px;padding:14px 16px;background:var(--lift);display:grid;gap:4px}
 .deck[aria-pressed=true]{border-color:var(--mint)}
-.deck b.f{font-size:26px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}.grow{flex:1 1 150px!important}
+.deck{overflow:hidden}.deck .pic{width:calc(100% + 32px);max-width:none;height:130px;object-fit:cover;margin:-14px -16px 8px}.deck b.f{font-size:26px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}.grow{flex:1 1 150px!important}
 .soft{color:var(--soft)}label{display:grid;gap:6px;font-weight:700}
 .code{font-size:54px;letter-spacing:.08em}
 .seat{display:flex;justify-content:space-between;padding:12px 14px;background:var(--lift);border-radius:10px;margin-top:8px}
@@ -40,6 +40,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 .duns{display:grid;gap:10px}
 .dun{border-radius:16px;overflow:hidden;background:var(--lift);display:grid;align-content:start}
 .dh{position:relative;padding:9px 12px 9px;color:#fff;border:0;text-align:left;width:100%;display:grid;gap:1px}
+.dh{min-height:112px;align-content:end;isolation:isolate}.dh .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}.dh:has(.pic)::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#1f182b00 25%,#1f182be0 85%)}.dh:has(.pic){text-shadow:0 1px 4px #000,0 0 2px #000}
 .dh .f{font-size:27px}.dh .pt{position:absolute;right:12px;top:8px;font-size:26px}.dh small{font-size:14.5px;line-height:1.25;padding-right:38px}
 .peaks{background:#b2452f}.academy{background:#2f5fa8}.court{background:#7c3f97}.barrow{background:#4d6a3a}
 .met{background:var(--mint);color:#11251e;font-weight:800;padding:4px 12px;font-size:15px}
@@ -72,8 +73,8 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 /* sheets */
 .veil{position:fixed;inset:0;background:#120c1bcc;z-index:5;display:grid;align-items:end;justify-items:center}
 .sheet{background:var(--bg);width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;overscroll-behavior:contain}
-.sheet h2{font-size:30px}
-.big{display:grid;grid-template-columns:118px 1fr;gap:14px}.big .art{height:150px;border-radius:12px;overflow:hidden;background:var(--pc,#777)}.big p{margin:4px 0 0}
+.sheet h2{font-size:30px}.sheet>.pic{width:100%;border-radius:12px;display:block;aspect-ratio:16/9;object-fit:cover}
+.big{display:grid;grid-template-columns:118px 1fr;gap:14px}.big .art{height:150px;border-radius:12px;overflow:hidden;background:var(--pc,#777)}.big p,.own p{margin:4px 0 0}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.opts .btn{text-align:left}
 details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);font-weight:700}
 .toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--card);color:var(--cink);padding:10px 18px;border-radius:12px;z-index:9;font-weight:700;max-width:92vw;box-shadow:0 6px 20px #0007}
@@ -81,7 +82,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 @keyframes hail{0%{transform:scaleY(0)}10%,85%{transform:none;opacity:1}100%{opacity:0}}
 .hits{display:grid;gap:8px}.hit{display:flex;gap:10px;align-items:center;background:var(--lift);border:0;border-radius:10px;padding:8px 10px;text-align:left;width:100%}.hit b{flex:1}.hit .kill{color:var(--hot);font-weight:800}
 .log p{margin:0;padding:6px 0;border-bottom:1px solid var(--lift)}
-@media(min-width:860px){.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
+@media(min-width:860px){.dh{min-height:150px}.deck .pic{height:190px}.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
  .c{width:96px;height:128px}.c .art{height:62px}.c .nm{top:64px;font-size:13.5px;max-height:29px}.c.s{width:50px;height:66px}.c.s .art{height:66px}.hand{min-height:138px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px}}
 @media(max-width:859px){.wide{display:none}.gh .pr{font-size:22px}.rivals{display:grid;gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -149,8 +150,11 @@ const DUNGEONS = {
   court: {n:'Masked Court', pr:1, trial:'At least four of your supplies are face up, with four different costs', haz:'', loot:'Your top two cards become supplies'},
   barrow: {n:'Barrow Fields', pr:2, trial:'At least four creatures are in your graveyard', haz:'Damage here cannot be healed', loot:'Return a creature from your graveyard to your hand'}
 };
+/* Pictures that belong to the game, in the art folder. Leaders also have a close-up, art/<id>-card.webp, for their small card.
+   The value says which part stays in view when the picture is cropped. */
+const PICS = {avenor:'35% 20%', corvane:'50% 30%', peaks:'50% 32%', academy:'50% 22%', court:'50% 42%', barrow:'50% 40%'};
 const GOAL = 6;
-if (typeof module !== 'undefined') module.exports = {CARDS,KEYWORDS,DECKS,DUNGEONS,GOAL};
+if (typeof module !== 'undefined') module.exports = {CARDS,KEYWORDS,DECKS,DUNGEONS,PICS,GOAL};
 </script>
 <!-- RULES -->
 <script>
@@ -571,7 +575,9 @@ const col=c=>`var(--${D(c).p.split(' ')[0]})`;
 /* simple pictures until real ones are set */
 const P={Human:'M50 14l26 10v22c0 20-12 32-26 40-14-8-26-20-26-40V24z',Elf:'M28 12c40 14 40 62 0 76M28 12v76M20 50h58m-12-9 12 9-12 9',Dwarf:'M22 20h40v22H22zM62 26l14 5-14 5M42 42v46',Dragon:'M12 70c10-34 24-44 40-44l22-12-5 18 17 10-21 6c-3 22-17 32-37 30l14-20c-12-2-20 2-30 12z',Goblin:'M8 32l24 6c8-10 28-10 36 0l24-6-20 22c0 20-12 30-22 30S28 74 28 54zM40 54h1M60 54h1',Golem:'M34 12h32v22H34zM22 38h56v26H22zM28 68h16v20H28zM56 68h16v20H56z',Fae:'M50 30c-10-24-38-20-36 2 1 14 20 20 36 14 16 6 35 0 36-14 2-22-26-26-36-2zM50 46v42',Beast:'M22 82c30 6 56-6 40-22S22 50 36 32s36-8 42 0l8-6M78 32h1',
  Gear:'M50 8l9 14v40H41V22zM28 62h44M50 62v26',Blueprint:'M14 46l36-30 36 30M24 40v44h52V40M42 84V60h16v24',Sorcery:'M50 8l10 28 30 2-24 18 9 30-25-18-25 18 9-30L10 38l30-2z',Ritual:'M50 10a40 40 0 100 80 40 40 0 000-80zM50 14l34 56H16z',Prophecy:'M8 50c22-32 62-32 84 0-22 32-62 32-84 0zM50 36a14 14 0 100 28 14 14 0 000-28z'};
-const art=c=>{const u=V?.art?.[c.id]; return `<span class="art" style="--pc:${col(c)}">${u?`<img src="${E(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<svg viewBox="-24 -8 148 116" aria-hidden="true"><path d="${P[D(c).s]||P.Human}" fill="#fff3" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}</span>`};
+const pic=(id,s='')=>PICS[id]?`<img class="pic" src="art/${id}${s}.webp" alt="" decoding="sync" style="object-position:${PICS[id]}" onerror="this.remove()">`:'';
+const kept=Object.keys(PICS).flatMap(id=>CARDS[id]?[id,id+'-card']:[id]).map(n=>Object.assign(new Image(),{src:`art/${n}.webp`}));
+const art=c=>{const u=V?.art?.[c.id]; return `<span class="art" style="--pc:${col(c)}">${!u&&PICS[c.id]?pic(c.id,'-card'):u?`<img src="${E(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<svg viewBox="-24 -8 148 116" aria-hidden="true"><path d="${P[D(c).s]||P.Human}" fill="#fff3" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}</span>`};
 const btn=(l,a,k='',x='')=>`<button class="btn ${k}" data-a='${E(JSON.stringify(a))}' ${x}>${E(l)}</button>`;
 function card(c,o={}){ const f=c.own!==V.me;
   if(c.hid) return `<button class="c bk ${o.s?'s':''} ${c.ex?'ex':''}" data-u="${c.u}" aria-label="Face-down supply${c.ex?', exhausted':''}"></button>`;
@@ -593,7 +599,7 @@ function home(){ const h=Net.store.get('host'), l=Net.store.get('last'), code=(l
   return `<main class="start"><header class="gate">${GATE}<h1>Guildfall</h1></header>
   ${fail?`<p class="note">${E(fail)}</p>`:''}${status?`<p class="soft" role="status">${E(status)}</p>`:''}
   <label>Your name<input id="name" maxlength="18" autocomplete="nickname" value="${E(me.name)}"></label>
-  <div class="decks">${Object.entries(DECKS).map(([k,d])=>`<button class="deck" data-deck="${k}" aria-pressed="${me.deck===k}"><b class="f">${E(CARDS[d.gm].n)}</b><span>${E(CARDS[d.gm].p)}</span><span class="soft">${E(d.how)}</span></button>`).join('')}</div>
+  <div class="decks">${Object.entries(DECKS).map(([k,d])=>`<button class="deck" data-deck="${k}" aria-pressed="${me.deck===k}">${pic(d.gm)}<b class="f">${E(CARDS[d.gm].n)}</b><span>${E(CARDS[d.gm].p)}</span><span class="soft">${E(d.how)}</span></button>`).join('')}</div>
   <div class="row"><label class="grow">Room code<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" value="${E(code)}"></label>${btn('Join room',{x:'join'},code?'go':'','style="align-self:end;min-height:46px"')}</div>
   <div class="row">${btn('Open a new room',{x:'host'},code?'':'go')}${btn('Practice alone',{x:'solo'})}${h?.st&&h.st.winner==null&&Date.now()-h.at<864e5*3?btn(`Continue room ${h.code}`,{x:'cont'}):''}${l&&l.code!==code?btn(`Rejoin room ${l.code}`,{x:'rejoin'}):''}</div>
   <p class="soft">2 to 4 players. Whoever opens the room keeps the page open while you play.</p></main>` }
@@ -607,7 +613,7 @@ function guild(p){ const pl=V.players[p], m=p===V.me, sup=zone('sup',p), hall=zo
   <div class="lab">Supplies: ${pl.readyN} of ${sup.length} ready${m&&sup.length?`, ${sup.filter(c=>D(c).v).length} Veiled`:''}</div>${sup.length?`<div class="zr" data-k="s${p}">${sup.map(c=>m&&!c.up?card(c,{s:1,peek:1}):card(c,{s:1})).join('')}</div>`:''}</section>` }
 function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl.id], hold=sl.holder, seats=[...new Set(party(s).map(c=>c.own))].sort((a,b)=>(b===hold)-(a===hold)), site=zone('dun').filter(c=>c.s===s&&!cre(c));
   const mineHere=seats.includes(V.me)&&hold!==V.me;
-  return `<section class="dun"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'><span class="f">${E(d.n)}</span><span class="pt f" aria-label="${d.pr} prestige">${d.pr}</span><small>${E(d.trial)}</small></button>
+  return `<section class="dun"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'>${pic(sl.id)}<span class="f">${E(d.n)}</span><span class="pt f" aria-label="${d.pr} prestige">${d.pr}</span><small>${E(d.trial)}</small></button>
   ${sl.met?`<div class="met">${E(nm(hold))} is clearing the trial</div>`:''}
   ${seats.length?seats.map(p=>{const pt=party(s,p); return `<div class="pt2"><span class="lab">${E(nm(p))} ${p===hold?'holds':'is attacking'} · ${pt.reduce((a,c)=>a+c.e.m,0)} might</span>${['f','b'].map(l=>{const q=pt.filter(c=>c.l===l); return q.length?`<div class="ln"><span class="lab">${l==='f'?'Front':'Back'}</span><div class="zr" data-k="d${s}${p}${l}">${q.map(c=>card(c,{foe:p!==V.me})).join('')}</div></div>`:''}).join('')}</div>`}).join(''):`<div class="vac">Empty. Whoever goes in holds it.</div>`}
   ${site.length?`<div class="pt2"><div class="zr">${site.map(c=>card(c)).join('')}</div></div>`:''}
@@ -661,13 +667,13 @@ function sheet(){
   if(S.k==='log') return wrap(`<h2>What happened</h2><div class="log">${[...V.log].reverse().map(l=>`<p>${E(l.t)}</p>`).join('')}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='grave') return wrap(`<h2>${E(nm(S.p))}’s graveyard</h2><div class="zr" style="flex-wrap:wrap">${zone('grave',S.p).map(c=>card(c)).join('')||'<p class="soft">Nothing here yet.</p>'}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='deck') return wrap(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
-  if(S.k==='dun'){ const d=DUNGEONS[V.slots[S.s]?.id]; if(!d) return ''; return wrap(`<h2>${E(d.n)}</h2><p style="margin:0"><b>Trial:</b> ${E(d.trial)}.</p>${d.haz?`<p style="margin:0"><b>Hazard:</b> ${E(d.haz)}.</p>`:''}<p style="margin:0"><b>Prestige:</b> ${d.pr}</p><p style="margin:0"><b>Loot:</b> ${E(d.loot)}.</p>${btn('Close',{x:'close'})}`) }
+  if(S.k==='dun'){ const d=DUNGEONS[V.slots[S.s]?.id]; if(!d) return ''; return wrap(`${pic(V.slots[S.s].id)}<h2>${E(d.n)}</h2><p style="margin:0"><b>Trial:</b> ${E(d.trial)}.</p>${d.haz?`<p style="margin:0"><b>Hazard:</b> ${E(d.haz)}.</p>`:''}<p style="margin:0"><b>Prestige:</b> ${d.pr}</p><p style="margin:0"><b>Loot:</b> ${E(d.loot)}.</p>${btn('Close',{x:'close'})}`) }
   if(S.k==='more') return wrap(`<h2>Room ${E(L?.code||'')}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('How a turn works',{x:'help'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='help') return wrap(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">Rivals who share a dungeon or a hall always fight. Exhausted creatures fight too, with 1 less might. Attacking exhausts your party after the fight. If both sides survive, the attackers go home. If a rival is in your hall on your turn, play or bring home as many creatures as you like. The fight starts when you press Fight in your hall now or End turn. Raiders go home after every fight, even if they won.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Everyone with a ready supply is asked, whether or not they hold an answer, and a quick No answer only counts after two seconds. So neither the question nor the speed gives anything away. Players without ready supplies are skipped.</p><p style="margin:0">Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
   if(c.hid) return wrap(`<h2>A face-down supply</h2><p class="soft" style="margin:0">It belongs to ${E(nm(c.own))}.</p><div class="opts">${o.map(x=>btn(...x)).join('')}</div>${btn('Close',{x:'close'})}`);
   const d=D(c), att=on(c.u);
-  return wrap(`<div class="big">${art(c)}<div><h2>${E(d.n)}</h2><p>${E(d.p)} · Cost ${d.c}${d.v?` · Veiled ${d.v}`:''}</p><p class="soft">${E(d.t)}: ${E(d.s)}${d.r?' '+d.r:''}${d.h?', '+E(d.h):''}${d.m!=null?` · ${d.m}/${d.w}`:''}</p>${c.e?`<p><b>Now ${c.e.m} might, ${c.e.w-c.dmg} of ${c.e.w} will</b></p>`:''}</div></div>
+  const own=PICS[c.id]&&!V.art[c.id]; return wrap(`${own?pic(c.id):''}<div class="${own?'own':'big'}">${own?'':art(c)}<div><h2>${E(d.n)}</h2><p>${E(d.p)} · Cost ${d.c}${d.v?` · Veiled ${d.v}`:''}</p><p class="soft">${E(d.t)}: ${E(d.s)}${d.r?' '+d.r:''}${d.h?', '+E(d.h):''}${d.m!=null?` · ${d.m}/${d.w}`:''}</p>${c.e?`<p><b>Now ${c.e.m} might, ${c.e.w-c.dmg} of ${c.e.w} will</b></p>`:''}</div></div>
   ${d.k.map(k=>`<p style="margin:0"><b>${k}.</b> ${E(KEYWORDS[k])}</p>`).join('')}${d.x?`<p style="margin:0">${E(d.x)}</p>`:''}
   ${att.length?`<div><span class="lab">With it</span><div class="zr">${att.map(x=>card(x)).join('')}</div></div>`:''}
   ${o.length?`<div class="opts">${o.map(x=>btn(...x)).join('')}</div>`:''}

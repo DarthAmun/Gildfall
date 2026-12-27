@@ -9,4 +9,4 @@ A trading card game about rival guilds, for 2 to 4 players. This is the online t
 
 **Practice alone** lets you play both sides.
 
-The whole game is `index.html`. Browsers connect directly to each other through [PeerJS](https://peerjs.com), so there is no server to run.
+The whole game is `index.html`, with its pictures in `art/`. Browsers connect directly to each other through [PeerJS](https://peerjs.com), so there is no server to run.
