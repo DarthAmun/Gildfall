@@ -119,6 +119,13 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .gone .c:first-child{clip-path:polygon(0 0,100% 0,100% 40%,68% 52%,42% 38%,0 56%);transform:translate(-8px,-10px) rotate(-7deg)}.gone .c:nth-child(2){clip-path:polygon(0 60%,42% 42%,68% 56%,100% 44%,100% 100%,0 100%);transform:translate(8px,10px) rotate(6deg)}
 .gone b{display:inline-block;white-space:nowrap;position:relative;left:50%;transform:translateX(-50%);background:#1f182bf0;border:1px solid #d9b05a;border-radius:10px;padding:5px 12px;margin-top:8px}
 @keyframes gone{0%{opacity:0;transform:scale(1.15)}12%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(18px)}}
+/* gallery */
+.book{max-width:1120px;margin:auto;padding:12px 16px calc(32px + env(safe-area-inset-bottom));display:grid;gap:12px}.book header{display:flex;align-items:center;gap:14px}.book h1{font-size:38px;color:var(--gold)}.book .row{gap:8px}.book .btn.sm{min-height:40px}
+.book section{display:grid;gap:12px;margin-top:10px}.book h2{display:flex;align-items:baseline;gap:8px;font-size:29px;border-bottom:1px solid var(--hair);padding-bottom:5px}.book h2 small{font:700 16px 'Alegreya Sans',sans-serif;color:var(--soft)}
+.gal{--n:3;--gap:12px;--w:calc((min(100vw,1120px) - 32px - var(--gap)*(var(--n) - 1))/var(--n));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px var(--gap)}.gal.wd{--n:2}.gal>div{display:grid;gap:5px;justify-items:center;align-content:start}
+.gal button:not(.c){border:0;padding:0;background:none;text-align:left}.gal .c,.gal .side{--w:inherit}.gal .side .f{font-size:calc(var(--u)*16)}
+.gal .c .nm{font-size:calc(var(--u)*13.5)}.gal .c .mi,.gal .c .wi{font-size:calc(var(--u)*22)}.gal .c .pg{font-size:calc(var(--u)*18)}.gal .c .co{font-size:calc(var(--u)*39)}
+html:has(.leaf){overflow:hidden}.use{margin:0;text-align:center}.flip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.flip .btn{padding:8px}
 /* bottom */
 .foot{position:relative;background:var(--deep);padding:9px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:4px;box-shadow:0 -6px 18px #0005;z-index:2}
 .foot .act{display:flex;gap:8px;align-items:center}.foot .msg{flex:1;font-size:15px;line-height:1.2}
@@ -140,6 +147,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 @media(min-width:860px){.side{--w:clamp(180px,15vw,230px)}.dh small{font-size:15.5px}.deck .ar{height:215px}.start{margin:28px auto;width:calc(100% - 40px);min-height:0;border-radius:18px;overflow:hidden;padding:0 36px 36px}.gate{margin:0 -36px}.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
  .c{--w:100px}.c .nm{font-size:14px}.c .mi,.c .wi{font-size:23px}.c .pg{font-size:18px}.c .co{font-size:40px}.tags i{font-size:12px}.c.s{--w:54px}.hand{min-height:152px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px;border-width:2px}}
 @media(max-width:859px){.bar .btn{padding:4px 9px;font-size:15px}.bar .lab{font-size:13px;white-space:nowrap}.wide{display:none}.gh .pr{font-size:22px}.rivals{display:grid;gap:10px}}
+@media(min-width:560px){.gal{--n:5;--gap:16px}.gal.wd{--n:3}}@media(min-width:860px){html:has(.book){scrollbar-gutter:stable}.gal{--n:7}.gal.wd{--n:4}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="30" spreadMethod="reflect"><stop offset="0" stop-color="#f8e3a1"/><stop offset=".3" stop-color="#c08a2c"/><stop offset=".6" stop-color="#f3d27c"/><stop offset="1" stop-color="#a8741d"/></linearGradient></defs></svg><div id="app"></div>
 <!-- CARDS: every number and text of the game -->
@@ -734,10 +742,10 @@ const Net = (() => {
 <!-- SCREEN -->
 <script>
 { const $=document.getElementById('app'), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let gone='', goneT=0, V=null, L=null, S=null, status='', toast='', toastT=0, noteSeen=0, bigSeen=0, hail='', fail='';
+let gone='', goneT=0, V=null, L=null, S=null, B=null, status='', toast='', toastT=0, noteSeen=0, bigSeen=0, hail='', fail='';
 const saved=Net.store.get('me')||{}; let me={name:saved.name||'',deck:DECKS[saved.deck]?saved.deck:'avenor'};
 const D=c=>CARDS[c.id], cre=c=>c&&!c.hid&&['Creature','Guildmaster'].includes(D(c).t), inPlay=c=>cre(c)&&['hall','dun'].includes(c.z);
-const zone=(z,p)=>Object.values(V.cards).filter(c=>c.z===z&&(p==null||c.p===p)).sort((a,b)=>a.o-b.o);
+const zone=(z,p)=>Object.values(V?.cards||{}).filter(c=>c.z===z&&(p==null||c.p===p)).sort((a,b)=>a.o-b.o);
 const party=(s,p)=>zone('dun').filter(c=>c.s===s&&cre(c)&&(p==null||c.own===p));
 const on=u=>zone('on').filter(c=>c.on===u), nm=p=>V.players[p].name, mine=()=>V.turn===V.me;
 /* a card's path colours: middle, dark, light */
@@ -793,7 +801,7 @@ const SIGN={Loyalty:'M12 1l9 3v8c0 6-5 9-9 11-4-2-9-5-9-11V4z',Wisdom:'M1 12C6 4
 const sign=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${SIGN[k]}"/></svg>`;
 const key=(b,k)=>b.replace('</button>',`<kbd>${k}</kbd></button>`);
 const btn=(l,a,k='',x='')=>`<button class="btn ${k}" data-a='${E(JSON.stringify(a))}' ${x}>${E(l).replace(/^Pay \d|\btap \d+/,m=>m+whole).replace(/\buse up (\d+|this)|^Use up.*/,m=>m+broken)}</button>`;
-function card(c,o={}){ const f=c.own!==V.me;
+function card(c,o={}){
   const cls=`c ${o.s?'s':''} ${c.ex?'ex':''} ${o.foe?'foe':''} ${o.peek?'peek':''} ${o.can?'can':''}`, gm=o.s?`<span class="gm">${c.ex?hollow:gem()}</span>`:'';
   if(c.hid) return `<button class="${cls} bk" style="--pc:#c08a2c;--pd:#5a3a0c;--pl:#f8e3a1" data-u="${c.u}" aria-label="${c.z==='pro'?'A hidden ruse':`Face-down supply${c.ex?', tapped':', ready'}`}">${gm}</button>`;
   const d=D(c), e=c.e, g=on(c.u).length, cost=['hand','guild'].includes(c.z), w=e&&e.w-c.dmg, label=`${E(d.n)}${e?`, ${e.m} might, ${w} will`:''}`;
@@ -807,13 +815,16 @@ function writ(c){ const d=D(c), e=c.e, [n,sub]=d.n.split(', '), m=e?e.m:d.m, w=e
   return `<div class="writ ${lng?'lng':''}" style="${col(c)}"><div class="ar">${art(c,1)}${TOP}${SUN(lng?15:19)}<span class="co" role="img" aria-label="Cost: ${says(c.cost??d.c,d.eat)}">${price(c.cost??d.c,d.eat)}</span></div><div class="bx ${st||d.r?'st':''}"><h2>${E(n)}</h2>${sub?`<div class="sub">${E(sub)}</div>`:''}<div class="ty">${d.p.split(' + ').map(sign).join('')}<span>${E(d.t)}, ${E(d.s)}</span></div>${RULE}
   ${d.k.map(k=>`<p><b>${k}.</b> <i>${E(KEYWORDS[k])}</i></p>`).join('')}${d.x?`<p>${gems(E(d.x))}</p>`:''}${d.ph!=null?`<p><b class="ph">Ruse <span role="img" aria-label="${d.ph}">${gem(d.ph,64)}</span></b>: ${E(WHEN[d.on])}.</p>`:''}</div>${base(1,st||d.r,st,c.dmg)}
   ${st?`<span class="mi" role="img" aria-label="${m} might">${m}</span><span class="wi" role="img" aria-label="${w} will">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}${d.h?`<span class="ho">Home<br>${E(d.h)}</span>`:''}</div>` }
+/* a dungeon, small and large */
+const site=id=>{const d=DUNGEONS[id]; return `<span class="side"><span class="ar"><span class="art">${pic(id)}</span>${SIDE(18)}<span class="pn" aria-label="${d.pr} prestige">${d.pr}</span></span><span class="f"><i>${E(d.n)}</i></span></span>`};
+const siteWrit=id=>{const d=DUNGEONS[id]; return `<div class="writ site ${id}"><div class="ar"><span class="art">${pic(id)}</span>${TOPS}${SIDE(16,1)}<span class="pn" aria-hidden="true">${d.pr}</span></div><div class="bx"><div class="tt"><h2>${E(d.n)}</h2><div class="ty">Dungeon, ${d.pr} prestige</div></div><div class="tx"><p><b>Trial.</b> ${E(d.trial)}.</p>${d.haz?`<p><b>Hazard.</b> ${E(d.haz)}.</p>`:''}<p><b>Loot.</b> ${E(d.loot)}.</p></div></div></div>`};
 /* a supply that was just used up, shown for a moment */
 const goneCard=c=>{const h=card({...c,hid:0,z:'x',ex:false},{s:1}).replace(/<span class="gm">.*?<\/svg><\/span>/,'').replace(/<(\/?)button/g,'<$1div').replace(/ data-u="[^"]*"/,''); return `<div class="gone" role="status"><div class="two">${h}${h}<div class="big" style="${col(c)}">${broken}</div></div><b>${E(D(c).n.split(',')[0])} is used up</b></div>`};
 
 /* ---- screens ---- */
 function render(){ const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
   const f=document.activeElement, fid=f?.id, fu=f?.dataset?.u, fv=f?.tagName==='INPUT'?f.value:null;
-  $.innerHTML=(V?table():L?lobby():home())+(S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me?ask():'')+(hail?`<div class="hail" role="status">${rise(DOOR)}<div class="f">${E(hail.t)}</div>${E(hail.s||'')}</div>`:'')+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
+  $.innerHTML=(V?table():L?lobby():B?gallery():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me?ask():'')+(hail?`<div class="hail" role="status">${rise(DOOR)}<div class="f">${E(hail.t)}</div>${E(hail.s||'')}</div>`:'')+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
   document.querySelectorAll('[data-k]').forEach(e=>{const k=keep[e.dataset.k]; if(k){e.scrollLeft=k[0];e.scrollTop=k[1]}});
   if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}) }
 function say(t){ toast=t; clearTimeout(toastT); toastT=setTimeout(()=>{toast='';document.querySelector('.toast')?.remove()},3200); render() }
@@ -828,12 +839,32 @@ function home(){ const h=Net.store.get('host'), l=Net.store.get('last'), code=(l
   ${fail?`<p class="note paper">${E(fail)}</p>`:''}${status?`<p class="soft" role="status">${E(status)}</p>`:''}
   <label>Your name<input id="name" maxlength="18" autocomplete="nickname" value="${E(me.name)}"></label>
   <div class="decks">${Object.entries(DECKS).map(([k,d])=>`<button class="deck" style="${col({id:d.gm})}" data-deck="${k}" aria-pressed="${me.deck===k}"><span class="ar">${art({id:d.gm},1)}${rise(SIGN[CARDS[d.gm].p.split(' ')[0]])}<span class="gl"></span></span>${me.deck===k?'<span class="on">Chosen</span>':''}<b class="f">${E(CARDS[d.gm].n)}</b><span class="pa">${CARDS[d.gm].p.split(' + ').map(sign).join('')}${E(CARDS[d.gm].p)}</span><span class="soft">${E(d.how)}</span></button>`).join('')}</div>
+  <div class="row mid">${btn('Card gallery',{x:'gallery'})}</div>
   <div class="row"><label class="grow">Room code<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" value="${E(code)}"></label>${btn('Join room',{x:'join'},code?'go':'','style="align-self:end;min-height:46px"')}</div>
   <div class="row mid">${btn('Open a new room',{x:'host'},code?'':'go')}${btn('Practice alone',{x:'solo'})}${h?.st&&h.st.winner==null&&Date.now()-h.at<864e5*3?btn(`Continue room ${h.code}`,{x:'cont'}):''}${l&&l.code!==code?btn(`Rejoin room ${l.code}`,{x:'rejoin'}):''}</div>
   <p class="soft" style="text-align:center">Whoever opens the room keeps the page open while you play.</p></main>` }
 function lobby(){ const link=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+L.code:''; return `<main class="start paper">${gate('academy')}<div class="room"><h2>Your guilds gather in room</h2><div class="code f">${E(L.code)}</div><p class="soft">${E(status)||(link?'Send your friends the link, or let them type in this code.':'Your friends open the same file and type in this code.')}</p></div>
   <div>${L.seats.map((s,i)=>`<div class="seat">${PICS[DECKS[s.deck].gm]?pic(DECKS[s.deck].gm,'-card'):`<span class="pic" style="${col({id:DECKS[s.deck].gm})};position:relative;overflow:hidden;flex:none">${art({id:DECKS[s.deck].gm})}</span>`}<b>${E(s.name)}${i===L.you?' (you)':''}</b><span>${E(CARDS[DECKS[s.deck].gm].n.split(/,| the/)[0])}${s.on?'':' · away'}</span></div>`).join('')}</div>
   <div class="row mid">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${btn('Leave',{x:'leave'})}</div></main>` }
+
+/* ---- gallery: every card and dungeon. The address says what is open (#gallery, #gallery/<id>), so the phone's back button works.
+   B is null outside the gallery, else {id} with the card that is open large ---- */
+const only={deck:'',type:''}, TYPES=[...new Set(Object.values(CARDS).map(d=>d.t)),'Dungeon'];
+const looking=()=>!V&&!L&&!!B?.id, first=id=>CARDS[id].n.split(/,| the/)[0];
+const copies=(k,id)=>DUNGEONS[id]?+DECKS[k].dungeons.includes(id):DECKS[k].gm===id?1:DECKS[k].list[id]||0;
+const shown=t=>(t==='Dungeon'?Object.keys(DUNGEONS):Object.keys(CARDS).filter(id=>CARDS[id].t===t)).filter(id=>(!only.type||only.type===t)&&(!only.deck||copies(only.deck,id)));
+function route(){ const m=location.hash.match(/^#gallery(?:\/(\w+))?$/), id=m?.[1]; B=m?{id:id&&(Object.hasOwn(CARDS,id)||Object.hasOwn(DUNGEONS,id))?id:null}:null; render() }
+const visit=(hash,swap)=>{ history[swap?'replaceState':'pushState'](swap?history.state:{in:1},'',hash||location.pathname+location.search); route() };
+const back=()=>history.state?.in?history.back():visit(B.id?'#gallery':'',true); // someone may have come straight here by a link
+const flip=n=>{ const l=TYPES.flatMap(shown), i=l.indexOf(B.id); visit('#gallery/'+(i<0?l[0]:l[(i+n+l.length)%l.length]),true) };
+function gallery(){ const chip=(k,v,l)=>btn(l,{x:'only',k,v},`sm ${only[k]===v?'go':''}`,`id="only-${k}-${v}" aria-pressed="${only[k]===v}"`);
+  const small=id=>DUNGEONS[id]?`<button class="${id}" data-u="${id}" aria-label="${E(DUNGEONS[id].n)}, dungeon">${site(id)}</button>`:card({id,u:id,z:'hand',dmg:0,e:CARDS[id].m!=null?{m:CARDS[id].m,w:CARDS[id].w}:null});
+  return `<main class="book"><header>${btn('Back',{x:'back'},'sm')}<h1>Card gallery</h1></header>
+  <div class="row" role="group" aria-label="Deck">${chip('deck','','All decks')}${Object.keys(DECKS).map(k=>chip('deck',k,first(DECKS[k].gm))).join('')}</div>
+  <div class="row" role="group" aria-label="Card type">${chip('type','','All types')}${TYPES.map(t=>chip('type',t,t+'s')).join('')}</div>
+  ${TYPES.map(t=>[t,shown(t)]).filter(([,l])=>l.length).map(([t,l])=>`<section><h2>${t}s <small>${l.length}</small></h2><div class="gal ${t==='Dungeon'?'wd':''}">${l.map(id=>`<div>${small(id)}${only.deck&&copies(only.deck,id)>1?`<span class="lab">${copies(only.deck,id)} copies</span>`:''}</div>`).join('')}</div></section>`).join('')}</main>` }
+function leaf(){ const id=B.id, use=Object.keys(DECKS).filter(k=>copies(k,id)).map(k=>`${first(DECKS[k].gm)}’s deck${copies(k,id)>1?` (${copies(k,id)} copies)`:''}`);
+  return wrap(`${DUNGEONS[id]?siteWrit(id):writ({id})}${use.length?`<p class="soft use">In ${E(use.join(' and '))}</p>`:''}<div class="flip">${btn('Previous',{x:'flip',n:-1},'','id="prev"')}${btn('Close',{x:'back'})}${btn('Next',{x:'flip',n:1},'','id="next"')}</div>`,'leaf') }
 
 /* the guild leader's own spot. It stays empty while the leader is out, and a tap still opens the leader */
 function spot(c){ const n=E(D(c).n.split(/,| the/)[0]);
@@ -844,13 +875,13 @@ function guild(p){ const pl=V.players[p], m=p===V.me, sup=zone('sup',p), lead=Ob
   <div class="lab">Hall${pro.length||m?`, ${pro.length} of ${pl.proMax} ruses`:''}</div><div class="zr" data-k="h${p}">${lead?spot(lead):''}${[...hall,...bp].map(c=>card(c,{foe:c.own!==p})).join('')}${pro.length?`<div class="pros">${pro.map(c=>card(c,{peek:m&&!c.up})).join('')}</div>`:''}</div>${m&&mine()&&!V.stack.length&&(lead?.z==='hall'||hall.some(c=>c.own===p))&&hall.some(c=>c.own!==p)?`<div>${btn('Fight in your hall now',{a:'attack',h:p},'hot')}</div>`:''}
   ${m&&V.levy?.length&&!V.stack.length&&!V.fight?`<div>${btn('Levy the dead: tap 3',{x:'levy'},pl.readyN>=3?'hot':'',pl.readyN>=3?'':'disabled')}</div>`:''}
   <div class="lab">Supplies: ${pl.readyN} of ${sup.length} ready</div>${sup.length?`<div class="zr" data-k="s${p}">${sup.map(c=>card(c,{s:1,peek:m})).join('')}</div>`:''}</section>` }
-function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl.id], hold=sl.holder, seats=[...new Set(party(s).map(c=>c.own))].sort((a,b)=>(b===hold)-(a===hold)), site=zone('dun').filter(c=>c.s===s&&!cre(c));
+function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl.id], hold=sl.holder, seats=[...new Set(party(s).map(c=>c.own))].sort((a,b)=>(b===hold)-(a===hold)), extra=zone('dun').filter(c=>c.s===s&&!cre(c));
   const mineHere=seats.includes(V.me)&&hold!==V.me;
   const me=hold===V.me, soon=me?'You claim it at the start of your next turn.':`${nm(hold??0)} claims it at the start of their next turn.`;
-  return `<section class="dun ${sl.met?'claim':''} ${sl.met&&!me?'risk':''}"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'><span class="side"><span class="ar"><span class="art">${pic(sl.id)}</span>${SIDE(18)}<span class="pn" aria-label="${d.pr} prestige">${d.pr}</span></span><span class="f"><i>${E(d.n)}</i></span></span><small><b>Trial</b>${E(d.trial)}</small></button>
+  return `<section class="dun ${sl.met?'claim':''} ${sl.met&&!me?'risk':''}"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'>${site(sl.id)}<small><b>Trial</b>${E(d.trial)}</small></button>
   ${sl.met?`<div class="met" role="status"><span class="pls f">+${d.pr}</span><span><b>${me?'You are':E(nm(hold))+' is'} clearing the trial</b><br>${E(soon)}${me?'':' Stop them before that!'}</span></div>`:V.closing===s?`<div class="shut">This gate closes when the round ends, unless someone is clearing a trial by then.${seats.length?' The party inside would be lost.':''}</div>`:''}
   ${seats.length?seats.map(p=>{const pt=party(s,p); return `<div class="pt2"><span class="lab">${E(nm(p))} ${p===hold?'holds':'is attacking'} · ${pt.reduce((a,c)=>a+c.e.m,0)} might</span>${['f','b'].map(l=>{const q=pt.filter(c=>c.l===l); return q.length?`<div class="ln"><span class="lab">${l==='f'?'Front':'Back'}</span><div class="zr" data-k="d${s}${p}${l}">${q.map(c=>card(c,{foe:p!==V.me})).join('')}</div></div>`:''}).join('')}</div>`}).join(''):`<div class="vac">Empty. Whoever goes in holds it.</div>`}
-  ${site.length?`<div class="pt2"><div class="zr">${site.map(c=>card(c)).join('')}</div></div>`:''}
+  ${extra.length?`<div class="pt2"><div class="zr">${extra.map(c=>card(c)).join('')}</div></div>`:''}
   ${mineHere&&mine()&&!V.stack.length?`<div style="padding:8px 10px">${btn('Attack now',{a:'attack',s},'hot')}</div>`:''}</section>` }
 function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=waiting();
   const can=c=>mine()&&!V.fight&&c.cost<=me.readyN&&(!D(c).eat||zone('sup',V.me).length>=D(c).eat);
@@ -920,7 +951,7 @@ function sheet(){
   if(S.k==='log') return paper(`<h2>What happened</h2><div class="log">${[...V.log].reverse().map(l=>`<p>${E(l.t)}</p>`).join('')}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='grave') return wrap(`<h2>${E(nm(S.p))}’s graveyard</h2><div class="zr" style="flex-wrap:wrap">${zone('grave',S.p).map(c=>card(c)).join('')||'<p class="soft">Nothing here yet.</p>'}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='deck') return paper(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
-  if(S.k==='dun'){ const d=DUNGEONS[V.slots[S.s]?.id]; if(!d) return ''; const id=V.slots[S.s].id; return wrap(`<div class="writ site ${id}"><div class="ar"><span class="art">${pic(id)}</span>${TOPS}${SIDE(16,1)}<span class="pn" aria-hidden="true">${d.pr}</span></div><div class="bx"><div class="tt"><h2>${E(d.n)}</h2><div class="ty">Dungeon, ${d.pr} prestige</div></div><div class="tx"><p><b>Trial.</b> ${E(d.trial)}.</p>${d.haz?`<p><b>Hazard.</b> ${E(d.haz)}.</p>`:''}<p><b>Loot.</b> ${E(d.loot)}.</p></div></div></div>${btn('Close',{x:'close'})}`) }
+  if(S.k==='dun'){ if(!V.slots[S.s]) return ''; return wrap(`${siteWrit(V.slots[S.s].id)}${btn('Close',{x:'close'})}`) }
   if(S.k==='more') return paper(`<h2>Room ${E(L?.code||'')}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('How a turn works',{x:'help'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='help') return paper(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic. A dungeon that is about to be claimed glows gold.</p><p style="margin:0">Creatures at a claimed dungeon stay behind. If your guild leader was there, they return beside your deck and you can play them again at no extra cost. Only when they die do they cost 2 more each time.</p><p style="margin:0">From round 4 on, two rounds without a claim close the oldest gate with everyone inside, and nobody gets its prestige. No gate closes while a party is clearing a trial.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">Rivals who share a dungeon or a hall always fight. Exhausted creatures fight too, with 1 less might. Attacking exhausts your party after the fight. If both sides survive, the attackers go home. If a rival is in your hall on your turn, play or bring home as many creatures as you like. The fight starts when you press Fight in your hall now or End turn. Raiders go home after every fight, even if they won.</p><p style="margin:0"><b>Ruses:</b> on your turn, tap 1 supply to hide a card from your hand in your hall. You may have two, and one more for each Hollow Walls you built. When a rival does what its Ruse line says, you may spring it: pay the price on that line and play it right away. Any card can be hidden as a bluff, but only a card with Ruse can be sprung. On your turn you can take one back into your hand, but you don’t get the supply back that turn.</p><p style="margin:0"><b>Moved creatures:</b> a card can move a creature to a dungeon, even an exhausted one. If rivals hold that dungeon, the creature attacks them alone, whoever played the card. That counts as an attack by its guild, so ruses can answer it.</p><p style="margin:0">Everyone with a ruse is asked whenever a rival plays a card, uses an ability, attacks or ends their turn, whether or not it fits. A quick No answer only counts after two seconds, also when you pass for the whole turn. So neither the question nor the speed gives anything away. On a keyboard, press N for No answer, T for No answer this turn, and the number on a ruse’s button to spring it.</p><p style="margin:0">The gems on a card show its whole price. The number on a bright gem is how many supplies you tap, and they are ready again on your next turn. The number on a dark, broken gem is how many supplies you use up, and those go to your graveyard or into play. When a card asks for both, a supply you just tapped can also be the one you use up. The gem after the word Ruse is the price to spring that card once it is hidden. A tapped supply lies sideways with an empty gem. Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
@@ -946,7 +977,8 @@ function ask(){ if(V.ask.k==='seer') return paper(`<h2>Truthseer</h2><p style="m
 const send=a=>{ S=null; if(a.x) return local(a); render(); Net.act(a) };
 function local(a){ const c=V?.cards[a.u]; fail='';
   const N=()=>{me.name=(document.getElementById('name')?.value||'').trim().slice(0,18)||'Player';Net.store.set('me',me)};
-  ({ host(){N();Net.host(me)}, solo(){N();Net.host(me,null,true)}, cont(){N();Net.host(me,Net.store.get('host'))},
+  ({ gallery(){me.name=document.getElementById('name').value;visit('#gallery');scrollTo(0,0)}, back, flip(){flip(a.n)}, only(){only[a.k]=a.v;render()},
+    host(){N();Net.host(me)}, solo(){N();Net.host(me,null,true)}, cont(){N();Net.host(me,Net.store.get('host'))},
     join(){N();const k=(document.getElementById('code')?.value||'').trim(); if(!/^[A-Za-z0-9]{5}$/.test(k)) return say('A room code has 5 letters or numbers.'); const l=Net.store.get('last'); Net.join(k,me,l&&l.code===k.toUpperCase()&&l.name===me.name?l.tok:null)},
     rejoin(){const l=Net.store.get('last');Net.join(l.code,l,l.tok)}, start(){Net.start()}, leave(){Net.leave();V=L=S=null;status='';render()},
     copy(){navigator.clipboard?.writeText(a.v).then(()=>say('Link copied.'),()=>say(a.v))},
@@ -966,13 +998,18 @@ function local(a){ const c=V?.cards[a.u]; fail='';
   })[a.x]?.() }
 document.addEventListener('click',e=>{ const h=e.target.closest('[data-hit]'); if(h){ const f=V.fight, r=V.me===f.d?f.D:f.A; return Net.act({a:'order',o:[h.dataset.hit,...r.out.map(x=>x.u).filter(u=>u!==h.dataset.hit)]}) }
   const b=e.target.closest('[data-a]'); if(b) return send(JSON.parse(b.dataset.a)); const d=e.target.closest('[data-deck]'); if(d){me.name=document.getElementById('name').value;me.deck=d.dataset.deck;return render()}
-  const c=e.target.closest('[data-u]'); if(c){S={k:'card',u:c.dataset.u};return render()} if(e.target.dataset?.close){S=null;render()} });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S){S=null;render()} if(e.key==='Enter'&&e.target.id==='code') local({x:'join'});
+  const c=e.target.closest('[data-u]'); if(c){ if(!V) return visit('#gallery/'+c.dataset.u); S={k:'card',u:c.dataset.u};return render()} if(e.target.dataset?.close){ if(looking()) return back(); S=null;render()} });
+let touch=null; // in the gallery a swipe turns to the next card
+document.addEventListener('touchstart',e=>{ touch=looking()&&e.touches.length===1?e.touches[0]:null },{passive:true});
+document.addEventListener('touchend',e=>{ if(!touch||!looking()) return; const t=e.changedTouches[0], x=t.clientX-touch.clientX, y=t.clientY-touch.clientY; touch=null; if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)) flip(x<0?1:-1) });
+addEventListener('popstate',route);
+document.addEventListener('keydown',e=>{ if(looking()){ if(e.key==='Escape') back(); else if(e.key==='ArrowRight') flip(1); else if(e.key==='ArrowLeft') flip(-1); return }
+  if(e.key==='Escape'&&S){S=null;render()} if(e.key==='Enter'&&e.target.id==='code') local({x:'join'});
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||S||e.target.closest?.('input,textarea')||!waiting()) return; const k=e.key.toLowerCase(), c=omens()[+k-1];
   if(k==='n') send({a:'pass'}); else if(k==='t'&&!L?.solo) send({a:'pass',t:1}); else if(c?.fit&&c.cost<=V.players[V.me].readyN) send({x:'way',u:c.u,v:'spring'}); else return; e.preventDefault() });
 Net.init({ lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'),d=document.querySelector('.duns'); if(b&&d&&innerWidth<860) b.scrollTop=d.offsetTop-b.offsetTop-8},30); if(S?.k==='card'&&!v.cards[S.u]) S=null; status='';
     if(v.big&&v.big.i>bigSeen){bigSeen=v.big.i;if(old){hail=v.big;setTimeout(()=>{hail='';document.querySelector('.hail')?.remove()},2600)}} render() },
   status(t){status=t;render()}, err(m){say(m)}, fail(m){fail=m;status='';L=V=null;render()} });
-render(); }
+route(); }
 </script>
 </body></html>
