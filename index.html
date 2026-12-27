@@ -168,7 +168,6 @@ const CARDS = {
   seer: {n:'Truthseer', p:'Wisdom', c:3, t:'Creature', s:'Elf', h:'Masked Court', m:2, w:5, k:[], x:'When this creature goes out, turn a ruse face up. It must belong to a rival with a party at that dungeon.'},
   coming: {n:'Seen Coming', p:'Wisdom', c:2, ph:0, on:'big', t:'Spell', s:'Sorcery', k:[], x:'Cancel a card or ability on the stack.'},
   foretold: {n:'Foretold Defeat', p:'Wisdom', c:4, ph:2, on:'trial', t:'Spell', s:'Sorcery', k:[], x:'Deal 5 damage to a creature at a dungeon.'},
-  observatory: {n:'Observatory', p:'Wisdom', c:2, t:'Relic', s:'Blueprint', k:[], x:'You may have one more ruse.'},
 
   vessel: {n:'Willing Vessel', p:'Obsession', c:1, t:'Creature', s:'Goblin', h:'Mage Academy', m:2, w:2, k:[], x:'When you fuse this creature under another, draw a card.'},
   smith: {n:'Ember Smith', p:'Obsession', c:2, t:'Creature', s:'Dwarf', h:'Dragon Peaks', m:1, w:4, k:[], use:1, x:'Exhaust in your hall: the next relic you play this turn costs 2 less.'},
@@ -180,6 +179,7 @@ const CARDS = {
   lab: {n:'Secret Laboratory', p:'Obsession', c:3, t:'Relic', s:'Blueprint', k:[], x:'Your first fusion each turn costs 1 less.'},
 
   courier: {n:'Masked Courier', p:'Deceit', c:2, t:'Creature', s:'Fae', h:'Masked Court', m:1, w:4, k:[], x:'While this creature is in your hall, your ruses cost 1 less to spring.'},
+  walls: {n:'Hollow Walls', p:'Deceit', c:2, t:'Relic', s:'Blueprint', k:[], x:'You may have three ruses instead of two.'},
   viper: {n:'Sleeve Viper', p:'Deceit', c:2, ph:0, on:'creature', t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:2, k:['Venom'], x:''},
   ambusher: {n:'Ambusher in the Rafters', p:'Deceit', c:4, ph:2, on:'attack', t:'Creature', s:'Goblin', h:'Masked Court', m:5, w:3, k:['Infiltrate'], x:''},
   dagger: {n:'Hidden Dagger', p:'Deceit', c:1, ph:0, on:'attack', t:'Relic', s:'Gear', k:[], x:'The bearer has +2 might.'},
@@ -204,10 +204,10 @@ const WHEN = {
 };
 const DECKS = {
   avenor: {gm:'avenor', dungeons:['peaks','barrow','court'],
-    list:{recruit:3,shield:3,warden:3,captain:3,wyrm:2,blade:2,oath:3,rally:2,infirmary:2,archivist:3,scout:3,seer:3,coming:3,foretold:3,observatory:2},
+    list:{recruit:3,shield:3,warden:3,captain:3,wyrm:2,blade:3,oath:3,rally:3,infirmary:2,archivist:3,scout:3,seer:3,coming:3,foretold:3},
     how:'Hold together. A full party, Guard in front, archers behind.'},
   corvane: {gm:'corvane', dungeons:['academy','court','barrow'],
-    list:{vessel:3,smith:3,golem:3,duelist:2,crown:2,again:3,burn:3,lab:3,courier:3,viper:3,ambusher:3,dagger:3,floor:3,empty:3},
+    list:{vessel:3,smith:3,golem:3,duelist:2,crown:2,again:3,burn:3,lab:2,courier:2,walls:2,viper:3,ambusher:3,dagger:3,floor:3,empty:3},
     how:'Hide the pieces. Then fuse one monster in a single turn.'}
 };
 const DUNGEONS = {
@@ -310,7 +310,7 @@ const Engine = (() => {
   }
   /* ruses: cards hidden in the hall. HIDE is what it costs to hide any card */
   const HIDE=1;
-  const limit=(st,p)=>2+zone(st,'bp',p).filter(c=>c.id==='observatory').length;
+  const limit=(st,p)=>zone(st,'bp',p).some(c=>c.id==='walls')?3:2; // more copies do not add up
   const ruseCost=(st,p,c)=>Math.max(0,D(c).ph-zone(st,'hall',p).filter(q=>q.own===p&&q.id==='courier').length);
   const TRIGGER={
     big:(st,p,t)=>t.k==='card'&&D(st.cards[t.u]).c>=3,
