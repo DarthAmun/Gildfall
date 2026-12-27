@@ -107,8 +107,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .writ .sub{font-size:calc(var(--u)*4.8);line-height:1.1;color:#5a4426}
 .writ .ty{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*4.4);line-height:1.2;font-weight:700;color:var(--pd)}.ty b{display:flex;align-items:center;gap:calc(var(--u)*.8);margin-left:calc(var(--u)*3)}.ty .in{margin:0 0 0 1px}
 .ru{display:block;width:100%;height:calc(var(--u)*3)}
-.eng{position:absolute;left:50%;transform:translate(-50%,-50%);color:#6b4415;pointer-events:none;filter:drop-shadow(0 .7px 0 #fffc)}
-.c .eng{top:calc(var(--u)*121);width:calc(var(--u)*36);opacity:.44}.writ .bx{isolation:isolate}.writ .eng{z-index:-1;top:calc(50% - var(--u)*1);width:calc(var(--u)*46);opacity:.34}.writ .eng.sl{width:calc(var(--u)*52)}.c .eng.sl{width:calc(var(--u)*37)}.ic.sl{width:1.5em;height:1.5em;margin:-.2em 0}.ic.sl [stroke]{stroke-width:4.5}
+.ic.sl{width:1.5em;height:1.5em;margin:-.2em 0}.ic.sl [stroke]{stroke-width:4.5}
 .ic [stroke]{stroke-width:6}.ic{width:1.1em;height:1.1em;flex:none;display:block;fill:currentColor}
 .writ p{margin:0;font-size:calc(var(--u)*4.5);line-height:1.22;font-weight:500;text-wrap:balance}.writ.lng p{font-size:calc(var(--u)*4.2)}
 .writ .mi,.writ .wi{width:calc(var(--u)*17);bottom:calc(var(--u)*2);font-size:calc(var(--u)*13.5)}.writ .pg{font-size:calc(var(--u)*9.5);width:calc(var(--u)*17.5);bottom:calc(var(--u)*3.5)}
@@ -852,7 +851,6 @@ const CUT={2:[180,0],3:[210,-30,90]};
 const crest=(d,k)=>{ const p=d.p.split(' + '), n=p.length; if(n<2) return `<svg class="${k}" viewBox="0 0 100 100" aria-hidden="true">${SIGIL[p[0]]}</svg>`;
   const at=(a,r)=>`${q2(50+r*Math.cos(a*Math.PI/180))} ${q2(50+r*Math.sin(a*Math.PI/180))}`;
   return `<svg class="${k} sl" viewBox="-3 -3 106 106" aria-hidden="true">${p.map((x,i)=>{const [a,b]=at(CUT[n][i],2.5).split(' '), [e,h]=at(CUT[n][i],1.75).split(' '); return `<g transform="translate(${q2(a-50)} ${q2(b-50)})"><g clip-path="url(#cut${n}${i})"><g transform="translate(${q2(e-50)} ${q2(h-50)})">${SIGIL[x]}</g></g></g>`}).join('')}</svg>` };
-const engraved=d=>crest(d,'eng');
 const key=(b,k)=>b.replace('</button>',`<kbd>${k}</kbd></button>`);
 const btn=(l,a,k='',x='')=>`<button class="btn ${k}" data-a='${E(JSON.stringify(a))}' ${x}>${E(l).replace(/^Pay \d|\btap \d+/,m=>m+whole).replace(/\buse up (\d+|this)|^Use up.*/,m=>m+broken)}</button>`;
 function card(c,o={}){
@@ -863,10 +861,10 @@ function card(c,o={}){
   const tags=[...d.k,c.org!=null?'Levied':'',g?`+${g} card${g>1?'s':''}`:''].filter(Boolean).map(E); if(d.ph!=null&&(cost||c.z==='pro')) tags.push(omen(c.z==='pro'?c.cost??d.ph:d.ph));
   const q=(x,f)=>`<path fill="${f}" d="${quarter(x,34,27)}L${x} 34Z"/>${line(quarter(x,34,27),4,'#5a3a0c')}${line(quarter(x,34,27),2.4)}`;
   return `<button class="${cls}" style="${col(c)}" data-u="${c.u}" aria-label="${label}${cost?`, cost: ${says(c.cost??d.c,d.eat)}`:''}${c.ex?', exhausted':''}"><span class="ar">${art(c)}${orn('',100,36,(kind(d)!=='creature'?emblem[kind(d)](34,kind(d)==='guildmaster'?19:17):cost?'':sun(50,34,11)+fan(50,34,3,7,-160,-20,6,1,.8))+(e||d.r?q(0,'#96280f'):'')+(e?q(100,c.dmg?'#dc2a2a':'#1d5a40'):'')+rim(kind(d),34,3.4))}
-  ${e?`<span class="mi">${e.m}</span><span class="wi">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}${cost?`<span class="co">${price(c.cost??d.c,d.eat)}</span>`:''}</span>${engraved(d)}<span class="nm ${cost?'lo':''}"><span>${E(d.n.split(',')[0])}</span></span>${tags.length?`<span class="tags">${tags.map(t=>`<i>${t}</i>`).join('')}</span>`:''}</button>` }
+  ${e?`<span class="mi">${e.m}</span><span class="wi">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}${cost?`<span class="co">${price(c.cost??d.c,d.eat)}</span>`:''}</span><span class="nm ${cost?'lo':''}"><span>${E(d.n.split(',')[0])}</span></span>${tags.length?`<span class="tags">${tags.map(t=>`<i>${t}</i>`).join('')}</span>`:''}</button>` }
 /* the whole card, with its rules, as it is right now */
 function writ(c){ const d=D(c), e=c.e, [n,sub]=d.n.split(', '), m=e?e.m:d.m, w=e?e.w-c.dmg:d.w, st=m!=null, lng=d.x.length+(WHEN[d.on]||'').length>170;
-  return `<div class="writ k-${kind(d)} ${lng?'lng':''}" style="${col(c)}"><div class="ar">${art(c,1)}${TOP(kind(d))}${SUN(lng?15:19,kind(d))}<span class="co" role="img" aria-label="Cost: ${says(c.cost??d.c,d.eat)}">${price(c.cost??d.c,d.eat)}</span></div><div class="bx ${st||d.r?'st':''}">${engraved(d)}<h2>${E(n)}</h2>${sub?`<div class="sub">${E(sub)}</div>`:''}<div class="ty">${crest(d,'ic')}<span>${E(d.t)}, ${E(d.s)}</span></div>${RULE}
+  return `<div class="writ k-${kind(d)} ${lng?'lng':''}" style="${col(c)}"><div class="ar">${art(c,1)}${TOP(kind(d))}${SUN(lng?15:19,kind(d))}<span class="co" role="img" aria-label="Cost: ${says(c.cost??d.c,d.eat)}">${price(c.cost??d.c,d.eat)}</span></div><div class="bx ${st||d.r?'st':''}"><h2>${E(n)}</h2>${sub?`<div class="sub">${E(sub)}</div>`:''}<div class="ty">${crest(d,'ic')}<span>${E(d.t)}, ${E(d.s)}</span></div>${RULE}
   ${d.k.map(k=>`<p><b>${k}.</b> <i>${E(KEYWORDS[k])}</i></p>`).join('')}${d.x?`<p>${gems(E(d.x))}</p>`:''}${d.ph!=null?`<p><b class="ph">Ruse <span role="img" aria-label="${d.ph}">${gem(d.ph,64)}</span></b>: ${E(WHEN[d.on])}.</p>`:''}</div>${base(1,st||d.r,st,c.dmg,kind(d))}
   ${st?`<span class="mi" role="img" aria-label="${m} might">${m}</span><span class="wi" role="img" aria-label="${w} will">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}${d.h?`<span class="ho">Home<br>${E(d.h)}</span>`:''}</div>` }
 /* a dungeon, small and large */
