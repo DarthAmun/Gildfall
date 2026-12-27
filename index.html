@@ -326,7 +326,7 @@ const Engine = (() => {
   function cost(st,p,c){ const d=D(c),pl=st.players[p]; if(c.z==='pro') return ruseCost(st,p,c);
     let n=d.c; if(d.t==='Guildmaster') n+=pl.tax; if(d.t==='Relic') n=Math.max(0,n-pl.disc); return n }
   function pay(st,p,n,not){ const r=ready(st,p).filter(c=>c.u!==not); if(r.length<n) return false; r.slice(0,n).forEach(c=>c.ex=true); return true }
-  function fuseCost(st,p){ const pl=st.players[p]; const lab=!pl.fused&&zone(st,'bp',p).some(c=>c.id==='lab'); return 2+pl.fused-(lab?1:0) }
+  function fuseCost(st,p){ const pl=st.players[p]; const labs=pl.fused?0:zone(st,'bp',p).filter(c=>c.id==='lab').length; return Math.max(0,2+pl.fused-labs) }
 
   function push(st,it){ it.i=rid(); st.stack.push(it); st.passes=[]; st.again=null; settle(st) }
   // Everyone with a ruse is asked, whether or not it fits and whether or not they can pay, so the question gives nothing away.
@@ -833,7 +833,7 @@ function options(c){ const o=[], d=c.hid?null:D(c), my=c.own===V.me, t=mine(), A
   if(c.hid) return [o,[]];
   const tools=[];const T=(l,a)=>tools.push([l,a]);
   if(my&&['hand','guild'].includes(c.z)&&t) A(`Play: ${says(c.cost,d.eat)}`,{x:'way',u:c.u,v:'play'},'go');
-  if(my&&c.z==='hand'){ if(t&&!top) A(d.ph!=null?'Hide as a ruse: tap 1':'Hide as a bluff: tap 1',{a:'hide',u:c.u}); if(t) A('Pack as a supply',{a:'pack',u:c.u}); if(t&&V.players[V.me].deck==='corvane'&&d.t==='Creature') A(`Fuse: ${says(V.players[V.me].fuse,c.z==='sup'?1:0,1)}`,{x:'fuse',u:c.u}); T('Discard',{a:'to',u:c.u,z:'grave'});T('Bottom of deck',{a:'to',u:c.u,z:'bottom'});T('Top of deck',{a:'to',u:c.u,z:'top'}) }
+  if(my&&c.z==='hand'){ if(t&&!top) A(d.ph!=null?'Hide as a ruse: tap 1':'Hide as a bluff: tap 1',{a:'hide',u:c.u}); if(t) A('Pack as a supply',{a:'pack',u:c.u}); if(t&&V.players[V.me].deck==='corvane'&&d.t==='Creature') A(V.players[V.me].fuse?`Fuse: tap ${V.players[V.me].fuse}`:'Fuse for free',{x:'fuse',u:c.u}); T('Discard',{a:'to',u:c.u,z:'grave'});T('Bottom of deck',{a:'to',u:c.u,z:'bottom'});T('Top of deck',{a:'to',u:c.u,z:'top'}) }
   if(c.z==='sup'){ if(my&&t&&V.players[V.me].deck==='corvane'&&d.t==='Creature') A(`Fuse: ${says(V.players[V.me].fuse,c.z==='sup'?1:0,1)}`,{x:'fuse',u:c.u});
     if(my){T(c.ex?'Ready':'Exhaust',{a:'ex',u:c.u});T('Use up',{a:'to',u:c.u,z:'grave'});T('To hand',{a:'to',u:c.u,z:'hand'})} }
   if(inPlay(c)){
