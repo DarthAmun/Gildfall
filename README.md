@@ -1,6 +1,6 @@
 # Guildfall
 
-A trading card game about rival guilds, for 2 to 4 players. This is the online table, with two starter decks.
+A trading card game about rival guilds, for 2 to 4 players. This is the online table, with three starter decks.
 
 **Play:** https://darthamun.github.io/Gildfall/
 
