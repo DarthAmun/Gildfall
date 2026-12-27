@@ -50,7 +50,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 /* cards */
 .c{position:relative;width:78px;height:104px;border-radius:9px;border:0;padding:0;background:var(--card);color:var(--cink);overflow:hidden;text-align:left;box-shadow:0 2px 0 #0006;transition:transform .15s}
 .c .art{position:absolute;inset:0 0 auto;height:45px;background:var(--pc,#777)}
-.c .art img,.big .art img{width:100%;height:100%;object-fit:cover;display:block}.art svg{width:100%;height:100%;display:block}
+.c .art:has(img){border-bottom:4px solid var(--pc)}.c .art img,.big .art img{width:100%;height:100%;object-fit:cover;display:block}.art svg{width:100%;height:100%;display:block}
 .c .nm{position:absolute;left:4px;right:3px;top:47px;font-size:12px;line-height:1.05;font-weight:800;max-height:26px;overflow:hidden}
 .c .st{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-weight:800;font-size:15px;line-height:20px}
 .st i{font-style:normal;padding:0 6px;background:var(--cink);color:#fff}.st i:first-child{border-radius:0 7px 0 0}.st i:last-child{border-radius:7px 0 0 0;margin-left:auto}.st i.hurt{background:#c62f2f}
@@ -150,9 +150,11 @@ const DUNGEONS = {
   court: {n:'Masked Court', pr:1, trial:'At least four of your supplies are face up, with four different costs', haz:'', loot:'Your top two cards become supplies'},
   barrow: {n:'Barrow Fields', pr:2, trial:'At least four creatures are in your graveyard', haz:'Damage here cannot be healed', loot:'Return a creature from your graveyard to your hand'}
 };
-/* Pictures that belong to the game, in the art folder. Leaders also have a close-up, art/<id>-card.webp, for their small card.
+/* Pictures that belong to the game, in the art folder. Cards also have a close-up, art/<id>-card.webp, for the small card.
    The value says which part stays in view when the picture is cropped. */
-const PICS = {avenor:'35% 20%', corvane:'50% 30%', peaks:'50% 32%', academy:'50% 22%', court:'50% 42%', barrow:'50% 40%'};
+const PICS = {avenor:'35% 20%', corvane:'50% 30%', peaks:'50% 32%', academy:'50% 22%', court:'50% 42%', barrow:'50% 40%',
+  recruit:'50% 12%', shield:'50% 25%', warden:'50% 15%', captain:'50% 20%', wyrm:'50% 10%', archivist:'50% 15%', scout:'50% 10%', seer:'50% 15%',
+  vessel:'50% 25%', smith:'50% 15%'};
 const GOAL = 6;
 if (typeof module !== 'undefined') module.exports = {CARDS,KEYWORDS,DECKS,DUNGEONS,PICS,GOAL};
 </script>
@@ -575,8 +577,8 @@ const col=c=>`var(--${D(c).p.split(' ')[0]})`;
 /* simple pictures until real ones are set */
 const P={Human:'M50 14l26 10v22c0 20-12 32-26 40-14-8-26-20-26-40V24z',Elf:'M28 12c40 14 40 62 0 76M28 12v76M20 50h58m-12-9 12 9-12 9',Dwarf:'M22 20h40v22H22zM62 26l14 5-14 5M42 42v46',Dragon:'M12 70c10-34 24-44 40-44l22-12-5 18 17 10-21 6c-3 22-17 32-37 30l14-20c-12-2-20 2-30 12z',Goblin:'M8 32l24 6c8-10 28-10 36 0l24-6-20 22c0 20-12 30-22 30S28 74 28 54zM40 54h1M60 54h1',Golem:'M34 12h32v22H34zM22 38h56v26H22zM28 68h16v20H28zM56 68h16v20H56z',Fae:'M50 30c-10-24-38-20-36 2 1 14 20 20 36 14 16 6 35 0 36-14 2-22-26-26-36-2zM50 46v42',Beast:'M22 82c30 6 56-6 40-22S22 50 36 32s36-8 42 0l8-6M78 32h1',
  Gear:'M50 8l9 14v40H41V22zM28 62h44M50 62v26',Blueprint:'M14 46l36-30 36 30M24 40v44h52V40M42 84V60h16v24',Sorcery:'M50 8l10 28 30 2-24 18 9 30-25-18-25 18 9-30L10 38l30-2z',Ritual:'M50 10a40 40 0 100 80 40 40 0 000-80zM50 14l34 56H16z',Prophecy:'M8 50c22-32 62-32 84 0-22 32-62 32-84 0zM50 36a14 14 0 100 28 14 14 0 000-28z'};
-const pic=(id,s='')=>PICS[id]?`<img class="pic" src="art/${id}${s}.webp" alt="" decoding="sync" style="object-position:${PICS[id]}" onerror="this.remove()">`:'';
-const kept=Object.keys(PICS).flatMap(id=>CARDS[id]?[id,id+'-card']:[id]).map(n=>Object.assign(new Image(),{src:`art/${n}.webp`}));
+const pic=(id,s='')=>PICS[id]?`<img class="pic" src="art/${id}${s}.webp" alt="" decoding="sync" style="object-position:${PICS[id]}${!s&&CARDS[id]?`;background:url(art/${id}-card.webp) center/cover`:''}" onerror="this.remove()">`:'';
+const kept=Object.keys(PICS).flatMap(id=>CARDS[id]?DECKS[id]?[id,id+'-card']:[id+'-card']:[id]).map(n=>Object.assign(new Image(),{src:`art/${n}.webp`}));
 const art=c=>{const u=V?.art?.[c.id]; return `<span class="art" style="--pc:${col(c)}">${!u&&PICS[c.id]?pic(c.id,'-card'):u?`<img src="${E(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<svg viewBox="-24 -8 148 116" aria-hidden="true"><path d="${P[D(c).s]||P.Human}" fill="#fff3" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}</span>`};
 const btn=(l,a,k='',x='')=>`<button class="btn ${k}" data-a='${E(JSON.stringify(a))}' ${x}>${E(l)}</button>`;
 function card(c,o={}){ const f=c.own!==V.me;
