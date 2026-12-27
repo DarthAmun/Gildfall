@@ -78,36 +78,35 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .ar{position:relative;display:block}.art{position:absolute;inset:0;overflow:hidden;background:var(--pd)}.art img{width:100%;height:100%;object-fit:cover;display:block}
 .art.none{background:radial-gradient(circle at 50% 45%,var(--pc),var(--pd) 78%)}.art svg{position:absolute;inset:0;width:100%;height:100%}
 .o{position:absolute;display:block;pointer-events:none;overflow:visible}
-.gem{display:block;width:.63em;height:1em}.co{position:absolute;filter:drop-shadow(0 1px 1px #0009)}
-.in{display:inline-block;height:1.25em;width:.79em;vertical-align:-.28em;margin:0 .06em 0 .12em}.in.brk{height:1.5em;width:1.05em;vertical-align:-.4em}
+.gem{display:block;width:.63em;height:1em}.gem.crk{width:.72em;height:1.1em}.co{position:absolute;display:flex;align-items:center;transform:translateX(-50%);filter:drop-shadow(0 1px 1px #0009)}
+.in{display:inline-block;height:1.25em;width:.79em;vertical-align:-.28em;margin:0 .06em 0 .2em}.in.brk{height:1.5em;width:1em;vertical-align:-.4em}
 .mi,.wi{position:absolute;bottom:0;font-weight:800;color:#fff;line-height:1;text-align:center;text-shadow:0 0 2px #000,0 1px 1px #000}.mi{left:0}.wi{right:0}
 /* small, on the table */
 .c{--w:88px;border:0;padding:0;box-shadow:0 0 0 1px #5a3a0c,0 2px 0 1px #0006;transition:transform .15s}
 .c .ar{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*98)}.c .o{left:0;bottom:calc(var(--u)*-2);width:100%;height:calc(var(--u)*36)}
 .c .nm{position:absolute;inset:calc(var(--u)*102) 3px 3px;display:grid;place-items:center;text-align:center;font-size:12.5px;line-height:1;font-weight:800}.c .nm span{overflow-wrap:break-word;max-width:100%}.c .nm.lo{padding-top:4px}
 .c .mi,.c .wi{bottom:2px;width:calc(var(--u)*28);font-size:20px}.c .pg{width:calc(var(--u)*34);font-size:16px;bottom:3px}
-.c .co{left:50%;margin-left:-11px;bottom:calc(var(--u)*-11);font-size:35px}
+.c .co{left:50%;bottom:calc(var(--u)*-11);font-size:35px}
 .c .tags{position:absolute;left:3px;top:3px;display:grid;gap:2px;justify-items:start}.tags i{display:flex;align-items:center;font-style:normal;background:var(--pd);color:#fbe6ab;border:1px solid #d9b05a;font-size:11px;line-height:14px;font-weight:800;border-radius:7px;padding:0 5px}
-.tags .in,.vl .in{height:15px;width:9.5px;margin:0 0 0 1px;vertical-align:0}.tags .in.brk,.vl .in.brk{height:17px;width:12px}
-.tags .brk g,.vl .brk g{stroke:var(--pl)}
+.tags .gem,.vl .gem{font-size:22px}.ty .gem{font-size:calc(var(--u)*8.5)}
 .c.ex{transform:rotate(7deg) scale(.95);filter:saturate(.35) brightness(.68)}
 .c.foe{box-shadow:0 0 0 2px var(--hot)}.c.can{box-shadow:0 0 0 3px var(--can)}
 /* supplies: a whole gem is ready, an empty one lying sideways is tapped */
 .c.s{--w:48px}.c.s .ar{height:100%}.c.s .gm{position:absolute;left:0;right:0;bottom:4px;display:grid;place-items:center;font-size:24px;filter:drop-shadow(0 1px 1px #000)}
 .c.s::after,.c.bk::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px #d9b05a}
 .c.s.ex{transform:rotate(90deg);filter:saturate(.5) brightness(.75);margin:0 calc(var(--u)*20) calc(var(--u)*-20);top:calc(var(--u)*-20)}
-.c .vl{position:absolute;left:3px;top:3px;display:flex;background:var(--pd);border:1px solid #d9b05a;border-radius:7px;padding:0 3px 0 2px}
+.c .vl{position:absolute;left:3px;top:3px;display:flex;align-items:center;background:var(--pd);border:1px solid #d9b05a;border-radius:7px;padding:0 3px 0 2px}
 .c.bk{background:#4a130c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Crect width='100' height='140' fill='%234a130c'/%3E%3Cg fill='none' stroke='%23e7c46a'%3E%3Cpath d='M23.0 62.0L15.0 62.0M23.2 58.5L10.3 56.8M23.9 55.0L16.2 52.9M25.1 51.7L13.0 46.7M26.6 48.5L19.7 44.5M28.6 45.6L18.3 37.6M30.9 42.9L25.3 37.3M33.6 40.6L25.6 30.3M36.5 38.6L32.5 31.7M39.7 37.1L34.7 25.0M43.0 35.9L40.9 28.2M46.5 35.2L44.8 22.3M50.0 35.0L50.0 27.0M53.5 35.2L55.2 22.3M57.0 35.9L59.1 28.2M60.3 37.1L65.3 25.0M63.5 38.6L67.5 31.7M66.4 40.6L74.4 30.3M69.1 42.9L74.7 37.3M71.4 45.6L81.7 37.6M73.4 48.5L80.3 44.5M74.9 51.7L87.0 46.7M76.1 55.0L83.8 52.9M76.8 58.5L89.7 56.8M77.0 62.0L85.0 62.0' stroke-width='1.3'/%3E%3Crect x='7' y='7' width='86' height='126' rx='4' stroke-width='1.6' stroke-dasharray='0 5' stroke-linecap='round'/%3E%3Cpath d='M23 128V62a27 27 0 0154 0V128' fill='%2317111f' stroke-width='3'/%3E%3Cpath d='M32 128V64a18 18 0 0136 0V128' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E") 50%/100% 100%}
 .spot{padding-right:9px;border-right:3px dotted #d9b05a80}.c.away{display:grid;align-content:center;gap:4px;padding:6px;text-align:center;font-size:13px;line-height:1.1;background:#0003;color:var(--soft);box-shadow:none;border:1.5px dashed #d9b05a80}.c.away b{color:var(--gold)}
 .c.peek::after{content:'';position:absolute;inset:0;border-radius:inherit;border:2px dashed #fff;box-shadow:inset 0 0 0 2px var(--pd);pointer-events:none}
 /* large, when tapped */
 .writ{--w:min(320px,100vw - 32px,max(270px,56dvh));justify-self:center;display:flex;flex-direction:column;box-shadow:0 6px 22px #0008}
 .writ .ar{flex:1 1 0;min-height:0}.writ .top{left:0;top:0;width:100%;height:calc(var(--u)*24)}.writ .sun{left:0;bottom:calc(var(--u)*-1);width:100%;height:calc(var(--u)*26)}.writ .base{left:0;bottom:0;width:100%;height:calc(var(--u)*34)}
-.writ .co{left:50%;margin-left:calc(var(--u)*-7.25);bottom:calc(var(--u)*-7);font-size:calc(var(--u)*23);z-index:1}
+.writ .co{left:50%;bottom:calc(var(--u)*-7);font-size:calc(var(--u)*23);z-index:1}
 .writ .bx{position:relative;padding:calc(var(--u)*5.5) calc(var(--u)*7) calc(var(--u)*9);display:grid;gap:calc(var(--u)*1.2);text-align:center}.writ .bx.st{padding-bottom:calc(var(--u)*20)}.writ.lng .bx.st{padding-bottom:calc(var(--u)*22)}
 .sheet .writ h2{font-size:calc(var(--u)*11);line-height:.86;color:var(--pd)}.writ h2::first-letter{font-size:1.6em;color:var(--pc)}
 .writ .sub{font-size:calc(var(--u)*4.8);line-height:1.1;color:#5a4426}
-.writ .ty{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*4.4);line-height:1.2;font-weight:700;color:var(--pd)}.ty b{display:flex;align-items:center;margin-left:calc(var(--u)*3)}.ty .in{margin:0 0 0 1px}
+.writ .ty{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*4.4);line-height:1.2;font-weight:700;color:var(--pd)}.ty b{display:flex;align-items:center;gap:calc(var(--u)*.8);margin-left:calc(var(--u)*3)}.ty .in{margin:0 0 0 1px}
 .ru{display:block;width:100%;height:calc(var(--u)*3)}
 .ic{width:1em;height:1em;flex:none;display:block;fill:currentColor}
 .writ p{margin:0;font-size:calc(var(--u)*4.5);line-height:1.22;font-weight:500;text-wrap:balance}.writ.lng p{font-size:calc(var(--u)*4.2)}
@@ -117,7 +116,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .gone{position:fixed;left:50%;top:38%;z-index:8;width:180px;margin-left:-90px;text-align:center;font-weight:800;pointer-events:none;animation:gone 2.2s both}
 .gone .c{--w:92px;position:absolute;left:44px;top:0;box-shadow:none;filter:grayscale(.5) brightness(.8)}.gone .two{position:relative;height:150px}.gone .big{position:absolute;left:0;right:0;top:32px;display:grid;place-items:center;font-size:66px;filter:drop-shadow(0 2px 3px #000)}.gone .big .in{height:1em;width:.7em;margin:0}
 .gone .c:first-child{clip-path:polygon(0 0,100% 0,100% 40%,68% 52%,42% 38%,0 56%);transform:translate(-8px,-10px) rotate(-7deg)}.gone .c:nth-child(2){clip-path:polygon(0 60%,42% 42%,68% 56%,100% 44%,100% 100%,0 100%);transform:translate(8px,10px) rotate(6deg)}
-.gone .in g{fill:var(--pc);stroke:#f0cf7c}.gone b{display:inline-block;white-space:nowrap;position:relative;left:50%;transform:translateX(-50%);background:#1f182bf0;border:1px solid #d9b05a;border-radius:10px;padding:5px 12px;margin-top:8px}
+.gone b{display:inline-block;white-space:nowrap;position:relative;left:50%;transform:translateX(-50%);background:#1f182bf0;border:1px solid #d9b05a;border-radius:10px;padding:5px 12px;margin-top:8px}
 @keyframes gone{0%{opacity:0;transform:scale(1.15)}12%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(18px)}}
 /* bottom */
 .foot{position:relative;background:var(--deep);padding:9px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:4px;box-shadow:0 -6px 18px #0005;z-index:2}
@@ -138,14 +137,14 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .hits{display:grid;gap:8px}.hit{display:flex;gap:10px;align-items:center;background:#fff8e480;border:1px solid #a8741d80;border-radius:10px;padding:8px 10px;text-align:left;width:100%}button.hit{border:1.5px solid #a8741d}.hit b{flex:1}.hit .kill{color:#a3200c;font-weight:800}
 .log p{margin:0;padding:6px 0;border-bottom:1.5px dotted #a8741d80}
 @media(min-width:860px){.side{--w:clamp(180px,15vw,230px)}.dh small{font-size:15.5px}.deck .ar{height:215px}.start{margin:28px auto;width:calc(100% - 40px);min-height:0;border-radius:18px;overflow:hidden;padding:0 36px 36px}.gate{margin:0 -36px}.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
- .c{--w:100px}.c .nm{font-size:14px}.c .mi,.c .wi{font-size:23px}.c .pg{font-size:18px}.c .co{font-size:40px;margin-left:-12.6px}.tags i{font-size:12px}.c.s{--w:54px}.hand{min-height:152px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px;border-width:2px}}
+ .c{--w:100px}.c .nm{font-size:14px}.c .mi,.c .wi{font-size:23px}.c .pg{font-size:18px}.c .co{font-size:40px}.tags i{font-size:12px}.c.s{--w:54px}.hand{min-height:152px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px;border-width:2px}}
 @media(max-width:859px){.bar .btn{padding:4px 9px;font-size:15px}.bar .lab{font-size:13px;white-space:nowrap}.wide{display:none}.gh .pr{font-size:22px}.rivals{display:grid;gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="30" spreadMethod="reflect"><stop offset="0" stop-color="#f8e3a1"/><stop offset=".3" stop-color="#c08a2c"/><stop offset=".6" stop-color="#f3d27c"/><stop offset="1" stop-color="#a8741d"/></linearGradient></defs></svg><div id="app"></div>
 <!-- CARDS: every number and text of the game -->
 <script>
 /* Every card in the game. To change a number or a text, change it here.
-   n name, p principle, c cost, v Veiled cost, t type, s subtype or race, h home world,
+   n name, p principle, c cost, v Veiled cost, eat supplies used up on top of the cost, t type, s subtype or race, h home world,
    m might, w will, r ritual progress, k keywords, x rules text */
 const CARDS = {
   avenor: {n:'Avenor, Keeper of the Long Watch', p:'Loyalty + Wisdom', c:4, t:'Guildmaster', s:'Human', m:3, w:6, k:[],
@@ -175,7 +174,7 @@ const CARDS = {
   duelist: {n:'Duelist of One Cut', p:'Obsession', c:4, t:'Creature', s:'Human', h:'Masked Court', m:4, w:4, k:[], x:'While this is your only creature in the front line of its party, it has +3 might.'},
   crown: {n:'Crown of the Single Thought', p:'Obsession', c:3, t:'Relic', s:'Gear', k:[], x:'The bearer has +3 might and +3 will, but cannot return home.'},
   again: {n:'Say It Again', p:'Obsession', c:2, t:'Spell', s:'Sorcery', k:[], x:'Deal 3 damage to a creature. Then you may pay 2 to do it again, paying 1 more each further time.'},
-  burn: {n:'Burn the Notes', p:'Obsession', c:1, t:'Spell', s:'Sorcery', k:[], x:'Consume 1. Draw three cards.'},
+  burn: {n:'Burn the Notes', p:'Obsession', c:1, eat:1, t:'Spell', s:'Sorcery', k:[], x:'Consume 1. Draw three cards.'},
   lab: {n:'Secret Laboratory', p:'Obsession', c:3, t:'Relic', s:'Blueprint', k:[], x:'Your first fusion each turn costs 1 less.'},
 
   courier: {n:'Masked Courier', p:'Deceit', c:2, t:'Creature', s:'Fae', h:'Masked Court', m:1, w:4, k:[], use:1, x:'Exhaust in your hall: put one of your supplies into your hand, then pack a card from your hand.'},
@@ -664,11 +663,16 @@ function base(st,m,w,hurt){ const cor=(x,on,k,fill)=>{ const r=on?20:9, a=x?180:
   return orn('base',100,34,cor(0,m,'might','#96280f')+cor(100,w,'will',hurt?'#cf2424':'#1d5a40')+dots(`M${m?28:20} 31H${w?72:80}`,.8,2.6)) }
 /* gems: whole = a supply is tapped, broken = it is used up */
 const GO='30,1 59,24 59,76 30,99 1,76 1,24', GI='30,20 44,33 44,67 30,80 16,67 16,33';
-const gem=n=>`<svg class="gem" viewBox="-4 -4 68 108" aria-hidden="true"><polygon points="${GO}" fill="var(--pc)"/><polygon points="30,1 1,24 16,33 30,20" fill="var(--pl)" fill-opacity=".8"/><polygon points="1,24 1,76 16,67 16,33" fill="var(--pl)"/><polygon points="59,24 59,76 44,67 44,33" fill="var(--pd)" fill-opacity=".7"/><polygon points="30,99 59,76 44,67 30,80" fill="var(--pd)"/><polygon points="30,99 1,76 16,67 30,80" fill="var(--pd)" fill-opacity=".45"/><polygon points="${GO}" fill="none" stroke="#5a3a0c" stroke-width="7"/><polygon points="${GO}" fill="none" stroke="#f0cf7c" stroke-width="4"/>${n==null?'':`<text x="30" y="65" text-anchor="middle" font-weight="800" font-size="46" fill="#fff" stroke="#1a0f20" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${n}</text>`}</svg>`;
+const GT=(n,fs)=>n==null?'':`<text x="30" y="${50+fs*.33}" text-anchor="middle" font-weight="800" font-size="${fs}" fill="#fff" stroke="#1a0f20" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${n}</text>`;
+const gem=(n,fs=46)=>`<svg class="gem" viewBox="-4 -4 68 108" aria-hidden="true"><polygon points="${GO}" fill="var(--pc)"/><polygon points="30,1 1,24 16,33 30,20" fill="var(--pl)" fill-opacity=".8"/><polygon points="1,24 1,76 16,67 16,33" fill="var(--pl)"/><polygon points="59,24 59,76 44,67 44,33" fill="var(--pd)" fill-opacity=".7"/><polygon points="30,99 59,76 44,67 30,80" fill="var(--pd)"/><polygon points="30,99 1,76 16,67 30,80" fill="var(--pd)" fill-opacity=".45"/><polygon points="${GO}" fill="none" stroke="#5a3a0c" stroke-width="7"/><polygon points="${GO}" fill="none" stroke="#f0cf7c" stroke-width="4"/>${GT(n,fs)}</svg>`;
 const hollow=`<svg class="gem" viewBox="-4 -4 68 108" aria-hidden="true"><polygon points="${GO}" fill="#1a0f20cc" stroke="#f0cf7c" stroke-width="6"/><polygon points="${GI}" fill="none" stroke="#f0cf7c" stroke-width="3.5"/></svg>`;
 const whole=`<svg class="in" viewBox="-4 -4 68 108" role="img" aria-label="(tap)"><polygon points="${GO}" fill="var(--pc,#c08a2c)" stroke="#3a240a" stroke-width="7" stroke-linejoin="round"/><polygon points="1,24 30,1 30,99 1,76" fill="var(--pl,#f8e3a1)"/><polygon points="${GI}" fill="#fff" fill-opacity=".55"/></svg>`;
-const broken=`<svg class="in brk" viewBox="-14 -16 92 132" role="img" aria-label="(used up)"><g fill="var(--pl,#f8e3a1)" stroke="#3a240a" stroke-width="5" stroke-linejoin="round"><polygon transform="translate(-7 -7) rotate(-8 30 40)" points="30,1 59,24 59,42 40,34 20,46 1,38 1,24"/><polygon transform="translate(8 8) rotate(8 30 70)" points="1,60 20,68 40,56 59,64 59,76 30,99 1,76"/></g></svg>`;
-const veiled=n=>broken+whole.repeat(n-1);
+const HALVES='<g fill="#54170a" stroke="#ff9a3d" stroke-width="5" stroke-linejoin="round"><polygon transform="translate(-4 -4) rotate(-5 30 40)" points="30,1 59,24 59,49 41,41 20,56 1,46 1,24"/><polygon transform="translate(4 5) rotate(5 30 70)" points="1,53 20,64 41,49 59,57 59,76 30,99 1,76"/></g>';
+const broken=`<svg class="in brk" viewBox="-10 -11 80 122" role="img" aria-label="(use up)">${HALVES}</svg>`;
+const crack=(n,fs=46)=>`<svg class="gem crk" viewBox="-10 -11 80 122" aria-hidden="true">${HALVES}${GT(n,fs)}</svg>`;
+/* a price: how many supplies you tap, then how many you use up, each on its own gem */
+const price=(t,u,fs)=>(t||!u?gem(t,fs):'')+(u?crack(u,fs):''), veiled=n=>price(n-1,1,64);
+const says=(t,u,self)=>[t||!u?`tap ${t}`:'',u?`use up ${self?'this':u}`:''].filter(Boolean).join(', ');
 /* puts the gems into a text that is already escaped */
 const gems=t=>t.replace(/Consume (\d)/g,(_,n)=>`<b>Consume ${n}</b>${broken}`).replace(/(pays?|costs|paying) (\d)(?= |:|\.|$)/g,(_,w,n)=>`${w} <b>${n}</b>${whole}`);
 const RULE='<svg class="ru" viewBox="0 0 86 3" aria-hidden="true"><path d="M8 1.5H37M49 1.5H78" stroke="#a8741d" stroke-width=".6"/><path d="M39 1.5H47.5" stroke="#a8741d" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="0 2.6"/></svg>';
@@ -677,7 +681,7 @@ const art=(c,big)=>{const u=V?.art?.[c.id], own=!u&&PICS[c.id]; return `<span cl
 const SIGN={Loyalty:'M12 1l9 3v8c0 6-5 9-9 11-4-2-9-5-9-11V4z',Wisdom:'M1 12C6 4 18 4 23 12 18 20 6 20 1 12zM12 8a4 4 0 100 8 4 4 0 000-8z',Obsession:'M12 1c1 5 7 8 7 14a7 7 0 01-14 0c0-3 2-5 3-7 1 2 2 3 3 3 1-3 0-6 1-10z',Deceit:'M2 6c6 2 14 2 20 0 1 8-3 13-7 13-2 0-2-2-3-2s-1 2-3 2C5 19 1 14 2 6zM6 10c1 3 4 3 5 1-1-2-3-2-5-1zM18 10c-1 3-4 3-5 1 1-2 3-2 5-1z',
  might:'M22 2v4L12 16l2 2-2 2-3-3-4 4-2-2 4-4-3-3 2-2 2 2L18 2z',will:'M12 21C4 15 2 11 2 8a5 5 0 0110-2 5 5 0 0110 2c0 3-2 7-10 13z'};
 const sign=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${SIGN[k]}"/></svg>`;
-const btn=(l,a,k='',x='')=>`<button class="btn ${k}" data-a='${E(JSON.stringify(a))}' ${x}>${/^(Play|Fuse) for|^Pay \d/.test(l)?E(l)+whole:/^Unveil for/.test(l)?E(l)+veiled(+l.slice(-1)):/^Consume/.test(l)?E(l)+broken:E(l)}</button>`;
+const btn=(l,a,k='',x='')=>`<button class="btn ${k}" data-a='${E(JSON.stringify(a))}' ${x}>${E(l).replace(/^Pay \d|\btap \d+/,m=>m+whole).replace(/\buse up (\d+|this)|^Use up.*/,m=>m+broken)}</button>`;
 function card(c,o={}){ const f=c.own!==V.me;
   const cls=`c ${o.s?'s':''} ${c.ex?'ex':''} ${o.foe?'foe':''} ${o.peek?'peek':''} ${o.can?'can':''}`, gm=o.s?`<span class="gm">${c.ex?hollow:gem()}</span>`:'';
   if(c.hid) return `<button class="${cls} bk" style="--pc:#c08a2c;--pd:#5a3a0c;--pl:#f8e3a1" data-u="${c.u}" aria-label="Face-down supply${c.ex?', tapped':', ready'}">${gm}</button>`;
@@ -685,11 +689,11 @@ function card(c,o={}){ const f=c.own!==V.me;
   if(o.s) return `<button class="${cls}" style="${col(c)}" data-u="${c.u}" aria-label="${label}, supply, ${c.ex?'tapped':'ready'}"><span class="ar">${art(c)}</span>${d.v?`<span class="vl">${veiled(d.v)}</span>`:''}${gm}</button>`;
   const tags=[...d.k,g?`+${g} card${g>1?'s':''}`:''].filter(Boolean).map(E); if(d.v&&cost) tags.push(veiled(d.v));
   const q=(x,f)=>`<path fill="${f}" d="${quarter(x,34,27)}L${x} 34Z"/>${line(quarter(x,34,27),4,'#5a3a0c')}${line(quarter(x,34,27),2.4)}`;
-  return `<button class="${cls}" style="${col(c)}" data-u="${c.u}" aria-label="${label}${c.ex?', exhausted':''}"><span class="ar">${art(c)}${orn('',100,36,(cost?'':sun(50,34,11)+fan(50,34,3,7,-160,-20,6,1,.8))+(e||d.r?q(0,'#96280f'):'')+(e?q(100,c.dmg?'#dc2a2a':'#1d5a40'):'')+line('M0 34H100',5,'#5a3a0c')+line('M0 34H100',3.4))}
-  ${e?`<span class="mi">${e.m}</span><span class="wi">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}${cost?`<span class="co">${gem(c.cost??d.c)}</span>`:''}</span><span class="nm ${cost?'lo':''}"><span>${E(d.n.split(',')[0])}</span></span>${tags.length?`<span class="tags">${tags.map(t=>`<i>${t}</i>`).join('')}</span>`:''}</button>` }
+  return `<button class="${cls}" style="${col(c)}" data-u="${c.u}" aria-label="${label}${cost?`, cost: ${says(c.cost??d.c,d.eat)}`:''}${c.ex?', exhausted':''}"><span class="ar">${art(c)}${orn('',100,36,(cost?'':sun(50,34,11)+fan(50,34,3,7,-160,-20,6,1,.8))+(e||d.r?q(0,'#96280f'):'')+(e?q(100,c.dmg?'#dc2a2a':'#1d5a40'):'')+line('M0 34H100',5,'#5a3a0c')+line('M0 34H100',3.4))}
+  ${e?`<span class="mi">${e.m}</span><span class="wi">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}${cost?`<span class="co">${price(c.cost??d.c,d.eat)}</span>`:''}</span><span class="nm ${cost?'lo':''}"><span>${E(d.n.split(',')[0])}</span></span>${tags.length?`<span class="tags">${tags.map(t=>`<i>${t}</i>`).join('')}</span>`:''}</button>` }
 /* the whole card, with its rules, as it is right now */
 function writ(c){ const d=D(c), e=c.e, [n,sub]=d.n.split(', '), m=e?e.m:d.m, w=e?e.w-c.dmg:d.w, st=m!=null, lng=d.x.length>170;
-  return `<div class="writ ${lng?'lng':''}" style="${col(c)}"><div class="ar">${art(c,1)}${TOP}${SUN(lng?15:19)}<span class="co" role="img" aria-label="Cost ${c.cost??d.c}">${gem(c.cost??d.c)}</span></div><div class="bx ${st||d.r?'st':''}"><h2>${E(n)}</h2>${sub?`<div class="sub">${E(sub)}</div>`:''}<div class="ty">${d.p.split(' + ').map(sign).join('')}<span>${E(d.t)}, ${E(d.s)}</span>${d.v?`<b>Veiled ${d.v}${veiled(d.v)}</b>`:''}</div>${RULE}
+  return `<div class="writ ${lng?'lng':''}" style="${col(c)}"><div class="ar">${art(c,1)}${TOP}${SUN(lng?15:19)}<span class="co" role="img" aria-label="Cost: ${says(c.cost??d.c,d.eat)}">${price(c.cost??d.c,d.eat)}</span></div><div class="bx ${st||d.r?'st':''}"><h2>${E(n)}</h2>${sub?`<div class="sub">${E(sub)}</div>`:''}<div class="ty">${d.p.split(' + ').map(sign).join('')}<span>${E(d.t)}, ${E(d.s)}</span>${d.v?`<b role="img" aria-label="Veiled ${d.v}: ${says(d.v-1,1,1)}">Veiled ${d.v}${veiled(d.v)}</b>`:''}</div>${RULE}
   ${d.k.map(k=>`<p><b>${k}.</b> <i>${E(KEYWORDS[k])}</i></p>`).join('')}${d.x?`<p>${gems(E(d.x))}</p>`:''}</div>${base(1,st||d.r,st,c.dmg)}
   ${st?`<span class="mi" role="img" aria-label="${m} might">${m}</span><span class="wi" role="img" aria-label="${w} will">${w}</span>`:d.r?`<span class="mi pg">${c.prog||0}/${d.r}</span>`:''}${d.h?`<span class="ho">Home<br>${E(d.h)}</span>`:''}</div>` }
 /* a supply that was just used up, shown for a moment */
@@ -737,13 +741,13 @@ function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl
   ${site.length?`<div class="pt2"><div class="zr">${site.map(c=>card(c)).join('')}</div></div>`:''}
   ${mineHere&&mine()&&!V.stack.length?`<div style="padding:8px 10px">${btn('Attack now',{a:'attack',s},'hot')}</div>`:''}</section>` }
 function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=(V.waiting.includes(V.me)&&!V.held)||(L?.solo&&V.waiting.length>0);
-  const can=c=>mine()&&!V.fight&&c.cost<=me.readyN;
+  const can=c=>mine()&&!V.fight&&c.cost<=me.readyN&&(!D(c).eat||zone('sup',V.me).length>=D(c).eat);
   const top=V.stack[V.stack.length-1];
   return `<div id="t"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
   <main class="board" data-k="b"><div class="rivals" style="--r:${rv.length}">${rv.map(guild).join('')}</div><div class="duns" style="--n:${V.slots.filter(Boolean).length||1}">${V.slots.map((_,s)=>dungeon(s)).join('')}</div>${guild(V.me)}</main>
   <footer class="foot"><i class="gl"></i>${status?`<div class="note paper">${E(status)}</div>`:''}${me.note&&me.note.i>noteSeen?`<div class="note paper"><span>${E(me.note.t)}</span>${btn('OK',{x:'note',i:me.note.i},'sm')}</div>`:''}
   ${top?`<div class="stack"><ol reversed>${[...V.stack].reverse().map(i=>`<li>${E(i.label)} <span style="font-weight:500">(${E(nm(i.by))})</span></li>`).join('')}</ol><div class="row">${wait?btn(L?.solo?'No answers, go on':'No answer',{a:'pass'},'go'):`<span>${V.held?'No answer from you. ':''}Waiting for answers…</span>`}${wait&&top.by===V.me?'<span>or switch side to answer</span>':wait&&(mine()||zone('sup',V.me).some(c=>D(c).v))?`<span>or tap ${mine()?'a card':'a veiled supply'} to answer</span>`:''}</div></div>`:''}
-  ${V.again&&V.again.p===V.me?`<div class="note paper"><span>Say it again?</span>${btn(`3 damage for ${V.again.n}`,{x:'again'},'sm')}</div>`:''}
+  ${V.again&&V.again.p===V.me?`<div class="note paper"><span>Say it again?</span>${btn(`3 damage: tap ${V.again.n}`,{x:'again'},'sm')}</div>`:''}
   <div class="act"><span class="msg soft">${E(V.log[V.log.length-1]?.t||'')}</span>${V.winner!=null?btn('Leave',{x:'leave'}):mine()&&!top?btn('End turn',{a:'end'},'go'):''}</div>
   <div class="hand"><div class="zr" data-k="hand">${zone('hand',V.me).map(c=>card(c,{can:can(c)})).join('')||'<span class="soft" style="align-self:center">Your hand is empty.</span>'}</div></div></footer></div>` }
 
@@ -757,15 +761,15 @@ function ways(c,verb){ const base={a:verb,u:c.u}, go=d=>({...base,d}), d=D(c);
   if(d.s==='Ritual'||d.s==='Banner'||c.id==='rally') return mySlots().map(s=>({l:dn(s),a:go({s})}));
   if(c.id==='coming'||c.id==='empty') return V.stack.filter(i=>i.k!=='end'&&i.by!==V.me).map(i=>({l:`Cancel ${i.label}`,a:go({i:i.i})}));
   if(c.id==='again'||c.id==='floor') return creOpt(()=>true,x=>go({u:x.u}));
-  if(c.id==='burn') return zone('sup',V.me).map(x=>({l:`Consume ${D(x).n}`,a:go({u:x.u})}));
+  if(c.id==='burn') return zone('sup',V.me).map(x=>({l:`Use up ${D(x).n}${x.ex?' (tapped)':''}`,a:go({u:x.u})}));
   return [{l:'',a:base}] }
 function choose(title,o,none){ if(!o.length) return say(none||'There is nothing to choose.'); if(o.length===1) return send(o[0].a); S={k:'pick',title,o}; render() }
 function options(c){ const o=[], d=c.hid?null:D(c), my=c.own===V.me, t=mine(), A=(l,a,k)=>o.push([l,a,k]), top=V.stack[V.stack.length-1];
   if(c.hid) { if(t) A('Turn face up',{a:'flip',u:c.u}); return [o,[]] }
   const tools=[];const T=(l,a)=>tools.push([l,a]);
-  if(my&&['hand','guild'].includes(c.z)&&t) A(`Play for ${c.cost}`,{x:'way',u:c.u,v:'play'},'go');
-  if(my&&c.z==='hand'){ if(t) A('Pack as a supply',{a:'pack',u:c.u}); if(t&&V.players[V.me].deck==='corvane'&&d.t==='Creature') A(`Fuse for ${V.players[V.me].fuse}`,{x:'fuse',u:c.u}); T('Discard',{a:'to',u:c.u,z:'grave'});T('Bottom of deck',{a:'to',u:c.u,z:'bottom'});T('Top of deck',{a:'to',u:c.u,z:'top'}) }
-  if(c.z==='sup'){ if(my&&d.v&&top&&top.by!==V.me) A(`Unveil for ${d.v}`,{x:'way',u:c.u,v:'unveil'},'go'); if(my&&t&&V.players[V.me].deck==='corvane'&&d.t==='Creature') A(`Fuse for ${V.players[V.me].fuse}`,{x:'fuse',u:c.u}); if(my&&t&&!c.up) A('Turn face up',{a:'flip',u:c.u});
+  if(my&&['hand','guild'].includes(c.z)&&t) A(`Play: ${says(c.cost,d.eat)}`,{x:'way',u:c.u,v:'play'},'go');
+  if(my&&c.z==='hand'){ if(t) A('Pack as a supply',{a:'pack',u:c.u}); if(t&&V.players[V.me].deck==='corvane'&&d.t==='Creature') A(`Fuse: ${says(V.players[V.me].fuse,c.z==='sup'?1:0,1)}`,{x:'fuse',u:c.u}); T('Discard',{a:'to',u:c.u,z:'grave'});T('Bottom of deck',{a:'to',u:c.u,z:'bottom'});T('Top of deck',{a:'to',u:c.u,z:'top'}) }
+  if(c.z==='sup'){ if(my&&d.v&&top&&top.by!==V.me) A(`Unveil: ${says(c.ex?d.v:d.v-1,1,1)}`,{x:'way',u:c.u,v:'unveil'},'go'); if(my&&t&&V.players[V.me].deck==='corvane'&&d.t==='Creature') A(`Fuse: ${says(V.players[V.me].fuse,c.z==='sup'?1:0,1)}`,{x:'fuse',u:c.u}); if(my&&t&&!c.up) A('Turn face up',{a:'flip',u:c.u});
     if(my){T(c.ex?'Ready':'Exhaust',{a:'ex',u:c.u});T('Consume',{a:'to',u:c.u,z:'grave'});T('To hand',{a:'to',u:c.u,z:'hand'})} }
   if(inPlay(c)){
     if(my&&t&&c.z==='hall'&&c.p===V.me){ V.slots.forEach((s,i)=>{if(s&&!c.ex) A(s.holder!=null&&s.holder!==V.me?`Attack ${dn(i)}`:`Go to ${dn(i)}`,{x:'go',u:c.u,s:i},'go')}); if(d.use&&!c.ex) A('Use hall ability',{x:'use',u:c.u}); if(c.dmg&&!c.ex) A('Rest and heal',{a:'rest',u:c.u});
@@ -788,7 +792,7 @@ function sheet(){
   if(S.k==='deck') return paper(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='dun'){ const d=DUNGEONS[V.slots[S.s]?.id]; if(!d) return ''; const id=V.slots[S.s].id; return wrap(`<div class="writ site ${id}"><div class="ar"><span class="art">${pic(id)}</span>${TOPS}${SIDE(16,1)}<span class="pn" aria-hidden="true">${d.pr}</span></div><div class="bx"><div class="tt"><h2>${E(d.n)}</h2><div class="ty">Dungeon, ${d.pr} prestige</div></div><div class="tx"><p><b>Trial.</b> ${E(d.trial)}.</p>${d.haz?`<p><b>Hazard.</b> ${E(d.haz)}.</p>`:''}<p><b>Loot.</b> ${E(d.loot)}.</p></div></div></div>${btn('Close',{x:'close'})}`) }
   if(S.k==='more') return paper(`<h2>Room ${E(L?.code||'')}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('How a turn works',{x:'help'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
-  if(S.k==='help') return paper(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic. A dungeon that is about to be claimed glows gold.</p><p style="margin:0">From round 4 on, two rounds without a claim close the oldest gate with everyone inside, and nobody gets its prestige. No gate closes while a party is clearing a trial.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">Rivals who share a dungeon or a hall always fight. Exhausted creatures fight too, with 1 less might. Attacking exhausts your party after the fight. If both sides survive, the attackers go home. If a rival is in your hall on your turn, play or bring home as many creatures as you like. The fight starts when you press Fight in your hall now or End turn. Raiders go home after every fight, even if they won.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Everyone with a ready supply is asked, whether or not they hold an answer, and a quick No answer only counts after two seconds. So neither the question nor the speed gives anything away. Players without ready supplies are skipped.</p><p style="margin:0">Costs are gems. A whole gem means you tap a supply, and it is ready again on your next turn. A gem broken in two means the supply is used up and goes to your graveyard or into play. A tapped supply lies sideways with an empty gem. Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
+  if(S.k==='help') return paper(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic. A dungeon that is about to be claimed glows gold.</p><p style="margin:0">From round 4 on, two rounds without a claim close the oldest gate with everyone inside, and nobody gets its prestige. No gate closes while a party is clearing a trial.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">Rivals who share a dungeon or a hall always fight. Exhausted creatures fight too, with 1 less might. Attacking exhausts your party after the fight. If both sides survive, the attackers go home. If a rival is in your hall on your turn, play or bring home as many creatures as you like. The fight starts when you press Fight in your hall now or End turn. Raiders go home after every fight, even if they won.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Everyone with a ready supply is asked, whether or not they hold an answer, and a quick No answer only counts after two seconds. So neither the question nor the speed gives anything away. Players without ready supplies are skipped.</p><p style="margin:0">The gems on a card show its whole price. The number on a bright gem is how many supplies you tap, and they are ready again on your next turn. The number on a dark, broken gem is how many supplies you use up, and those go to your graveyard or into play. A Veiled card is one of the supplies in its own Veiled price, so Veiled 3 means you tap 2 others and use up the card itself. A tapped supply lies sideways with an empty gem. Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
   if(c.hid) return paper(`<h2>A face-down supply</h2><p class="soft" style="margin:0">It belongs to ${E(nm(c.own))}.</p><div class="opts">${o.map(x=>btn(...x)).join('')}</div>${btn('Close',{x:'close'})}`);
   const d=D(c), att=on(c.u);
@@ -816,7 +820,7 @@ function local(a){ const c=V?.cards[a.u]; fail='';
     copy(){navigator.clipboard?.writeText(a.v).then(()=>say('Link copied.'),()=>say(a.v))},
     close(){S=null;render()}, look(){S=null;Net.look(a.p)}, note(){noteSeen=a.i;render()},
     grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, help(){S={k:'help'};render()},
-    way(){choose(D(c).n,ways(c,a.v),'There is no target for it right now.')},
+    way(){choose(c.id==='burn'?'Use up which supply?':D(c).n,ways(c,a.v),'There is no target for it right now.')},
     go(){S={k:'pick',title:dn(a.s),o:[{l:'Front line',a:{a:'go',u:a.u,s:a.s,l:'f'}},{l:'Back line',a:{a:'go',u:a.u,s:a.s,l:'b'}}]};render()},
     use(){c.id==='courier'?choose('Take back which supply?',zone('sup',V.me).map(x=>({l:D(x).n,a:{a:'use',u:a.u,d:{u:x.u}}})),'You have no supplies.'):send({a:'use',u:a.u})},
     fuse(){choose(`Put ${D(c).n} under`,creOpt(x=>x.own===V.me,x=>({a:'fuse',u:a.u,t:x.u})),'You have no creature in play.')},
