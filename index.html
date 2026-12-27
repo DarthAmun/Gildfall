@@ -856,6 +856,7 @@ const RARITY={Common:'recruit shield warden blade scout archivist vessel smith b
  Uncommon:'captain rally infirmary seer coming golem again lab viper empty walls summons borrowed boar grasp cantor',
  Rare:'oath foretold duelist crown ambusher breaker ossuary',
  Legendary:'wyrm peakwyrm avenor corvane maerith'};
+Object.values(CARDS).forEach(d=>d.q='Common'); // a new card counts as common until it is listed
 Object.entries(RARITY).forEach(([q,l])=>l.split(' ').forEach(id=>CARDS[id].q=q));
 /* the colours of a shape around 0 0, sliced like the sigil */
 const tint=(d,clip)=>{ const p=d.p.split(' + '), n=p.length, at=a=>`L${q2(60*Math.cos(a*Math.PI/180))} ${q2(60*Math.sin(a*Math.PI/180))}`;
