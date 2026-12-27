@@ -1,44 +1,58 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Guildfall</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1f182b">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17111f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&family=Grenze+Gotisch:wght@600&display=swap">
 <style>
-:root{--bg:#2a2137;--deep:#1f182b;--lift:#3a2f4b;--line:#5a4b70;--ink:#f6f0e6;--soft:#c9bcd6;--mint:#6fe0bd;--hot:#ff7d5e;--card:#f3ead9;--cink:#271d33;
+:root{--bg:#1d1629;--deep:#17111f;--lift:#291f37;--line:#a8741d;--ink:#f8efdc;--soft:#cfbf9f;--can:#5fdca4;--hot:#ff7d5e;--cink:#2a1b12;--gold:#e7c46a;
+ --foil:linear-gradient(100deg,#f8e3a1,#dba94a 42%,#f3d27c 68%,#c9963a);--paper:#ecdcb8 url(art/parchment.webp) 50%/cover;--hair:#d9b05a59;
  --Loyalty:#3d74c9;--Wisdom:#1f9d97;--Obsession:#cf3f55;--Deceit:#8450c4;--Loyalty-d:#122a57;--Wisdom-d:#0a3f3e;--Obsession-d:#560f1e;--Deceit-d:#321659;--Loyalty-l:#b5d3ff;--Wisdom-l:#a6f2e6;--Obsession-l:#ffb9ae;--Deceit-l:#dfc3ff;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+#app:has(.start){min-height:100%;display:grid;background:repeating-conic-gradient(from -1deg at 50% -8%,#d9b05a0d 0 1deg,#0000 1deg 6deg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 h1,h2,h3,.f{font-family:'Grenze Gotisch','Alegreya Sans',serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
-.btn{min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:var(--lift);color:var(--ink);font-weight:700}
-.btn.go{background:var(--mint);color:#11251e}.btn.hot{background:var(--hot);color:#2b0f08}.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--can);outline-offset:2px}
+.btn{--pc:#c08a2c;--pl:#f8e3a1;min-height:44px;padding:8px 16px;border:1px solid #d9b05a99;border-radius:10px;background:var(--lift);color:var(--ink);font-weight:700}
+.btn.go{background:var(--foil);border-color:#5a3a0c;color:#2a1608;box-shadow:inset 0 0 0 1px #fff3c480}.btn.hot{background:#96280f;border-color:var(--gold);color:#fff}.btn:disabled{opacity:.5;cursor:default}
 .btn.sm{min-height:36px;padding:4px 12px}
-input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--deep);font-size:16px}
-/* start */
-.start{min-height:100%;display:grid;align-content:start;gap:22px;max-width:920px;margin:auto;padding:28px 18px 40px}
-.gate{position:relative;height:210px;margin:-28px calc(50% - 50vw) 0;overflow:hidden;background:var(--deep)}
-.gate svg{position:absolute;inset:0;width:100%;height:100%}
-.gate h1{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:clamp(56px,14vw,104px);text-shadow:0 4px 0 var(--deep)}
-.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.deck{text-align:left;border:3px solid transparent;border-radius:14px;padding:14px 16px;background:var(--lift);display:grid;gap:4px}
-.deck[aria-pressed=true]{border-color:var(--mint)}
-.deck{overflow:hidden}.deck .pic{width:calc(100% + 32px);max-width:none;height:130px;object-fit:cover;margin:-14px -16px 8px}.deck b.f{font-size:26px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}.grow{flex:1 1 150px!important}
-.soft{color:var(--soft)}label{display:grid;gap:6px;font-weight:700}
-.code{font-size:54px;letter-spacing:.08em}
-.seat{display:flex;justify-content:space-between;padding:12px 14px;background:var(--lift);border-radius:10px;margin-top:8px}
+input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--deep);font-size:16px}
+/* parchment: the start page, text menus and notes. Ink on paper, lighter buttons */
+.paper{background:var(--paper);color:var(--cink);--soft:#5a4426;--pd:#5a1a0e;--pc:#b03a22}
+.paper .btn:not(.go,.hot){background:#fff8e480;border-color:#a8741d;color:var(--cink)}.paper input{background:#fffaeb;border-color:#a8741d;color:var(--cink);color-scheme:light}
+.paper :focus-visible{outline-color:#1d5a40}.paper h1,.paper h2{color:var(--pd)}.paper h1::first-letter,.paper h2::first-letter{color:var(--pc);font-size:1.35em}
+/* gold trim: a line, corner suns, a rising sun */
+.gl{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--foil);box-shadow:0 0 0 1px #5a3a0c}
+.cr{left:0;top:0;width:var(--cr,60px);height:var(--cr,60px)}.cr+.cr{left:auto;right:0;transform:scaleX(-1)}
+.rise{left:50%;bottom:0;width:var(--r,260px);height:calc(var(--r,260px)*.25);transform:translateX(-50%)}
+/* start: one big writ */
+.start{position:relative;width:100%;max-width:920px;margin:auto;min-height:100%;align-content:start;display:grid;gap:20px;padding:0 18px 32px;box-shadow:0 0 0 1px #5a3a0c,0 0 60px #000a}
+.gate{position:relative;height:clamp(220px,42vw,360px);margin:0 -18px;background:var(--deep);--cr:clamp(64px,13vw,104px);--r:clamp(280px,56vw,440px)}
+.gate .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gate::after{content:'';position:absolute;top:9px;left:calc(var(--cr) + 8px);right:calc(var(--cr) + 8px);height:3px;background:radial-gradient(circle,var(--gold) 1.2px,#0000 1.6px) 50%/9px 3px}
+.start h1{text-align:center;font-size:clamp(60px,15vw,96px);line-height:.8;margin:2px 0 0}.start .sub{text-align:center;margin:-8px 0 0;font-weight:500;color:var(--soft)}
+.start .ru{height:14px}
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.deck{position:relative;overflow:hidden;border:0;padding:0 0 14px;border-radius:14px;background:var(--paper);color:var(--cink);display:grid;align-content:start;gap:3px;text-align:center;box-shadow:0 0 0 1px #5a3a0c,0 3px 8px #0005;--r:210px}
+.deck>span,.deck>b{padding:0 16px}.deck .ar{height:170px;margin-bottom:8px;padding:0}.deck b.f{font-size:27px;line-height:.95;color:var(--pd)}.deck b.f::first-letter{font-size:1.4em;color:var(--pc)}
+.deck .pa{display:flex;justify-content:center;align-items:center;gap:5px;font-weight:700;color:var(--pd)}
+.deck .on{position:absolute;right:8px;top:8px;padding:2px 12px;border-radius:20px;background:var(--foil);border:1px solid #5a3a0c;color:#2a1608;font-weight:800;font-size:14px}
+.deck[aria-pressed=true]{box-shadow:0 0 0 2px #5a3a0c,0 0 0 6px #dba94a,0 0 0 7px #5a3a0c,0 4px 14px #0007}.deck[aria-pressed=false] .art{filter:saturate(.55) brightness(.8)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}.grow{flex:1 1 150px!important}.start .mid{justify-content:center}
+.soft{color:var(--soft)}.start p{margin:0}label{display:grid;gap:6px;font-weight:700}
+.room{text-align:center;display:grid;gap:6px}.code{font-size:clamp(56px,16vw,84px);line-height:1;letter-spacing:.08em;margin-right:-.08em;color:var(--pd)}
+.seat{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;background:#fff8e470;border:1px solid #a8741d;border-radius:12px;margin-top:8px}.seat b{flex:1}.seat .pic{width:76px;height:48px;object-fit:cover;border-radius:7px;box-shadow:0 0 0 1px #5a3a0c,0 0 0 2.5px #dba94a}
 /* table */
 #t{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
-.bar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--deep)}.bar .f{font-size:22px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{position:relative;display:flex;gap:6px;align-items:center;padding:6px 10px 9px;background:var(--deep)}.bar .gl,.foot .gl{height:2px;box-shadow:none}.foot .gl{bottom:auto;top:0}.bar .f{font-size:22px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board{overflow:auto;padding:10px 10px 16px;display:grid;gap:12px;align-content:start;overscroll-behavior:contain}
-.guild{background:var(--deep);border-radius:14px;padding:8px 10px;display:grid;gap:6px}
-.guild.turn{box-shadow:inset 0 0 0 2px var(--mint)}
-.gh{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center}.gh h3{font-size:22px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gh .pr{margin-left:auto;color:var(--mint);font-weight:800}
+.guild{background:var(--deep);border:1px solid var(--hair);border-radius:14px;padding:8px 10px;display:grid;gap:6px}
+.guild.turn{border-color:var(--gold);box-shadow:inset 0 0 0 3px var(--deep),inset 0 0 0 4px #d9b05a80}.guild>.lab{display:flex;align-items:center;gap:10px}.guild>.lab::after{content:'';flex:1;height:3px;background:radial-gradient(circle,#d9b05a80 1px,#0000 1.4px) 0/9px 3px}
+.gh{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center}.gh h3{font-size:22px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gh .pr{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--gold);font-weight:800}.stars{display:flex;gap:2px}.stars svg{width:17px;height:17px;overflow:visible}
 .lab{font-size:14px;color:var(--soft);font-weight:700}
 .zr{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 6px;align-items:flex-end;scrollbar-width:thin}.zr>*{flex:none}
 .duns{display:grid;gap:10px}
-.dun{border-radius:16px;overflow:hidden;background:var(--lift);display:grid;align-content:start}
+.dun{border:1px solid var(--hair);border-radius:16px;overflow:hidden;background:var(--lift);display:grid;align-content:start}
 /* a dungeon is a card lying sideways, 7:5: picture, gold line, half sun with its prestige */
 .peaks{--pc:#c04a2e;--pd:#5a1a0e;--pl:#ffc2a3}.academy{--pc:#2f6cc0;--pd:#12305f;--pl:#b5d3ff}.court{--pc:#8a45a8;--pd:#3c1650;--pl:#e6c3f5}.barrow{--pc:#4f7a35;--pd:#223a14;--pl:#cfe8b4}
 .dh{display:flex;gap:12px;align-items:center;width:100%;border:0;padding:10px 12px 10px 10px;background:none;color:var(--ink);text-align:left}
@@ -50,7 +64,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 .writ.site .pn{font-size:calc(var(--u)*13.5);bottom:calc(var(--u)*1.5)}
 .writ.site{--w:min(520px,100vw - 32px);--u:calc(var(--w)/140);height:auto;min-height:calc(var(--u)*100);border-radius:calc(var(--u)*5)}.writ.site .ar{flex:1 0 calc(var(--u)*56)}.site .top{height:calc(var(--u)*24)}.writ.site .sun{height:calc(var(--u)*36.4);bottom:calc(var(--u)*-1.4)}
 .writ.site .bx{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 14px;align-items:center;text-align:left;padding:10px 16px 12px}.site .tt{display:grid;gap:5px;justify-items:center;text-align:center}.sheet .site h2{font-size:clamp(27px,8vw,38px);line-height:.92}.site .ty{font-size:14px}.site .tx{display:grid;gap:4px;border-left:1.5px dotted #a8741d;padding-left:14px}.writ.site p{font-size:clamp(14px,3.9vw,16.5px);line-height:1.22;text-wrap:wrap}.site p b{color:var(--pd)}
-.met{background:var(--mint);color:#11251e;font-weight:800;padding:4px 12px;font-size:15px}
+.met{background:var(--foil);color:#2a1608;font-weight:800;padding:4px 12px;font-size:15px}
 .pt2{padding:6px 10px 4px}.pt2+.pt2{border-top:2px dashed var(--hot)}
 .ln{display:grid;grid-template-columns:44px 1fr;align-items:center}
 .vac{padding:14px 12px;color:var(--soft)}
@@ -72,13 +86,13 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 .tags .in,.vl .in{height:15px;width:9.5px;margin:0 0 0 1px;vertical-align:0}.tags .in.brk,.vl .in.brk{height:17px;width:12px}
 .tags .brk g,.vl .brk g{stroke:var(--pl)}
 .c.ex{transform:rotate(7deg) scale(.95);filter:saturate(.35) brightness(.68)}
-.c.foe{box-shadow:0 0 0 2px var(--hot)}.c.can{box-shadow:0 0 0 3px var(--mint)}
+.c.foe{box-shadow:0 0 0 2px var(--hot)}.c.can{box-shadow:0 0 0 3px var(--can)}
 /* supplies: a whole gem is ready, an empty one lying sideways is tapped */
 .c.s{--w:48px}.c.s .ar{height:100%}.c.s .gm{position:absolute;left:0;right:0;bottom:4px;display:grid;place-items:center;font-size:24px;filter:drop-shadow(0 1px 1px #000)}
 .c.s::after,.c.bk::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px #d9b05a}
 .c.s.ex{transform:rotate(90deg);filter:saturate(.5) brightness(.75);margin:0 calc(var(--u)*20) calc(var(--u)*-20);top:calc(var(--u)*-20)}
 .c .vl{position:absolute;left:3px;top:3px;display:flex;background:var(--pd);border:1px solid #d9b05a;border-radius:7px;padding:0 3px 0 2px}
-.c.bk{background:#1f182b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cpath d='M10 130V48C10 28 34 24 50 10C66 24 90 28 90 48V130Z' fill='%233a2f4b' stroke='%23d9b36a' stroke-width='3'/%3E%3Cpath d='M22 130V56C22 40 40 36 50 27C60 36 78 40 78 56V130Z' fill='%23ff7d5e'/%3E%3Cpath d='M33 130V66C33 54 44 50 50 44C56 50 67 54 67 66V130Z' fill='%23ffd08a'/%3E%3Cpath d='M40 130V102l5-7 5 7V130zM51 130V96l5-8 6 8V130z' fill='%231f182b'/%3E%3C/svg%3E") 50%/100% 100%}
+.c.bk{background:#4a130c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Crect width='100' height='140' fill='%234a130c'/%3E%3Cg fill='none' stroke='%23e7c46a'%3E%3Cpath d='M23.0 62.0L15.0 62.0M23.2 58.5L10.3 56.8M23.9 55.0L16.2 52.9M25.1 51.7L13.0 46.7M26.6 48.5L19.7 44.5M28.6 45.6L18.3 37.6M30.9 42.9L25.3 37.3M33.6 40.6L25.6 30.3M36.5 38.6L32.5 31.7M39.7 37.1L34.7 25.0M43.0 35.9L40.9 28.2M46.5 35.2L44.8 22.3M50.0 35.0L50.0 27.0M53.5 35.2L55.2 22.3M57.0 35.9L59.1 28.2M60.3 37.1L65.3 25.0M63.5 38.6L67.5 31.7M66.4 40.6L74.4 30.3M69.1 42.9L74.7 37.3M71.4 45.6L81.7 37.6M73.4 48.5L80.3 44.5M74.9 51.7L87.0 46.7M76.1 55.0L83.8 52.9M76.8 58.5L89.7 56.8M77.0 62.0L85.0 62.0' stroke-width='1.3'/%3E%3Crect x='7' y='7' width='86' height='126' rx='4' stroke-width='1.6' stroke-dasharray='0 5' stroke-linecap='round'/%3E%3Cpath d='M23 128V62a27 27 0 0154 0V128' fill='%2317111f' stroke-width='3'/%3E%3Cpath d='M32 128V64a18 18 0 0136 0V128' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E") 50%/100% 100%}
 .c.peek::after{content:'';position:absolute;inset:0;border-radius:inherit;border:2px dashed #fff;box-shadow:inset 0 0 0 2px var(--pd);pointer-events:none}
 /* large, when tapped */
 .writ{--w:min(320px,100vw - 32px,max(270px,56dvh));justify-self:center;display:flex;flex-direction:column;box-shadow:0 6px 22px #0008}
@@ -100,26 +114,26 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 .gone .in g{fill:var(--pc);stroke:#f0cf7c}.gone b{display:inline-block;white-space:nowrap;position:relative;left:50%;transform:translateX(-50%);background:#1f182bf0;border:1px solid #d9b05a;border-radius:10px;padding:5px 12px;margin-top:8px}
 @keyframes gone{0%{opacity:0;transform:scale(1.15)}12%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(18px)}}
 /* bottom */
-.foot{background:var(--deep);padding:6px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:4px;box-shadow:0 -6px 18px #0005;z-index:2}
+.foot{position:relative;background:var(--deep);padding:9px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:4px;box-shadow:0 -6px 18px #0005;z-index:2}
 .foot .act{display:flex;gap:8px;align-items:center}.foot .msg{flex:1;font-size:15px;line-height:1.2}
-.stack{background:var(--hot);color:#2b0f08;border-radius:12px;padding:8px 12px;display:grid;gap:5px}.stack .btn{background:#2b0f08;color:#fff}.stack .btn.go{background:var(--mint);color:#11251e}
+.stack{background:#7a1f12;border:1px solid var(--gold);color:#fff3dc;border-radius:12px;padding:8px 12px;display:grid;gap:5px}
 .stack ol{margin:0;padding-left:20px;font-weight:700}
-.note{background:var(--mint);color:#11251e;border-radius:10px;padding:7px 12px;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:15px}
+.note{border:1px solid #a8741d;border-radius:10px;padding:7px 12px;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:15px}
 .hand{min-height:135px}
 /* sheets */
 .veil{position:fixed;inset:0;background:#120c1bcc;z-index:5;display:grid;align-items:end;justify-items:center}
-.sheet{background:var(--bg);width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;overscroll-behavior:contain}
-.sheet h2{font-size:30px}
+.sheet{background:var(--bg);width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;border:solid var(--gold);border-width:2px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;overscroll-behavior:contain}
+.sheet h2{font-size:30px}.sheet.paper{position:relative;background:var(--paper);padding-top:20px;--cr:58px;overflow-x:hidden}.sheet.paper h2{font-size:34px;text-align:center;padding:0 48px;min-height:36px}.sheet .ru{height:12px;margin-top:-4px}.sheet p{text-wrap:pretty}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.opts .btn{text-align:left}
 details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);font-weight:700}
-.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--card);color:var(--cink);padding:10px 18px;border-radius:12px;z-index:9;font-weight:700;max-width:92vw;box-shadow:0 6px 20px #0007}
-.hail{position:fixed;inset:34% 0 auto;text-align:center;z-index:8;background:var(--mint);color:#11251e;padding:18px;pointer-events:none;animation:hail 2.6s both}.hail .f{font-size:44px}
+.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--paper);border:1.5px solid #a8741d;color:var(--cink);padding:10px 18px;border-radius:12px;z-index:9;font-weight:700;max-width:92vw;box-shadow:0 6px 20px #0007}
+.hail{position:fixed;inset:34% 0 auto;text-align:center;z-index:8;background:var(--paper);color:var(--cink);border:solid #dba94a;border-width:5px 0;box-shadow:0 0 0 1px #5a3a0c,0 10px 40px #000a;font-size:18px;font-weight:700;padding:18px;pointer-events:none;animation:hail 2.6s both}.hail .f{font-size:46px;line-height:1;color:#5a1a0e}.hail{--pd:#5a1a0e}.hail .rise{bottom:100%}
 @keyframes hail{0%{transform:scaleY(0)}10%,85%{transform:none;opacity:1}100%{opacity:0}}
-.hits{display:grid;gap:8px}.hit{display:flex;gap:10px;align-items:center;background:var(--lift);border:0;border-radius:10px;padding:8px 10px;text-align:left;width:100%}.hit b{flex:1}.hit .kill{color:var(--hot);font-weight:800}
-.log p{margin:0;padding:6px 0;border-bottom:1px solid var(--lift)}
-@media(min-width:860px){.side{--w:clamp(180px,15vw,230px)}.dh small{font-size:15.5px}.deck .pic{height:190px}.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
- .c{--w:100px}.c .nm{font-size:14px}.c .mi,.c .wi{font-size:23px}.c .pg{font-size:18px}.c .co{font-size:40px;margin-left:-12.6px}.tags i{font-size:12px}.c.s{--w:54px}.hand{min-height:152px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px}}
-@media(max-width:859px){.wide{display:none}.gh .pr{font-size:22px}.rivals{display:grid;gap:10px}}
+.hits{display:grid;gap:8px}.hit{display:flex;gap:10px;align-items:center;background:#fff8e480;border:1px solid #a8741d80;border-radius:10px;padding:8px 10px;text-align:left;width:100%}button.hit{border:1.5px solid #a8741d}.hit b{flex:1}.hit .kill{color:#a3200c;font-weight:800}
+.log p{margin:0;padding:6px 0;border-bottom:1.5px dotted #a8741d80}
+@media(min-width:860px){.side{--w:clamp(180px,15vw,230px)}.dh small{font-size:15.5px}.deck .ar{height:215px}.start{margin:28px auto;width:calc(100% - 40px);min-height:0;border-radius:18px;overflow:hidden;padding:0 36px 36px}.gate{margin:0 -36px}.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
+ .c{--w:100px}.c .nm{font-size:14px}.c .mi,.c .wi{font-size:23px}.c .pg{font-size:18px}.c .co{font-size:40px;margin-left:-12.6px}.tags i{font-size:12px}.c.s{--w:54px}.hand{min-height:152px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px;border-width:2px}}
+@media(max-width:859px){.bar .btn{padding:4px 9px;font-size:15px}.bar .lab{font-size:13px;white-space:nowrap}.wide{display:none}.gh .pr{font-size:22px}.rivals{display:grid;gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="30" spreadMethod="reflect"><stop offset="0" stop-color="#f8e3a1"/><stop offset=".3" stop-color="#c08a2c"/><stop offset=".6" stop-color="#f3d27c"/><stop offset="1" stop-color="#a8741d"/></linearGradient></defs></svg><div id="app"></div>
 <!-- CARDS: every number and text of the game -->
@@ -672,26 +686,30 @@ const goneCard=c=>{const h=card({...c,hid:0,z:'x',ex:false},{s:1}).replace(/<spa
 /* ---- screens ---- */
 function render(){ const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
   const f=document.activeElement, fid=f?.id, fu=f?.dataset?.u, fv=f?.tagName==='INPUT'?f.value:null;
-  $.innerHTML=(V?table():L?lobby():home())+(S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me?ask():'')+(hail?`<div class="hail" role="status"><div class="f">${E(hail.t)}</div>${E(hail.s||'')}</div>`:'')+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
+  $.innerHTML=(V?table():L?lobby():home())+(S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me?ask():'')+(hail?`<div class="hail" role="status">${rise(DOOR)}<div class="f">${E(hail.t)}</div>${E(hail.s||'')}</div>`:'')+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
   document.querySelectorAll('[data-k]').forEach(e=>{const k=keep[e.dataset.k]; if(k){e.scrollLeft=k[0];e.scrollTop=k[1]}});
   if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}) }
 function say(t){ toast=t; clearTimeout(toastT); toastT=setTimeout(()=>{toast='';document.querySelector('.toast')?.remove()},3200); render() }
 
-const GATE=`<svg viewBox="0 0 800 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="800" height="210" fill="#1f182b"/><path d="M0 210V120l90-50 70 40 90-80 60 60h180l70-70 90 90 60-30 90 60v70z" fill="#3a2f4b"/><path d="M300 210V95a100 90 0 01200 0v115z" fill="#5a4b70"/><path d="M320 210V98a80 72 0 01160 0v112z" fill="#ff7d5e"/><path d="M345 210v-90a55 52 0 01110 0v90z" fill="#ffc06b"/><g fill="#1f182b"><path d="M352 210v-38l9-10 9 10v38zM386 210v-54l13-12 13 12v54zM428 210v-34l8-9 9 9v34z"/><circle cx="361" cy="157" r="7"/><circle cx="399" cy="135" r="9"/><circle cx="436" cy="162" r="7"/></g></svg>`;
+/* gold trim for pages and menus: corner suns, and a rising sun that carries a sign */
+const corner=`<svg class="o cr" viewBox="0 0 18 18" aria-hidden="true"><path fill="var(--pd)" fill-opacity=".85" d="${quarter(0,0,12)}L0 0Z"/>${line(quarter(0,0,12),.7)}${dots(quarter(0,0,14.4),.9,2.27)}${fan(0,0,4.5,8.4,5,85,6,.4,.4)}</svg>`, corners=corner+corner;
+const rise=k=>orn('rise',140,35,sun(70,35,18)+fan(70,35,21.6,25,-172,-8,16,.6,.7)+`<g transform="translate(20 10)">${skyline}</g><path transform="translate(${70-8.4} 18) scale(.7)" fill="${G}" fill-rule="evenodd" d="${k}"/>`);
+const DOOR='M3 23V11a9 9 0 0118 0v12h-4V12a5 5 0 00-10 0v11zM10 23v-7l2-3 2 3v7z';
+const gate=id=>`<header class="gate peaks">${pic(id)}${corners}${rise(DOOR)}<span class="gl"></span></header>`;
 function home(){ const h=Net.store.get('host'), l=Net.store.get('last'), code=(location.hash.slice(1).match(/^[A-Za-z0-9]{5}$/)||[''])[0].toUpperCase();
-  return `<main class="start"><header class="gate">${GATE}<h1>Guildfall</h1></header>
-  ${fail?`<p class="note">${E(fail)}</p>`:''}${status?`<p class="soft" role="status">${E(status)}</p>`:''}
+  return `<main class="start paper">${gate('peaks')}<h1>Guildfall</h1><p class="sub">A card game for 2 to 4 players</p>${RULE}
+  ${fail?`<p class="note paper">${E(fail)}</p>`:''}${status?`<p class="soft" role="status">${E(status)}</p>`:''}
   <label>Your name<input id="name" maxlength="18" autocomplete="nickname" value="${E(me.name)}"></label>
-  <div class="decks">${Object.entries(DECKS).map(([k,d])=>`<button class="deck" data-deck="${k}" aria-pressed="${me.deck===k}">${pic(d.gm)}<b class="f">${E(CARDS[d.gm].n)}</b><span>${E(CARDS[d.gm].p)}</span><span class="soft">${E(d.how)}</span></button>`).join('')}</div>
+  <div class="decks">${Object.entries(DECKS).map(([k,d])=>`<button class="deck" style="${col({id:d.gm})}" data-deck="${k}" aria-pressed="${me.deck===k}"><span class="ar"><span class="art">${pic(d.gm)}</span>${rise(SIGN[CARDS[d.gm].p.split(' ')[0]])}<span class="gl"></span></span>${me.deck===k?'<span class="on">Chosen</span>':''}<b class="f">${E(CARDS[d.gm].n)}</b><span class="pa">${CARDS[d.gm].p.split(' + ').map(sign).join('')}${E(CARDS[d.gm].p)}</span><span class="soft">${E(d.how)}</span></button>`).join('')}</div>
   <div class="row"><label class="grow">Room code<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" value="${E(code)}"></label>${btn('Join room',{x:'join'},code?'go':'','style="align-self:end;min-height:46px"')}</div>
-  <div class="row">${btn('Open a new room',{x:'host'},code?'':'go')}${btn('Practice alone',{x:'solo'})}${h?.st&&h.st.winner==null&&Date.now()-h.at<864e5*3?btn(`Continue room ${h.code}`,{x:'cont'}):''}${l&&l.code!==code?btn(`Rejoin room ${l.code}`,{x:'rejoin'}):''}</div>
-  <p class="soft">2 to 4 players. Whoever opens the room keeps the page open while you play.</p></main>` }
-function lobby(){ const link=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+L.code:''; return `<main class="start"><header class="gate">${GATE}<h1>Guildfall</h1></header><div><h2>Room</h2><div class="code f">${E(L.code)}</div><p class="soft">${E(status)||(link?'Send your friends the link, or let them type in this code.':'Your friends open the same file and type in this code.')}</p></div>
-  <div>${L.seats.map((s,i)=>`<div class="seat"><b>${E(s.name)}${i===L.you?' (you)':''}</b><span>${E(CARDS[DECKS[s.deck].gm].n.split(/,| the/)[0])}${s.on?'':' · away'}</span></div>`).join('')}</div>
-  <div class="row">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${btn('Leave',{x:'leave'})}</div></main>` }
+  <div class="row mid">${btn('Open a new room',{x:'host'},code?'':'go')}${btn('Practice alone',{x:'solo'})}${h?.st&&h.st.winner==null&&Date.now()-h.at<864e5*3?btn(`Continue room ${h.code}`,{x:'cont'}):''}${l&&l.code!==code?btn(`Rejoin room ${l.code}`,{x:'rejoin'}):''}</div>
+  <p class="soft" style="text-align:center">Whoever opens the room keeps the page open while you play.</p></main>` }
+function lobby(){ const link=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+L.code:''; return `<main class="start paper">${gate('academy')}<div class="room"><h2>Your guilds gather in room</h2><div class="code f">${E(L.code)}</div><p class="soft">${E(status)||(link?'Send your friends the link, or let them type in this code.':'Your friends open the same file and type in this code.')}</p></div>
+  <div>${L.seats.map((s,i)=>`<div class="seat">${pic(DECKS[s.deck].gm,'-card')}<b>${E(s.name)}${i===L.you?' (you)':''}</b><span>${E(CARDS[DECKS[s.deck].gm].n.split(/,| the/)[0])}${s.on?'':' · away'}</span></div>`).join('')}</div>
+  <div class="row mid">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${btn('Leave',{x:'leave'})}</div></main>` }
 
 function guild(p){ const pl=V.players[p], m=p===V.me, sup=zone('sup',p), hall=zone('hall',p).sort((a,b)=>(D(b).t==='Guildmaster')-(D(a).t==='Guildmaster')), bp=zone('bp',p), pro=zone('pro',p), gm=[...zone('guild',p),...zone('stack',p).filter(cre)], gr=zone('grave',p);
-  return `<section class="guild ${V.turn===p?'turn':''}"><div class="gh"><h3>${E(pl.name)}</h3><span class="lab">${m?'':`Hand ${pl.handN} · Deck ${pl.deckN} `}<button class="btn sm" data-a='{"x":"grave","p":${p}}'>Grave ${gr.length}</button>${m?` <button class="btn sm" data-a='{"x":"deck"}'>Deck ${pl.deckN}</button>`:''}</span><span class="pr">${pl.prestige}/${GOAL}<span class="wide"> prestige</span></span></div>
+  return `<section class="guild ${V.turn===p?'turn':''}"><div class="gh"><h3>${E(pl.name)}</h3><span class="lab">${m?'':`Hand ${pl.handN} · Deck ${pl.deckN} `}<button class="btn sm" data-a='{"x":"grave","p":${p}}'>Grave ${gr.length}</button>${m?` <button class="btn sm" data-a='{"x":"deck"}'>Deck ${pl.deckN}</button>`:''}</span><span class="pr"><span class="wide stars">${Array.from({length:GOAL},(_,i)=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q10 10 20 10 10 10 10 20 10 10 0 10 10 10 10 0Z" fill="${i<pl.prestige?'#f3d27c':'none'}" stroke="#d9b05a" stroke-opacity="${i<pl.prestige?1:.55}" stroke-width="1.6"/></svg>`).join('')}</span><span>${pl.prestige}/${GOAL}<span class="wide"> prestige</span></span></span></div>
   <div class="lab">Hall</div><div class="zr" data-k="h${p}">${[...gm,...hall,...bp,...pro].map(c=>card(c,{foe:c.own!==p,peek:c.z==='guild'||c.z==='stack'})).join('')}</div>${m&&mine()&&!V.stack.length&&hall.some(c=>c.own===p)&&hall.some(c=>c.own!==p)?`<div>${btn('Fight in your hall now',{a:'attack',h:p},'hot')}</div>`:''}
   <div class="lab">Supplies: ${pl.readyN} of ${sup.length} ready${m&&sup.length?`, ${sup.filter(c=>D(c).v).length} Veiled`:''}</div>${sup.length?`<div class="zr" data-k="s${p}">${sup.map(c=>m&&!c.up?card(c,{s:1,peek:1}):card(c,{s:1})).join('')}</div>`:''}</section>` }
 function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl.id], hold=sl.holder, seats=[...new Set(party(s).map(c=>c.own))].sort((a,b)=>(b===hold)-(a===hold)), site=zone('dun').filter(c=>c.s===s&&!cre(c));
@@ -704,11 +722,11 @@ function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl
 function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=(V.waiting.includes(V.me)&&!V.held)||(L?.solo&&V.waiting.length>0);
   const can=c=>mine()&&!V.fight&&c.cost<=me.readyN;
   const top=V.stack[V.stack.length-1];
-  return `<div id="t"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}</header>
+  return `<div id="t"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
   <main class="board" data-k="b"><div class="rivals" style="--r:${rv.length}">${rv.map(guild).join('')}</div><div class="duns" style="--n:${V.slots.filter(Boolean).length||1}">${V.slots.map((_,s)=>dungeon(s)).join('')}</div>${guild(V.me)}</main>
-  <footer class="foot">${status?`<div class="note">${E(status)}</div>`:''}${me.note&&me.note.i>noteSeen?`<div class="note"><span>${E(me.note.t)}</span>${btn('OK',{x:'note',i:me.note.i},'sm')}</div>`:''}
+  <footer class="foot"><i class="gl"></i>${status?`<div class="note paper">${E(status)}</div>`:''}${me.note&&me.note.i>noteSeen?`<div class="note paper"><span>${E(me.note.t)}</span>${btn('OK',{x:'note',i:me.note.i},'sm')}</div>`:''}
   ${top?`<div class="stack"><ol reversed>${[...V.stack].reverse().map(i=>`<li>${E(i.label)} <span style="font-weight:500">(${E(nm(i.by))})</span></li>`).join('')}</ol><div class="row">${wait?btn(L?.solo?'No answers, go on':'No answer',{a:'pass'},'go'):`<span>${V.held?'No answer from you. ':''}Waiting for answers…</span>`}${wait&&top.by===V.me?'<span>or switch side to answer</span>':wait&&(mine()||zone('sup',V.me).some(c=>D(c).v))?`<span>or tap ${mine()?'a card':'a veiled supply'} to answer</span>`:''}</div></div>`:''}
-  ${V.again&&V.again.p===V.me?`<div class="note"><span>Say it again?</span>${btn(`3 damage for ${V.again.n}`,{x:'again'},'sm')}</div>`:''}
+  ${V.again&&V.again.p===V.me?`<div class="note paper"><span>Say it again?</span>${btn(`3 damage for ${V.again.n}`,{x:'again'},'sm')}</div>`:''}
   <div class="act"><span class="msg soft">${E(V.log[V.log.length-1]?.t||'')}</span>${V.winner!=null?btn('Leave',{x:'leave'}):mine()&&!top?btn('End turn',{a:'end'},'go'):''}</div>
   <div class="hand"><div class="zr" data-k="hand">${zone('hand',V.me).map(c=>card(c,{can:can(c)})).join('')||'<span class="soft" style="align-self:center">Your hand is empty.</span>'}</div></div></footer></div>` }
 
@@ -744,17 +762,18 @@ function options(c){ const o=[], d=c.hid?null:D(c), my=c.own===V.me, t=mine(), A
   if(my&&['bp','pro','on','dun'].includes(c.z)&&!cre(c)) T('To the graveyard',{a:'to',u:c.u,z:'grave'});
   if(my&&c.z==='grave'){ A('To hand',{a:'to',u:c.u,z:'hand'}); if(cre(c)) A('To the hall',{a:'to',u:c.u,z:'hall'}); T('Top of deck',{a:'to',u:c.u,z:'top'});T('Into supplies',{a:'to',u:c.u,z:'sup'}) }
   return [o,tools] }
-const wrap=h=>`<div class="veil" data-close="1"><div class="sheet" role="dialog" aria-modal="true" data-k="sheet">${h}</div></div>`;
+const paper=h=>wrap(corners+h.replace('</h2>','</h2>'+RULE),'paper');
+const wrap=(h,k='')=>`<div class="veil" data-close="1"><div class="sheet ${k}" role="dialog" aria-modal="true" data-k="sheet">${h}</div></div>`;
 function sheet(){
-  if(S.k==='pick') return wrap(`<h2>${E(S.title)}</h2><div class="opts">${S.o.map(x=>btn(x.l,x.a)).join('')}</div>${btn('Close',{x:'close'})}`);
-  if(S.k==='log') return wrap(`<h2>What happened</h2><div class="log">${[...V.log].reverse().map(l=>`<p>${E(l.t)}</p>`).join('')}</div>${btn('Close',{x:'close'})}`);
+  if(S.k==='pick') return paper(`<h2>${E(S.title)}</h2><div class="opts">${S.o.map(x=>btn(x.l,x.a)).join('')}</div>${btn('Close',{x:'close'})}`);
+  if(S.k==='log') return paper(`<h2>What happened</h2><div class="log">${[...V.log].reverse().map(l=>`<p>${E(l.t)}</p>`).join('')}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='grave') return wrap(`<h2>${E(nm(S.p))}’s graveyard</h2><div class="zr" style="flex-wrap:wrap">${zone('grave',S.p).map(c=>card(c)).join('')||'<p class="soft">Nothing here yet.</p>'}</div>${btn('Close',{x:'close'})}`);
-  if(S.k==='deck') return wrap(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
+  if(S.k==='deck') return paper(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='dun'){ const d=DUNGEONS[V.slots[S.s]?.id]; if(!d) return ''; const id=V.slots[S.s].id; return wrap(`<div class="writ site ${id}"><div class="ar"><span class="art">${pic(id)}</span>${TOPS}${SIDE(16,1)}<span class="pn" aria-hidden="true">${d.pr}</span></div><div class="bx"><div class="tt"><h2>${E(d.n)}</h2><div class="ty">Dungeon, ${d.pr} prestige</div></div><div class="tx"><p><b>Trial.</b> ${E(d.trial)}.</p>${d.haz?`<p><b>Hazard.</b> ${E(d.haz)}.</p>`:''}<p><b>Loot.</b> ${E(d.loot)}.</p></div></div></div>${btn('Close',{x:'close'})}`) }
-  if(S.k==='more') return wrap(`<h2>Room ${E(L?.code||'')}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('How a turn works',{x:'help'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
-  if(S.k==='help') return wrap(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">Rivals who share a dungeon or a hall always fight. Exhausted creatures fight too, with 1 less might. Attacking exhausts your party after the fight. If both sides survive, the attackers go home. If a rival is in your hall on your turn, play or bring home as many creatures as you like. The fight starts when you press Fight in your hall now or End turn. Raiders go home after every fight, even if they won.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Everyone with a ready supply is asked, whether or not they hold an answer, and a quick No answer only counts after two seconds. So neither the question nor the speed gives anything away. Players without ready supplies are skipped.</p><p style="margin:0">Costs are gems. A whole gem means you tap a supply, and it is ready again on your next turn. A gem broken in two means the supply is used up and goes to your graveyard or into play. A tapped supply lies sideways with an empty gem. Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
+  if(S.k==='more') return paper(`<h2>Room ${E(L?.code||'')}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('How a turn works',{x:'help'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
+  if(S.k==='help') return paper(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">Rivals who share a dungeon or a hall always fight. Exhausted creatures fight too, with 1 less might. Attacking exhausts your party after the fight. If both sides survive, the attackers go home. If a rival is in your hall on your turn, play or bring home as many creatures as you like. The fight starts when you press Fight in your hall now or End turn. Raiders go home after every fight, even if they won.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Everyone with a ready supply is asked, whether or not they hold an answer, and a quick No answer only counts after two seconds. So neither the question nor the speed gives anything away. Players without ready supplies are skipped.</p><p style="margin:0">Costs are gems. A whole gem means you tap a supply, and it is ready again on your next turn. A gem broken in two means the supply is used up and goes to your graveyard or into play. A tapped supply lies sideways with an empty gem. Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
-  if(c.hid) return wrap(`<h2>A face-down supply</h2><p class="soft" style="margin:0">It belongs to ${E(nm(c.own))}.</p><div class="opts">${o.map(x=>btn(...x)).join('')}</div>${btn('Close',{x:'close'})}`);
+  if(c.hid) return paper(`<h2>A face-down supply</h2><p class="soft" style="margin:0">It belongs to ${E(nm(c.own))}.</p><div class="opts">${o.map(x=>btn(...x)).join('')}</div>${btn('Close',{x:'close'})}`);
   const d=D(c), att=on(c.u);
   const now=[c.e&&(c.e.m!==d.m||c.e.w!==d.w||c.dmg)?`Now ${c.e.m} might and ${c.e.w-c.dmg} of ${c.e.w} will. The card itself says ${d.m} and ${d.w}.`:'',c.cost!=null&&c.cost!==d.c?`Costs ${c.cost} right now instead of ${d.c}.`:''].filter(Boolean).join(' ');
   return wrap(`${writ(c)}${now?`<p style="margin:0"><b>${now}</b></p>`:''}
@@ -765,9 +784,9 @@ function sheet(){
 const at=f=>f.h!=null?`in ${nm(f.h)}’s hall`:'at '+dn(f.s);
 function fight(){ const f=V.fight, inIt=V.me===f.a||V.me===f.d; const r=V.me===f.d?f.D:f.A, o=V.me===f.d?f.A:f.D, foe=V.me===f.d?f.a:f.d, done=f.ok[V.me];
   const list=(x,tap)=>`<div class="hits">${x.out.map(h=>{const c=V.cards[h.u]; return `<${tap?'button':'div'} class="hit" ${tap?`data-hit="${h.u}"`:''}><b>${E(D(c).n)}${D(c).k.includes('Guard')?' (Guard)':''}</b><span>${f.h!=null?'':c.l==='b'?'back':'front'}${c.ex?`${f.h!=null?'':', '}exhausted, −1 might`:''}</span><span>${h.g} of ${c.e.w-c.dmg}</span><span class="kill">${h.kill?'dies':''}</span></${tap?'button':'div'}>`}).join('')}</div>`;
-  if(!inIt) return `<div class="veil"><div class="sheet"><h2>Fight ${E(at(f))}</h2><p>${E(nm(f.a))} attacks ${E(nm(f.d))}.</p></div></div>`;
-  return `<div class="veil"><div class="sheet" role="dialog" aria-modal="true" data-k="fight"><h2>Fight ${E(at(f))}</h2><div><b>You deal ${r.n} to ${E(nm(foe))}</b>${!done&&r.out.length>1?'<div class="soft">Tap a creature to finish it first.</div>':''}</div>${list(r,!done&&r.out.length>1)}<div><b>${E(nm(foe))} deals ${o.n} to you</b></div>${list(o)}${done?`<p class="soft" style="margin:0">Waiting for ${E(nm(foe))}.</p>${L?.solo?btn(`Decide for ${nm(foe)}`,{x:'look',p:foe},'go'):''}`:btn('Deal damage',{a:'hit'},'hot')}</div></div>` }
-function ask(){ return wrap(`<h2>Pay 2?</h2><p style="margin:0">Empty Hands cancels ${E(V.ask.label)} unless you pay 2.</p><div class="opts">${btn('Pay 2',{a:'askpay',y:1},'go')}${btn('Let it be cancelled',{a:'askpay',y:0})}</div>`) }
+  if(!inIt) return `<div class="veil"><div class="sheet paper">${corners}<h2>Fight ${E(at(f))}</h2>${RULE}<p>${E(nm(f.a))} attacks ${E(nm(f.d))}.</p></div></div>`;
+  return `<div class="veil"><div class="sheet paper" role="dialog" aria-modal="true" data-k="fight">${corners}<h2>Fight ${E(at(f))}</h2>${RULE}<div><b>You deal ${r.n} to ${E(nm(foe))}</b>${!done&&r.out.length>1?'<div class="soft">Tap a creature to finish it first.</div>':''}</div>${list(r,!done&&r.out.length>1)}<div><b>${E(nm(foe))} deals ${o.n} to you</b></div>${list(o)}${done?`<p class="soft" style="margin:0">Waiting for ${E(nm(foe))}.</p>${L?.solo?btn(`Decide for ${nm(foe)}`,{x:'look',p:foe},'go'):''}`:btn('Deal damage',{a:'hit'},'hot')}</div></div>` }
+function ask(){ return paper(`<h2>Pay 2?</h2><p style="margin:0">Empty Hands cancels ${E(V.ask.label)} unless you pay 2.</p><div class="opts">${btn('Pay 2',{a:'askpay',y:1},'go')}${btn('Let it be cancelled',{a:'askpay',y:0})}</div>`) }
 
 /* ---- input ---- */
 const send=a=>{ S=null; if(a.x) return local(a); render(); Net.act(a) };
