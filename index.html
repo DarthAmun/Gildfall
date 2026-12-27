@@ -39,10 +39,15 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 .zr{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 6px;align-items:flex-end;scrollbar-width:thin}.zr>*{flex:none}
 .duns{display:grid;gap:10px}
 .dun{border-radius:16px;overflow:hidden;background:var(--lift);display:grid;align-content:start}
-.dh{position:relative;padding:9px 12px 9px;color:#fff;border:0;text-align:left;width:100%;display:grid;gap:1px}
-.dh{min-height:112px;align-content:end;isolation:isolate}.dh .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}.dh:has(.pic)::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#1f182b00 25%,#1f182be0 85%)}.dh:has(.pic){text-shadow:0 1px 4px #000,0 0 2px #000}
-.dh .f{font-size:27px}.dh .pt{position:absolute;right:12px;top:8px;font-size:26px}.dh small{font-size:14.5px;line-height:1.25;padding-right:38px}
-.peaks{background:#b2452f}.academy{background:#2f5fa8}.court{background:#7c3f97}.barrow{background:#4d6a3a}
+/* a dungeon is a guild writ too: picture, parchment, wax seal with its prestige */
+.peaks{--pc:#c04a2e;--pd:#5a1a0e;--pl:#ffc2a3}.academy{--pc:#2f6cc0;--pd:#12305f;--pl:#b5d3ff}.court{--pc:#8a45a8;--pd:#3c1650;--pl:#e6c3f5}.barrow{--pc:#4f7a35;--pd:#223a14;--pl:#cfe8b4}
+.dh,.writ.site{background:#ecdcb8 url(art/parchment.webp) 50%/100% 100%;color:#2a1b12;text-align:left}
+.dh{--u:2.2px;--pic:84px;position:relative;display:block;width:100%;border:0;border-bottom:2px solid #6b4a24;padding:calc(var(--pic) - 14px) 12px 8px}
+.dh .art,.site .art{-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.dh .art{position:absolute;inset:0 0 auto;height:var(--pic)}
+.dh .f{position:relative;display:block;font-size:27px;line-height:1;color:var(--pd)}.dh .f::first-letter{font-size:1.5em;color:var(--pc)}
+.dh small{position:relative;display:block;font-size:14.5px;line-height:1.25;font-weight:500}
+.writ.site{--w:min(480px,100vw - 32px);--u:3.2px;height:auto;border-radius:14px}.writ.site .art{flex:none;aspect-ratio:16/9;margin-bottom:-26px}.site .bx{padding:0 18px 16px;gap:7px}.site p{font-size:16px;line-height:1.3}.site p b{color:var(--pd)}
 .met{background:var(--mint);color:#11251e;font-weight:800;padding:4px 12px;font-size:15px}
 .pt2{padding:6px 10px 4px}.pt2+.pt2{border-top:2px dashed var(--hot)}
 .ln{display:grid;grid-template-columns:44px 1fr;align-items:center}
@@ -90,7 +95,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 /* sheets */
 .veil{position:fixed;inset:0;background:#120c1bcc;z-index:5;display:grid;align-items:end;justify-items:center}
 .sheet{background:var(--bg);width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;overscroll-behavior:contain}
-.sheet h2{font-size:30px}.sheet>.pic{width:100%;border-radius:12px;display:block;aspect-ratio:16/9;object-fit:cover}
+.sheet h2{font-size:30px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.opts .btn{text-align:left}
 details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);font-weight:700}
 .toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--card);color:var(--cink);padding:10px 18px;border-radius:12px;z-index:9;font-weight:700;max-width:92vw;box-shadow:0 6px 20px #0007}
@@ -98,7 +103,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 @keyframes hail{0%{transform:scaleY(0)}10%,85%{transform:none;opacity:1}100%{opacity:0}}
 .hits{display:grid;gap:8px}.hit{display:flex;gap:10px;align-items:center;background:var(--lift);border:0;border-radius:10px;padding:8px 10px;text-align:left;width:100%}.hit b{flex:1}.hit .kill{color:var(--hot);font-weight:800}
 .log p{margin:0;padding:6px 0;border-bottom:1px solid var(--lift)}
-@media(min-width:860px){.dh{min-height:150px}.deck .pic{height:190px}.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
+@media(min-width:860px){.dh{--pic:150px}.deck .pic{height:190px}.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
  .c{--w:96px}.c .nm{font-size:14px}.c .co{width:30px;height:30px;line-height:30px;font-size:19px}.c .mi,.c .wi{font-size:22px;line-height:23px}.tags i{font-size:12.5px;line-height:16px}.c.s{--w:50px}.hand{min-height:145px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px}}
 @media(max-width:859px){.wide{display:none}.gh .pr{font-size:22px}.rivals{display:grid;gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -642,7 +647,7 @@ function guild(p){ const pl=V.players[p], m=p===V.me, sup=zone('sup',p), hall=zo
   <div class="lab">Supplies: ${pl.readyN} of ${sup.length} ready${m&&sup.length?`, ${sup.filter(c=>D(c).v).length} Veiled`:''}</div>${sup.length?`<div class="zr" data-k="s${p}">${sup.map(c=>m&&!c.up?card(c,{s:1,peek:1}):card(c,{s:1})).join('')}</div>`:''}</section>` }
 function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl.id], hold=sl.holder, seats=[...new Set(party(s).map(c=>c.own))].sort((a,b)=>(b===hold)-(a===hold)), site=zone('dun').filter(c=>c.s===s&&!cre(c));
   const mineHere=seats.includes(V.me)&&hold!==V.me;
-  return `<section class="dun"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'>${pic(sl.id)}<span class="f">${E(d.n)}</span><span class="pt f" aria-label="${d.pr} prestige">${d.pr}</span><small>${E(d.trial)}</small></button>
+  return `<section class="dun"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'><span class="art">${pic(sl.id)}</span><span class="f">${E(d.n)}</span><small>${E(d.trial)}</small><span class="co" aria-label="${d.pr} prestige">${d.pr}</span></button>
   ${sl.met?`<div class="met">${E(nm(hold))} is clearing the trial</div>`:''}
   ${seats.length?seats.map(p=>{const pt=party(s,p); return `<div class="pt2"><span class="lab">${E(nm(p))} ${p===hold?'holds':'is attacking'} · ${pt.reduce((a,c)=>a+c.e.m,0)} might</span>${['f','b'].map(l=>{const q=pt.filter(c=>c.l===l); return q.length?`<div class="ln"><span class="lab">${l==='f'?'Front':'Back'}</span><div class="zr" data-k="d${s}${p}${l}">${q.map(c=>card(c,{foe:p!==V.me})).join('')}</div></div>`:''}).join('')}</div>`}).join(''):`<div class="vac">Empty. Whoever goes in holds it.</div>`}
   ${site.length?`<div class="pt2"><div class="zr">${site.map(c=>card(c)).join('')}</div></div>`:''}
@@ -696,7 +701,7 @@ function sheet(){
   if(S.k==='log') return wrap(`<h2>What happened</h2><div class="log">${[...V.log].reverse().map(l=>`<p>${E(l.t)}</p>`).join('')}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='grave') return wrap(`<h2>${E(nm(S.p))}’s graveyard</h2><div class="zr" style="flex-wrap:wrap">${zone('grave',S.p).map(c=>card(c)).join('')||'<p class="soft">Nothing here yet.</p>'}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='deck') return wrap(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
-  if(S.k==='dun'){ const d=DUNGEONS[V.slots[S.s]?.id]; if(!d) return ''; return wrap(`${pic(V.slots[S.s].id)}<h2>${E(d.n)}</h2><p style="margin:0"><b>Trial:</b> ${E(d.trial)}.</p>${d.haz?`<p style="margin:0"><b>Hazard:</b> ${E(d.haz)}.</p>`:''}<p style="margin:0"><b>Prestige:</b> ${d.pr}</p><p style="margin:0"><b>Loot:</b> ${E(d.loot)}.</p>${btn('Close',{x:'close'})}`) }
+  if(S.k==='dun'){ const d=DUNGEONS[V.slots[S.s]?.id]; if(!d) return ''; const id=V.slots[S.s].id; return wrap(`<div class="writ site ${id}"><span class="art">${pic(id)}</span><div class="bx"><h2>${E(d.n)}</h2><div class="ty"><span>Dungeon</span><b>${d.pr} prestige</b></div><p><b>Trial.</b> ${E(d.trial)}.</p>${d.haz?`<p><b>Hazard.</b> ${E(d.haz)}.</p>`:''}<p><b>Loot.</b> ${E(d.loot)}.</p></div><span class="co" aria-hidden="true">${d.pr}</span></div>${btn('Close',{x:'close'})}`) }
   if(S.k==='more') return wrap(`<h2>Room ${E(L?.code||'')}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('How a turn works',{x:'help'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='help') return wrap(`<h2>How a turn works</h2><p style="margin:0">Your cards ready, dungeons you are clearing are claimed, and you draw 2. All of that is automatic.</p><p style="margin:0">Then tap cards: play them, pack one as a supply, or send creatures from your hall to a dungeon. Creatures arrive exhausted, so they can act from your next turn on. If a rival holds it, send your whole party first and then press Attack now.</p><p style="margin:0">Rivals who share a dungeon or a hall always fight. Exhausted creatures fight too, with 1 less might. Attacking exhausts your party after the fight. If both sides survive, the attackers go home. If a rival is in your hall on your turn, play or bring home as many creatures as you like. The fight starts when you press Fight in your hall now or End turn. Raiders go home after every fight, even if they won.</p><p style="margin:0">When a rival acts, you can unveil a supply or press No answer. Everyone with a ready supply is asked, whether or not they hold an answer, and a quick No answer only counts after two seconds. So neither the question nor the speed gives anything away. Players without ready supplies are skipped.</p><p style="margin:0">Green outlines are cards you can pay for. Tilted cards are exhausted. Every card has manual tools for whatever the table does not do by itself, and Undo takes back the last step.</p>${btn('Close',{x:'close'})}`);
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
