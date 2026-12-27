@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Guildfall</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1f182b">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&family=Grenze+Gotisch:wght@600&display=swap">
 <style>
 :root{--bg:#2a2137;--deep:#1f182b;--lift:#3a2f4b;--line:#5a4b70;--ink:#f6f0e6;--soft:#c9bcd6;--mint:#6fe0bd;--hot:#ff7d5e;--card:#f3ead9;--cink:#271d33;
- --Loyalty:#3d74c9;--Wisdom:#1f9d97;--Obsession:#cf3f55;--Deceit:#8450c4;color-scheme:dark}
+ --Loyalty:#3d74c9;--Wisdom:#1f9d97;--Obsession:#cf3f55;--Deceit:#8450c4;--Loyalty-d:#122a57;--Wisdom-d:#0a3f3e;--Obsession-d:#560f1e;--Deceit-d:#321659;--Loyalty-l:#b5d3ff;--Wisdom-l:#a6f2e6;--Obsession-l:#ffb9ae;--Deceit-l:#dfc3ff;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -47,34 +47,50 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:2px 
 .pt2{padding:6px 10px 4px}.pt2+.pt2{border-top:2px dashed var(--hot)}
 .ln{display:grid;grid-template-columns:44px 1fr;align-items:center}
 .vac{padding:14px 12px;color:var(--soft)}
-/* cards */
-.c{position:relative;width:78px;height:104px;border-radius:9px;border:0;padding:0;background:var(--card);color:var(--cink);overflow:hidden;text-align:left;box-shadow:0 2px 0 #0006;transition:transform .15s}
-.c .art{position:absolute;inset:0 0 auto;height:45px;background:var(--pc,#777)}
-.c .art:has(img){border-bottom:4px solid var(--pc)}.c .art img,.big .art img{width:100%;height:100%;object-fit:cover;display:block}.art svg{width:100%;height:100%;display:block}
-.c .nm{position:absolute;left:4px;right:3px;top:47px;font-size:12px;line-height:1.05;font-weight:800;max-height:26px;overflow:hidden}
-.c .st{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-weight:800;font-size:15px;line-height:20px}
-.st i{font-style:normal;padding:0 6px;background:var(--cink);color:#fff}.st i:first-child{border-radius:0 7px 0 0}.st i:last-child{border-radius:7px 0 0 0;margin-left:auto}.st i.hurt{background:#c62f2f}
-.c .co{position:absolute;left:3px;top:3px;min-width:22px;height:22px;border-radius:11px;background:var(--card);font-weight:800;text-align:center;line-height:22px;font-size:14px}
-.c .kw{position:absolute;right:2px;top:2px;background:#0009;color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:0 4px}
-.c .at{position:absolute;left:4px;right:2px;bottom:20px;font-size:11px;line-height:1.1;font-weight:700;color:#8a2ea0;white-space:nowrap;overflow:hidden}
+/* cards: the guild writ. --w is the card's width, --u one hundredth of it, and every size follows from that */
+.c,.writ{--u:calc(var(--w)/100);position:relative;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--u)*5);overflow:hidden;background:#ecdcb8;color:#2a1b12;text-align:left}
+.c::after,.writ::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 max(1px,calc(var(--u)*.8)) #6b4a24}
+.art{background:var(--pd);overflow:hidden}.art img{width:100%;height:100%;object-fit:cover;display:block}
+.art.none{background:radial-gradient(circle at 50% 45%,var(--pl) 0,var(--pc) 16%,transparent 58%),repeating-conic-gradient(from 3deg at 50% 45%,#fff2 0 6deg,transparent 6deg 15deg),linear-gradient(var(--pc),var(--pd) 90%)}
+.art svg{width:100%;height:100%;display:block}.art circle{fill:none;stroke:#fff}.art .r1{fill:var(--pd);fill-opacity:.55;stroke-width:1.6}.art .r2{stroke-width:7;stroke-opacity:.75;stroke-dasharray:1.5 9.18}.art .r3{stroke-width:.8}.art path{fill:var(--pd);stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.co{position:absolute;right:calc(var(--u)*5);top:calc(var(--u)*4);width:calc(var(--u)*17);height:calc(var(--u)*17);font-size:calc(var(--u)*11.5);line-height:calc(var(--u)*17);text-align:center;font-weight:800;color:#fff;border-radius:52% 48% 55% 45%/48% 55% 45% 52%;background:radial-gradient(circle,var(--pc) 0 52%,var(--pd) 54% 58%,var(--pc) 61%);box-shadow:inset calc(var(--u)*.8) calc(var(--u)*.8) calc(var(--u)*1.4) var(--pl),inset calc(var(--u)*-1) calc(var(--u)*-1) calc(var(--u)*2) var(--pd),0 calc(var(--u)*1) calc(var(--u)*2) #0009}
+.mi,.wi{font-weight:800;color:#96280f}.wi{color:#1d5a40}.wi.hurt{color:#fff;background:#c62f2f}
+/* small, on the table */
+.c{--w:78px;border:0;padding:0;box-shadow:0 2px 0 #0006;transition:transform .15s}
+.c .art{position:absolute;inset:0 0 calc(var(--u)*58)}
+.c .bx{position:absolute;inset:auto 0 0;height:calc(var(--u)*74);padding:calc(var(--u)*14) 4px 0 5px;background:linear-gradient(#f1e4c600,#f1e4c6 calc(var(--u)*14))}
+.c .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.02;font-weight:800;overflow-wrap:break-word}.c .nm::first-letter{color:var(--pc)}
+.c .co{right:3px;top:3px;width:25px;height:25px;line-height:25px;font-size:16px}
+.c .mi,.c .wi{position:absolute;left:4px;bottom:1px;min-width:20px;padding:0 3px;border-radius:6px;font-size:18px;line-height:19px;text-align:center}.c .wi{left:auto;right:4px}
+.c .tags{position:absolute;left:3px;top:3px;display:grid;gap:2px;justify-items:start}.tags i{font-style:normal;background:#f1e4c6;color:var(--pd);font-size:11px;line-height:14px;font-weight:800;border-radius:4px;padding:0 4px}
 .c.ex{transform:rotate(7deg) scale(.95);filter:saturate(.35) brightness(.68)}
 .c.foe{box-shadow:0 0 0 2px var(--hot)}.c.can{box-shadow:0 0 0 3px var(--mint)}
-.c.s{width:44px;height:58px}.c.s .art{height:58px}.c.s .nm,.c.s .st,.c.s .kw,.c.s .at{display:none}
-.c .vl{position:absolute;right:0;bottom:0;background:#0009;color:#fff;font-size:12px;line-height:17px;font-weight:800;border-radius:6px 0 0 0;padding:0 4px}
-.c.bk{background:#4a2c5c;background-image:repeating-linear-gradient(45deg,#ffffff14 0 5px,transparent 5px 11px);border:3px solid var(--card)}
-.c.bk .co{display:none}.c.peek{border:3px dashed var(--soft);opacity:.95}
+.c.s{--w:44px}.c.s .art{inset:0}.c.s .bx,.c.s .mi,.c.s .wi,.c.s .tags{display:none}
+.c .vl{position:absolute;right:2px;bottom:2px;background:#f1e4c6;color:var(--pd);font-size:12px;line-height:16px;font-weight:800;border-radius:4px;padding:0 4px}
+.c.bk{background:#1f182b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cpath d='M10 130V48C10 28 34 24 50 10C66 24 90 28 90 48V130Z' fill='%233a2f4b' stroke='%23d9b36a' stroke-width='3'/%3E%3Cpath d='M22 130V56C22 40 40 36 50 27C60 36 78 40 78 56V130Z' fill='%23ff7d5e'/%3E%3Cpath d='M33 130V66C33 54 44 50 50 44C56 50 67 54 67 66V130Z' fill='%23ffd08a'/%3E%3Cpath d='M40 130V102l5-7 5 7V130zM51 130V96l5-8 6 8V130z' fill='%231f182b'/%3E%3C/svg%3E") 50%/100% 100%}.c.bk::after{box-shadow:inset 0 0 0 2px #d9b36a}
+.c.peek::after{border:2px dashed #fff;box-shadow:inset 0 0 0 2px var(--pd)}
+/* large, when tapped */
+.writ{--w:min(320px,100vw - 32px,max(270px,56dvh));justify-self:center;display:flex;flex-direction:column;background:#ecdcb8 url(art/parchment.webp) 50%/100% 100%;box-shadow:0 6px 22px #0008}
+.writ .art{flex:1 1 0;min-height:0;margin-bottom:calc(var(--u)*-3);-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+.writ .bx{position:relative;padding:0 calc(var(--u)*7) calc(var(--u)*3.5);display:grid;gap:calc(var(--u)*1.7)}
+.sheet .writ h2{font-size:calc(var(--u)*12);line-height:.9;color:var(--pd)}.writ h2::first-letter{font-size:1.75em;color:var(--pc)}
+.writ .sub{font-size:calc(var(--u)*5);line-height:1.1;color:#5a4426}
+.writ .ty{display:flex;align-items:center;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*4.4);line-height:1.3;font-weight:700;color:var(--pd);border-block:1px solid #6b4a24;padding:calc(var(--u)*1.1) 0}.ty b{margin-left:auto}
+.ic{width:1em;height:1em;flex:none;display:block;fill:currentColor}
+.writ p{margin:0;font-size:calc(var(--u)*4.5);line-height:1.22;font-weight:500}
+.writ .ft{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:calc(var(--u)*4);font-weight:700;color:#5a4426;min-height:calc(var(--u)*6)}
+.writ .mi,.writ .wi{display:flex;align-items:center;justify-self:start;gap:calc(var(--u)*1);font-size:calc(var(--u)*13);line-height:1;border-radius:calc(var(--u)*2);padding:0 calc(var(--u)*1)}.writ .wi{justify-self:end;grid-column:3}.writ .ft .ic{font-size:.62em}
 /* bottom */
 .foot{background:var(--deep);padding:6px 10px calc(8px + env(safe-area-inset-bottom));display:grid;gap:4px;box-shadow:0 -6px 18px #0005;z-index:2}
 .foot .act{display:flex;gap:8px;align-items:center}.foot .msg{flex:1;font-size:15px;line-height:1.2}
 .stack{background:var(--hot);color:#2b0f08;border-radius:12px;padding:8px 12px;display:grid;gap:5px}.stack .btn{background:#2b0f08;color:#fff}.stack .btn.go{background:var(--mint);color:#11251e}
 .stack ol{margin:0;padding-left:20px;font-weight:700}
 .note{background:var(--mint);color:#11251e;border-radius:10px;padding:7px 12px;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:15px}
-.hand{min-height:112px}
+.hand{min-height:120px}
 /* sheets */
 .veil{position:fixed;inset:0;background:#120c1bcc;z-index:5;display:grid;align-items:end;justify-items:center}
 .sheet{background:var(--bg);width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px;overscroll-behavior:contain}
 .sheet h2{font-size:30px}.sheet>.pic{width:100%;border-radius:12px;display:block;aspect-ratio:16/9;object-fit:cover}
-.big{display:grid;grid-template-columns:118px 1fr;gap:14px}.big .art{height:150px;border-radius:12px;overflow:hidden;background:var(--pc,#777)}.big p,.own p{margin:4px 0 0}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.opts .btn{text-align:left}
 details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);font-weight:700}
 .toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--card);color:var(--cink);padding:10px 18px;border-radius:12px;z-index:9;font-weight:700;max-width:92vw;box-shadow:0 6px 20px #0007}
@@ -83,7 +99,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .hits{display:grid;gap:8px}.hit{display:flex;gap:10px;align-items:center;background:var(--lift);border:0;border-radius:10px;padding:8px 10px;text-align:left;width:100%}.hit b{flex:1}.hit .kill{color:var(--hot);font-weight:800}
 .log p{margin:0;padding:6px 0;border-bottom:1px solid var(--lift)}
 @media(min-width:860px){.dh{min-height:150px}.deck .pic{height:190px}.board{padding:14px 22px;gap:16px}.duns{grid-template-columns:repeat(var(--n),1fr)}.rivals{display:grid;grid-template-columns:repeat(var(--r),1fr);gap:12px}
- .c{width:96px;height:128px}.c .art{height:62px}.c .nm{top:64px;font-size:13.5px;max-height:29px}.c.s{width:50px;height:66px}.c.s .art{height:66px}.hand{min-height:138px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px}}
+ .c{--w:96px}.c .nm{font-size:14px}.c .co{width:30px;height:30px;line-height:30px;font-size:19px}.c .mi,.c .wi{font-size:22px;line-height:23px}.tags i{font-size:12.5px;line-height:16px}.c.s{--w:50px}.hand{min-height:145px}.hand .zr{justify-content:center}.veil{align-items:center}.sheet{border-radius:20px}}
 @media(max-width:859px){.wide{display:none}.gh .pr{font-size:22px}.rivals{display:grid;gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"></div>
@@ -572,21 +588,32 @@ const D=c=>CARDS[c.id], cre=c=>c&&!c.hid&&['Creature','Guildmaster'].includes(D(
 const zone=(z,p)=>Object.values(V.cards).filter(c=>c.z===z&&(p==null||c.p===p)).sort((a,b)=>a.o-b.o);
 const party=(s,p)=>zone('dun').filter(c=>c.s===s&&cre(c)&&(p==null||c.own===p));
 const on=u=>zone('on').filter(c=>c.on===u), nm=p=>V.players[p].name, mine=()=>V.turn===V.me;
-const col=c=>`var(--${D(c).p.split(' ')[0]})`;
+/* a card's path colours: middle, dark, light */
+const col=c=>{const p=D(c).p.split(' ')[0]; return `--pc:var(--${p});--pd:var(--${p}-d);--pl:var(--${p}-l)`};
 
 /* simple pictures until real ones are set */
 const P={Human:'M50 14l26 10v22c0 20-12 32-26 40-14-8-26-20-26-40V24z',Elf:'M28 12c40 14 40 62 0 76M28 12v76M20 50h58m-12-9 12 9-12 9',Dwarf:'M22 20h40v22H22zM62 26l14 5-14 5M42 42v46',Dragon:'M12 70c10-34 24-44 40-44l22-12-5 18 17 10-21 6c-3 22-17 32-37 30l14-20c-12-2-20 2-30 12z',Goblin:'M8 32l24 6c8-10 28-10 36 0l24-6-20 22c0 20-12 30-22 30S28 74 28 54zM40 54h1M60 54h1',Golem:'M34 12h32v22H34zM22 38h56v26H22zM28 68h16v20H28zM56 68h16v20H56z',Fae:'M50 30c-10-24-38-20-36 2 1 14 20 20 36 14 16 6 35 0 36-14 2-22-26-26-36-2zM50 46v42',Beast:'M22 82c30 6 56-6 40-22S22 50 36 32s36-8 42 0l8-6M78 32h1',
  Gear:'M50 8l9 14v40H41V22zM28 62h44M50 62v26',Blueprint:'M14 46l36-30 36 30M24 40v44h52V40M42 84V60h16v24',Sorcery:'M50 8l10 28 30 2-24 18 9 30-25-18-25 18 9-30L10 38l30-2z',Ritual:'M50 10a40 40 0 100 80 40 40 0 000-80zM50 14l34 56H16z',Prophecy:'M8 50c22-32 62-32 84 0-22 32-62 32-84 0zM50 36a14 14 0 100 28 14 14 0 000-28z'};
 const pic=(id,s='')=>PICS[id]?`<img class="pic" src="art/${id}${s}.webp" alt="" decoding="sync" style="object-position:${PICS[id]}${!s&&CARDS[id]?`;background:url(art/${id}-card.webp) center/cover`:''}" onerror="this.remove()">`:'';
-const kept=Object.keys(PICS).flatMap(id=>CARDS[id]?DECKS[id]?[id,id+'-card']:[id+'-card']:[id]).map(n=>Object.assign(new Image(),{src:`art/${n}.webp`}));
-const art=c=>{const u=V?.art?.[c.id]; return `<span class="art" style="--pc:${col(c)}">${!u&&PICS[c.id]?pic(c.id,'-card'):u?`<img src="${E(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<svg viewBox="-24 -8 148 116" aria-hidden="true"><path d="${P[D(c).s]||P.Human}" fill="#fff3" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}</span>`};
+const kept=Object.keys(PICS).flatMap(id=>CARDS[id]?DECKS[id]?[id,id+'-card']:[id+'-card']:[id]).concat('parchment').map(n=>Object.assign(new Image(),{src:`art/${n}.webp`}));
+const art=(c,big)=>{const u=V?.art?.[c.id], own=!u&&PICS[c.id]; return `<span class="art ${u||own?'':'none'}">${own?pic(c.id,big?'':'-card'):u?`<img src="${E(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<svg viewBox="-22 -22 144 144" aria-hidden="true"><circle class="r1" cx="50" cy="50" r="62"/><circle class="r2" cx="50" cy="50" r="68"/><circle class="r3" cx="50" cy="50" r="57"/><path d="${P[D(c).s]||P.Human}" transform="translate(12 12) scale(.76)"/></svg>`}</span>`};
+/* small signs: one for each path, a sword for might, a heart for will */
+const SIGN={Loyalty:'M12 1l9 3v8c0 6-5 9-9 11-4-2-9-5-9-11V4z',Wisdom:'M1 12C6 4 18 4 23 12 18 20 6 20 1 12zM12 8a4 4 0 100 8 4 4 0 000-8z',Obsession:'M12 1c1 5 7 8 7 14a7 7 0 01-14 0c0-3 2-5 3-7 1 2 2 3 3 3 1-3 0-6 1-10z',Deceit:'M2 6c6 2 14 2 20 0 1 8-3 13-7 13-2 0-2-2-3-2s-1 2-3 2C5 19 1 14 2 6zM6 10c1 3 4 3 5 1-1-2-3-2-5-1zM18 10c-1 3-4 3-5 1 1-2 3-2 5-1z',
+ might:'M22 2v4L12 16l2 2-2 2-3-3-4 4-2-2 4-4-3-3 2-2 2 2L18 2z',will:'M12 21C4 15 2 11 2 8a5 5 0 0110-2 5 5 0 0110 2c0 3-2 7-10 13z'};
+const sign=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${SIGN[k]}"/></svg>`;
 const btn=(l,a,k='',x='')=>`<button class="btn ${k}" data-a='${E(JSON.stringify(a))}' ${x}>${E(l)}</button>`;
 function card(c,o={}){ const f=c.own!==V.me;
   if(c.hid) return `<button class="c bk ${o.s?'s':''} ${c.ex?'ex':''}" data-u="${c.u}" aria-label="Face-down supply${c.ex?', exhausted':''}"></button>`;
   const d=D(c), e=c.e, h=c.hint, g=on(c.u).length;
-  return `<button class="c ${o.s?'s':''} ${c.ex?'ex':''} ${o.foe?'foe':''} ${o.peek?'peek':''} ${o.can?'can':''}" data-u="${c.u}" aria-label="${E(d.n)}${e?`, ${e.m} might, ${e.w-c.dmg} will`:''}${c.ex?', exhausted':''}">${art(c)}<span class="nm">${E(d.n.split(',')[0])}</span>
-  ${['hand','guild'].includes(c.z)?`<span class="co">${c.cost??d.c}</span>`:''}${o.s&&d.v?`<span class="vl">V${d.v}</span>`:''}${g?`<span class="kw">+${g} card${g>1?'s':''}</span>`:''}<span class="at">${[...d.k,d.v?'Veiled '+d.v:''].filter(Boolean).map((k,i,a)=>a.length>1&&k.startsWith('Veiled')?'V'+d.v:k).join(', ')}</span>
-  ${e?`<span class="st"><i>${e.m}</i><i class="${c.dmg?'hurt':''}">${e.w-c.dmg}</i></span>`:d.r?`<span class="st"><i>${c.prog||0}/${d.r}</i></span>`:''}</button>` }
+  const tags=[...d.k,d.v?'Veiled '+d.v:'',g?`+${g} card${g>1?'s':''}`:''].filter(Boolean);
+  return `<button class="c ${o.s?'s':''} ${c.ex?'ex':''} ${o.foe?'foe':''} ${o.peek?'peek':''} ${o.can?'can':''}" style="${col(c)}" data-u="${c.u}" aria-label="${E(d.n)}${e?`, ${e.m} might, ${e.w-c.dmg} will`:''}${c.ex?', exhausted':''}">${art(c)}<span class="bx"><span class="nm">${E(d.n.split(',')[0])}</span></span>
+  ${['hand','guild'].includes(c.z)?`<span class="co">${c.cost??d.c}</span>`:''}${o.s&&d.v?`<span class="vl">V${d.v}</span>`:''}${tags.length?`<span class="tags">${tags.map(t=>`<i>${E(t)}</i>`).join('')}</span>`:''}
+  ${e?`<span class="mi">${e.m}</span><span class="wi ${c.dmg?'hurt':''}">${e.w-c.dmg}</span>`:d.r?`<span class="mi">${c.prog||0}/${d.r}</span>`:''}</button>` }
+/* the whole card, with its rules, as it is right now */
+function writ(c){ const d=D(c), e=c.e, [n,sub]=d.n.split(', '), m=e?e.m:d.m, w=e?e.w-c.dmg:d.w;
+  return `<div class="writ" style="${col(c)}">${art(c,1)}<div class="bx"><h2>${E(n)}</h2>${sub?`<div class="sub">${E(sub)}</div>`:''}<div class="ty">${d.p.split(' + ').map(sign).join('')}<span>${E(d.t)}, ${E(d.s)}</span>${d.v?`<b>Veiled ${d.v}</b>`:''}</div>
+  ${d.k.map(k=>`<p><b>${k}.</b> <i>${E(KEYWORDS[k])}</i></p>`).join('')}${d.x?`<p>${E(d.x)}</p>`:''}
+  ${m!=null||d.r?`<div class="ft">${m!=null?`<span class="mi" aria-label="${m} might">${sign('might')}${m}</span>`:`<span class="mi">${c.prog||0}/${d.r}</span>`}<span>${d.h?'Home: '+E(d.h):''}</span>${m!=null?`<span class="wi ${c.dmg?'hurt':''}" aria-label="${w} will">${sign('will')}${w}</span>`:''}</div>`:''}</div><span class="co" aria-label="Cost ${c.cost??d.c}">${c.cost??d.c}</span></div>` }
 
 /* ---- screens ---- */
 function render(){ const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
@@ -675,8 +702,8 @@ function sheet(){
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
   if(c.hid) return wrap(`<h2>A face-down supply</h2><p class="soft" style="margin:0">It belongs to ${E(nm(c.own))}.</p><div class="opts">${o.map(x=>btn(...x)).join('')}</div>${btn('Close',{x:'close'})}`);
   const d=D(c), att=on(c.u);
-  const own=PICS[c.id]&&!V.art[c.id]; return wrap(`${own?pic(c.id):''}<div class="${own?'own':'big'}">${own?'':art(c)}<div><h2>${E(d.n)}</h2><p>${E(d.p)} · Cost ${d.c}${d.v?` · Veiled ${d.v}`:''}</p><p class="soft">${E(d.t)}: ${E(d.s)}${d.r?' '+d.r:''}${d.h?', '+E(d.h):''}${d.m!=null?` · ${d.m}/${d.w}`:''}</p>${c.e?`<p><b>Now ${c.e.m} might, ${c.e.w-c.dmg} of ${c.e.w} will</b></p>`:''}</div></div>
-  ${d.k.map(k=>`<p style="margin:0"><b>${k}.</b> ${E(KEYWORDS[k])}</p>`).join('')}${d.x?`<p style="margin:0">${E(d.x)}</p>`:''}
+  const now=[c.e&&(c.e.m!==d.m||c.e.w!==d.w||c.dmg)?`Now ${c.e.m} might and ${c.e.w-c.dmg} of ${c.e.w} will. The card itself says ${d.m} and ${d.w}.`:'',c.cost!=null&&c.cost!==d.c?`Costs ${c.cost} right now instead of ${d.c}.`:''].filter(Boolean).join(' ');
+  return wrap(`${writ(c)}${now?`<p style="margin:0"><b>${now}</b></p>`:''}
   ${att.length?`<div><span class="lab">With it</span><div class="zr">${att.map(x=>card(x)).join('')}</div></div>`:''}
   ${o.length?`<div class="opts">${o.map(x=>btn(...x)).join('')}</div>`:''}
   ${t.length?`<details><summary>Manual tools</summary><div class="opts">${t.map(x=>btn(...x)).join('')}</div></details>`:''}
