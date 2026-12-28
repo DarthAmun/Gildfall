@@ -222,11 +222,11 @@ const CARDS = {
   crown: {n:'Crown of the Single Thought', p:'Obsession', c:3, t:'Relic', s:'Gear', k:[], x:'The bearer has +3 might and +3 will, but cannot return home.'},
   again: {n:'Say It Again', p:'Obsession', c:2, t:'Spell', s:'Sorcery', k:[], x:'Deal 3 damage to a creature. Then you may pay 2 to do it again, paying 1 more each further time.'},
   burn: {n:'Burn the Notes', p:'Obsession', c:1, eat:1, t:'Spell', s:'Sorcery', k:[], x:'Draw three cards.'},
-  lab: {n:'Secret Laboratory', p:'Obsession', c:3, t:'Relic', s:'Blueprint', k:[], x:'Your first fusion each turn costs 1 less.'},
+  lab: {n:'Secret Laboratory', p:'Obsession', c:2, t:'Relic', s:'Blueprint', k:[], x:'Your first fusion each turn costs 1 less and draws a card.'},
 
   courier: {n:'Masked Courier', p:'Deceit', c:2, t:'Creature', s:'Fae', h:'Masked Court', m:1, w:4, k:[], x:'While this creature is in your hall, your ruses cost 1 less to spring.'},
   walls: {n:'Hollow Walls', p:'Deceit', c:2, t:'Relic', s:'Blueprint', k:[], x:'You may have one more ruse.'},
-  viper: {n:'Sleeve Viper', p:'Deceit', c:2, ph:0, on:'creature', t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:2, k:['Venom'], x:''},
+  viper: {n:'Sleeve Viper', p:'Deceit', c:2, ph:0, on:'creature', t:'Creature', s:'Beast', h:'Barrow Fields', m:2, w:3, k:['Venom'], x:''},
   ambusher: {n:'Ambusher in the Rafters', p:'Deceit', c:4, ph:2, on:'attack', t:'Creature', s:'Goblin', h:'Masked Court', m:5, w:3, k:['Infiltrate'], x:''},
   dagger: {n:'Hidden Dagger', p:'Deceit', c:1, ph:0, on:'attack', t:'Relic', s:'Gear', k:[], x:'The bearer has +2 might.'},
   floor: {n:'False Floor', p:'Deceit', c:2, ph:0, on:'press', t:'Spell', s:'Sorcery', k:[], x:'Return a creature to its owner’s hall and exhaust it.'},
@@ -534,7 +534,8 @@ const Engine = (() => {
       say(st,`${name(st,p)} looks at a card in ${name(st,t.own)}’s ${where}.${t.z==='pro'?' That ruse can’t be sprung this turn.':''}`);
       const was=st.players[p].note; note(st,p,`${was?.k?was.t+' ':''}You see ${D(t).n} in ${name(st,t.own)}’s ${where}.`,was?.k) } }
     if(it.e==='levy'){ const t=st.cards[d.u]; if(t&&t.z==='grave'&&t.died===st.turnNo){ if(t.own!==p) t.org=t.own; t.own=p; put(st,t,'hall'); t.ex=true; say(st,`${D(t).n} rises and serves ${name(st,p)}.`) } }
-    if(it.e==='fuse'){ const a=st.cards[it.from],b=st.cards[d.u]; if(a&&b&&inPlay(b)&&['hand','sup'].includes(a.z)){ put(st,a,'on',{on:b.u}); say(st,`${D(a).n} is fused under ${D(b).n}.`); if(a.id==='vessel') draw(st,p,1) } }
+    if(it.e==='fuse'){ const a=st.cards[it.from],b=st.cards[d.u]; if(a&&b&&inPlay(b)&&['hand','sup'].includes(a.z)){ put(st,a,'on',{on:b.u}); say(st,`${D(a).n} is fused under ${D(b).n}.`); if(a.id==='vessel') draw(st,p,1);
+      const labs=st.players[p].fused===1?zone(st,'bp',p).filter(c=>c.id==='lab').length:0; if(labs&&draw(st,p,labs)) say(st,`${name(st,p)} draws from the Secret Laboratory.`) } }
   }
   // can this creature be moved to dungeon s?
   const movable=(st,c,s)=>!!(c&&inPlay(c)&&st.slots[s]&&!(c.z==='dun'&&c.s===s)&&party(st,s,c.own).length<5);
