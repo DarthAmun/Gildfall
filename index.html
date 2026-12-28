@@ -1050,6 +1050,8 @@ function ways(c,verb){ const base={a:verb,u:c.u}, go=d=>({...base,d}), d=D(c), h
 function choose(title,o,none){ if(!o.length) return say(none||'There is nothing to choose.'); if(o.length===1) return send(o[0].a); S={k:'pick',title,o}; render() }
 function options(c){ const o=[], d=c.hid?null:D(c), my=c.own===V.me, t=mine(), A=(l,a,k)=>o.push([l,a,k]), top=V.stack[V.stack.length-1];
   if(c.hid) return [o,[]];
+  // guildmaster abilities work whether or not the guildmaster is in play
+  if(c.id==='avenor'&&my){ if(t) mySlots().forEach(s=>A(`Ritual at ${dn(s)}`,{a:'avenor',s})); if(V.claimedAny&&!V.players[V.me].path){A('Stay true',{a:'path',v:'true'});A('Fall',{a:'path',v:'fall'})} }
   if(my&&c.id==='maerith'&&V.levy?.length) A('Levy the dead: tap 3',{x:'levy'});
   if(c.z==='grave'&&V.levy?.includes(c.u)) A('Levy: tap 3',{a:'levy',u:c.u},'go');
   const tools=[];const T=(l,a)=>tools.push([l,a]);
@@ -1061,7 +1063,6 @@ function options(c){ const o=[], d=c.hid?null:D(c), my=c.own===V.me, t=mine(), A
     if(my&&t&&c.z==='hall'&&c.p===V.me){ V.slots.forEach((s,i)=>{if(s&&!c.ex) A(s.holder!=null&&s.holder!==V.me?`Attack ${dn(i)}`:`Go to ${dn(i)}`,{x:'go',u:c.u,s:i},'go')}); if(d.use&&!c.ex) A('Use hall ability',{x:'use',u:c.u}); if(c.dmg&&!c.ex) A('Rest and heal',{a:'rest',u:c.u});
       if(d.k.includes('Infiltrate')&&!c.ex) V.players.forEach((p,i)=>i!==V.me&&A(`Raid ${p.name}’s hall`,{a:'raid',u:c.u,p:i})) }
     if(my&&t&&(c.z==='dun'||c.p!==V.me)){ if(c.z==='dun') A(c.l==='f'?'Move to the back line':'Move to the front line',{a:'line',u:c.u}); zone('dun').filter(x=>x.s===c.s&&x.own===V.me&&D(x).s==='Ritual').forEach(r=>A(`Help ${D(r).n}`,{a:'help',u:c.u,r:r.u})); A('Return home',{a:'home',u:c.u}) }
-    if(c.id==='avenor'&&my){ if(t) mySlots().forEach(s=>A(`Ritual at ${dn(s)}`,{a:'avenor',s})); if(V.claimedAny&&!V.players[V.me].path){A('Stay true',{a:'path',v:'true'});A('Fall',{a:'path',v:'fall'})} }
     T('+1 damage',{a:'dmg',u:c.u,n:1});T('−1 damage',{a:'dmg',u:c.u,n:-1});T(c.ex?'Ready':'Exhaust',{a:'ex',u:c.u});T('+1 might',{a:'mod',u:c.u,k:'m',n:1});T('−1 might',{a:'mod',u:c.u,k:'m',n:-1});T('+1 will',{a:'mod',u:c.u,k:'w',n:1});T('−1 will',{a:'mod',u:c.u,k:'w',n:-1});T('To the hall',{a:'to',u:c.u,z:'hall'});T('To the graveyard',{a:'to',u:c.u,z:'grave'});T('To hand',{a:'to',u:c.u,z:'hand'}) }
   if(my&&c.z==='pro'){ if(c.fit&&waiting()) A(c.cost?`Spring: tap ${c.cost}`:'Spring for free',{x:'way',u:c.u,v:'spring'},'go'); if(t&&!top) A('Take back into your hand',{a:'unhide',u:c.u}) }
   if(my&&d.s==='Ritual'&&c.z==='dun'){T('+1 progress',{a:'prog',u:c.u,n:1});T('−1 progress',{a:'prog',u:c.u,n:-1})}
