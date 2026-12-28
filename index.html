@@ -318,7 +318,9 @@ const PICS = {avenor:'35% 20%', corvane:'50% 30%', peaks:'50% 32%', academy:'50%
   vessel:'50% 25%', smith:'50% 15%',
   maerith:'50% 10%', drummer:'50% 15%', breaker:'50% 30%', peakwyrm:'35% 30%', splitter:'50% 40%', summons:'50% 35%', borrowed:'50% 35%',
   rat:'40% 35%', pilgrim:'50% 12%', boar:'45% 40%', cantor:'50% 12%', bury:'45% 45%', grasp:'45% 25%', ossuary:'45% 60%', conscript:'50% 15%',
-  golem:'33% 12%', duelist:'45% 15%', courier:'58% 20%', viper:'42% 30%', ambusher:'30% 60%', oath:'45% 15%', rally:'50% 25%', coming:'65% 40%', foretold:'50% 45%', again:'45% 25%'};
+  golem:'33% 12%', duelist:'45% 15%', courier:'58% 20%', viper:'42% 30%', ambusher:'30% 60%', oath:'45% 15%', rally:'50% 25%', coming:'65% 40%', foretold:'50% 45%', again:'45% 25%',
+  virelai:'50% 10%', apprentice:'50% 25%', improviser:'50% 30%', drake:'50% 40%', sprout:'50% 25%', gardener:'50% 15%', mender:'50% 25%',
+  ox:'50% 40%', colossus:'50% 20%', burst:'50% 35%', idea:'45% 25%', tune:'55% 50%', spring:'50% 15%', stage:'50% 20%'};
 const GOAL = 6;
 if (typeof module !== 'undefined') module.exports = {CARDS,KEYWORDS,WHEN,DECKS,DUNGEONS,PICS,GOAL};
 </script>
@@ -1235,7 +1237,7 @@ const TURN=()=>turned?'Show the picture':'Read the rules';
 const writ=c=>kind(D(c))==='guildmaster'?`<div class="duo ${turned?'tu':''}" data-turn>${front(c)}${face(c,'bk')}</div><button class="btn trn" data-turn>${TURN()}</button>`:face(c);
 /* the front of a guildmaster is all picture: a golden trim that joins the corners, the cost in one of them, the name on a ribbon.
    FULL says which part of the wide picture the tall card shows; keep faces away from the cost at the top left */
-const FULL={avenor:'62%',corvane:'45%',maerith:'30%',virelai:'50%'};
+const FULL={avenor:'62%',corvane:'45%',maerith:'30%',virelai:'46%'};
 const trim=(()=>{ const K='#1a0f20b0', soft=(d,w)=>line(d,w+.9,K)+line(d,w); // gold on a picture needs a thin dark edge
   // around the cost: the gem's own outline, F wider on every side, in the same place as .fr .co
   const X=8.8, hw=4.43, y0=2.76, y1=6.28, y2=14.2, y3=17.7, k=(y3-y2)/hw, v=Math.hypot(1,k), low=(d,x)=>y3+d*v-k*Math.abs(x-X), up=(d,x)=>y0-d*v+k*Math.abs(x-X), R=d=>X+hw+d, F=3.9;
