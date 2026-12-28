@@ -191,7 +191,7 @@ const CARDS = {
   avenor: {n:'Avenor, Keeper of the Long Watch', p:'Loyalty + Wisdom', c:4, t:'Guildmaster', s:'Human', m:3, w:6, k:[],
     x:'Once per turn, exhaust three of your creatures at one dungeon: put the top card of your deck into play as a supply. When the first dungeon is claimed, choose. Stay true: your other creatures at Avenor’s dungeon have +2 will. Fall: his ability needs only two creatures, but one of them dies.'},
   corvane: {n:'Corvane the Unfinished', p:'Obsession + Deceit', c:3, t:'Guildmaster', s:'Human', m:2, w:5, k:[],
-    x:'Fusion: pay 2 to put a creature from your hand or supplies under one of your creatures in play. The top creature adds its might and will. Each further fusion this turn costs 1 more.'},
+    x:'Fusion: pay 2 to put a creature from your hand or supplies under one of your creatures in play. The top creature adds its might and will. Each further fusion this turn costs 1 more. Nothing is wasted: when one of your creatures leaves play, the creatures fused under it become your supplies.'},
   maerith: {n:'Maerith, Queen of the Unburied', p:'Dominion + Decay', c:4, t:'Guildmaster', s:'Elf', m:3, w:5, k:[],
     x:'Levy: once per turn, pay 3 to put a creature that died this turn into your hall, exhausted and under your command, from any graveyard. It must cost 4 or less. When it leaves play, it goes to its owner’s graveyard.'},
   virelai: {n:'Virelai, Singer of the First Spring', p:'Inspiration + Renewal', c:4, t:'Guildmaster', s:'Fae', m:2, w:6, k:[],
@@ -354,6 +354,7 @@ const Engine = (() => {
   function put(st,c,z,x={}) {
     const leaving = inPlay(c) && !['dun','hall'].includes(z);
     if (leaving) for (const k of on(st,c.u)) {
+      if (isCre(k) && st.players[c.own].deck==='corvane') { put(st,k,'sup'); say(st,`${D(k).n}, fused under ${D(c).n}, becomes a supply.`); continue } // Corvane: nothing is wasted
       let heir=null;
       if (D(k).s==='Gear' && c.z==='dun' && x.death) heir=party(st,c.s,c.own).find(q=>q!==c&&!x.dying?.includes(q.u));
       if (heir) { k.on=heir.u; say(st,`${D(heir).n} picks up ${D(k).n}.`) } else put(st,k,'grave');
