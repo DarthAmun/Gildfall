@@ -322,6 +322,15 @@ html:has(.show){overflow:hidden;scrollbar-gutter:auto!important}
    - Behind a sign there is no word 'it' could mean, so write 'this creature'.
    - 'any one graveyard' is the one that counts most. */
 const CARDS = {
+  tove: {n:'Tove, Sergeant of the Gate', p:'Loyalty + Wisdom', c:3, t:'Guildmaster', s:'Dwarf', m:2, w:5, k:[],
+    x:'Creatures in your full party have +1 might and +1 will.'},
+  nix: {n:'Nix, Maker of Small Tricks', p:'Obsession + Deceit', c:3, t:'Guildmaster', s:'Goblin', m:3, w:4, k:[],
+    x:'When you spring a ruse, draw 1 card.'},
+  grusk: {n:'Grusk, Captain of the Diggers', p:'Dominion + Decay', c:3, t:'Guildmaster', s:'Goblin', m:4, w:3, k:[],
+    x:'Your creatures attack with +1 might.'},
+  linnet: {n:'Linnet, Planter of Songs', p:'Inspiration + Renewal', c:3, t:'Guildmaster', s:'Fae', m:3, w:4, k:[],
+    x:'When you Seed, draw 1 card.'},
+
   avenor: {n:'Avenor, Keeper of the Long Watch', p:'Loyalty + Wisdom', c:4, t:'Guildmaster', s:'Human', m:3, w:6, k:[],
     x:'The Long Watch: when your turn ends with 2 ready creatures at one dungeon, look at your top 3 cards. Take 1, or build it for free if it is a blueprint. Put the rest under your deck. With a full party ready, take 2.\nAfter the first delve by any guild, choose 1:\nStay true: when you complete a delve, return 1 of your creatures there to your hall for each blueprint in your hall.\nFall: at the Long Watch, you may kill 1 of those creatures to take all 3 cards.'},
   corvane: {n:'Corvane the Unfinished', p:'Obsession + Deceit', c:3, t:'Guildmaster', s:'Human', m:2, w:5, k:[],
@@ -451,7 +460,20 @@ const WHEN = {
   trial:'when a rival ends their turn while clearing a trial',
   press:'when a rival attacks you or ends their turn while clearing a trial'
 };
+/* The first four belong to the simple guildmasters, for learning the game. They are the starter decks, see STARTERS. */
 const DECKS = {
+  tove: {gm:'tove', dungeons:['wall','barrow','court'],
+    list:{recruit:3,shield:3,warden:3,captain:3,wyrm:2,blade:1,rally:3,infirmary:2,yard:3,kitchen:2,archivist:3,scout:3,seer:3,coming:3,foretold:3},
+    how:'Keep five creatures together. A full party makes everyone in it stronger.'},
+  nix: {gm:'nix', dungeons:['workshop','academy','court'],
+    list:{vessel:1,smith:3,golem:3,duelist:3,crown:3,again:3,burn:3,courier:3,walls:3,viper:3,ambusher:3,dagger:3,floor:3,empty:3},
+    how:'Hide cards and spring them when your rivals attack. Every ruse brings a new card.'},
+  grusk: {gm:'grusk', dungeons:['peaks','barrow','academy'],
+    list:{conscript:3,drummer:3,breaker:3,peakwyrm:2,splitter:3,summons:3,borrowed:2,camp:2,toll:1,rat:3,pilgrim:3,boar:3,cantor:3,bury:3,grasp:3},
+    how:'Attack first and attack often. Your creatures hit harder when they do.'},
+  linnet: {gm:'linnet', dungeons:['fair','everwood','court'],
+    list:{apprentice:3,improviser:3,drake:3,burst:3,idea:3,tune:3,stage:2,sprout:3,gardener:3,mender:3,colossus:2,spring:3,ox:3,charm:3},
+    how:'Mix card types and fill your graveyard. It brings you new cards, and some come back.'},
   avenor: {gm:'avenor', dungeons:['wall','barrow','court'],
     list:{recruit:3,shield:3,warden:3,captain:3,wyrm:2,blade:1,rally:3,infirmary:2,yard:3,kitchen:2,archivist:3,scout:3,seer:3,coming:3,foretold:3},
     how:'Build at home and keep watch. A full party that stands ready is rewarded.'},
@@ -465,6 +487,7 @@ const DECKS = {
     list:{apprentice:3,improviser:3,drake:3,burst:3,idea:3,tune:3,stage:2,sprout:3,gardener:3,mender:3,colossus:2,spring:3,ox:3,charm:3},
     how:'Mix creatures, spells and relics. What you lose comes back.'}
 };
+const STARTERS = ['tove','nix','grusk','linnet']; // the decks a new guild chooses from. They have no campaign and no boss battle: they join after the first win against them
 /* need: how much the trial asks for, sg: whose sign stands in for a picture that is still missing. Which dungeons a deck brings is in DECKS. */
 const DUNGEONS = {
   peaks: {n:'Dragon Peaks', pr:3, trial:'Your party has at least 10 might', haz:'Attacking parties deal 2 more damage', loot:'Draw 1 card'},
@@ -502,38 +525,39 @@ const BOSSES = {
 /* Campaigns of your guild: one road per guildmaster, from easy to the boss battle. The steps open one after the other.
    A step: n name, t the story, vs the rivals [deck, level, name], and what is special about the match:
    goal (prestige to win, normally GOAL), edge (creatures that already stand in the first rival's hall), boss (the last step).
+   The first four steps are played against the decks of the simple guildmasters, the great ones wait at the end.
    pz is the prize for the first win: ['card',id,copies], ['pack',kind] or ['sites'], the guild's three dungeons. The boss pays Guild's boss prize. */
 const CAMPS = {
   avenor: {n:'The Long Road to the Gate', t:'Avenor opens the gate only to guilds that have proven themselves. Walk the road, and then knock.', steps:[
-    {n:'The Outer Post', t:'Young recruits guard the road. They want to see you fight before they let you pass.', vs:[['avenor','easy','Gate Recruits']], goal:3, pz:['card','shield',2]},
-    {n:'The Crossroads', t:'Corvane’s smiths want the same road. The watch gives way to neither of you.', vs:[['avenor','easy','The Road Watch'],['corvane','easy','Corvane’s Smiths']], pz:['pack','avenor']},
-    {n:'The Walled Yard', t:'Two Shieldbearers are waiting for you, and behind them the yard is still building.', vs:[['avenor','easy','The Yard Guard']], edge:['shield','shield'], pz:['sites']},
-    {n:'The Night Watch', t:'The veterans take over. They have held this gate for thirty years.', vs:[['avenor','medium','The Night Watch']], pz:['card','foretold',1]},
+    {n:'The Outer Post', t:'Young recruits guard the road. They want to see you fight before they let you pass.', vs:[['tove','easy','Gate Recruits']], goal:3, pz:['card','shield',2]},
+    {n:'The Crossroads', t:'Corvane’s smiths want the same road. The watch gives way to neither of you.', vs:[['tove','easy','The Road Watch'],['nix','easy','Corvane’s Smiths']], pz:['pack','avenor']},
+    {n:'The Walled Yard', t:'Two Shieldbearers are waiting for you, and behind them the yard is still building.', vs:[['tove','easy','The Yard Guard']], edge:['shield','shield'], pz:['sites']},
+    {n:'The Night Watch', t:'The veterans take over. They have held this gate for thirty years.', vs:[['tove','medium','The Night Watch']], pz:['card','foretold',1]},
     {n:'Four Banners', t:'All the guilds have come to see the gate open. None of them wants to go in second.', vs:[['avenor','medium','The Night Watch'],['maerith','easy','Maerith’s Levy'],['virelai','easy','Virelai’s Troupe']], pz:['pack','avenor']},
     {n:'The Gate That Never Falls', t:'Avenor steps out alone and closes the gate behind him.', vs:[['avenor','medium','Avenor']], boss:1}]},
   corvane: {n:'The Locked Workshop', t:'Nobody has seen Corvane for weeks. The hammering behind the door never stops.', steps:[
-    {n:'The Delivery Door', t:'The apprentices only open for deliveries. You did not bring one.', vs:[['corvane','easy','The Apprentices']], goal:3, pz:['card','smith',2]},
-    {n:'Spare Parts', t:'Three Willing Vessels stand in the corridor. They are waiting for their turn.', vs:[['corvane','easy','The Parts Room']], edge:['vessel','vessel','vessel'], pz:['pack','corvane']},
-    {n:'The Buyers', t:'Maerith’s envoys want to buy the finished work. The smiths would rather keep it.', vs:[['corvane','easy','The Smiths'],['maerith','easy','Maerith’s Envoys']], pz:['sites']},
-    {n:'The Night Shift', t:'The master smiths work at night, and they do not like to be disturbed.', vs:[['corvane','medium','The Night Shift']], pz:['card','ambusher',1]},
+    {n:'The Delivery Door', t:'The apprentices only open for deliveries. You did not bring one.', vs:[['nix','easy','The Apprentices']], goal:3, pz:['card','smith',2]},
+    {n:'Spare Parts', t:'Three Willing Vessels stand in the corridor. They are waiting for their turn.', vs:[['nix','easy','The Parts Room']], edge:['vessel','vessel','vessel'], pz:['pack','corvane']},
+    {n:'The Buyers', t:'Maerith’s envoys want to buy the finished work. The smiths would rather keep it.', vs:[['nix','easy','The Smiths'],['grusk','easy','Maerith’s Envoys']], pz:['sites']},
+    {n:'The Night Shift', t:'The master smiths work at night, and they do not like to be disturbed.', vs:[['nix','medium','The Night Shift']], pz:['card','ambusher',1]},
     {n:'The Auction', t:'The plans are for sale, and every guild has sent someone to win them.', vs:[['corvane','medium','The Auctioneers'],['avenor','easy','Avenor’s Escort'],['virelai','easy','Virelai’s Troupe']], pz:['pack','corvane']},
     {n:'The Finished Work', t:'The hammering stops. Corvane wants to show you what he has made.', vs:[['corvane','medium','Corvane']], boss:1}]},
   maerith: {n:'The Road of Graves', t:'Whoever falls on this road serves Maerith afterwards. She is looking forward to your visit.', steps:[
-    {n:'The Toll', t:'Conscripts block the road. The toll is one guild.', vs:[['maerith','easy','The Conscripts']], goal:3, pz:['card','drummer',2]},
-    {n:'Drums in the Fog', t:'Two War Drummers were here before you. The rest of the levy is not far behind.', vs:[['maerith','easy','The Levy']], edge:['drummer','drummer'], pz:['pack','maerith']},
-    {n:'Grave Robbers', t:'Virelai’s players want their dead back. Maerith’s diggers want yours too.', vs:[['maerith','easy','The Diggers'],['virelai','easy','Virelai’s Troupe']], pz:['sites']},
-    {n:'The Vanguard', t:'Maerith sends the ones who have never lost. She raised them herself.', vs:[['maerith','medium','The Vanguard']], pz:['card','breaker',1]},
+    {n:'The Toll', t:'Conscripts block the road. The toll is one guild.', vs:[['grusk','easy','The Conscripts']], goal:3, pz:['card','drummer',2]},
+    {n:'Drums in the Fog', t:'Two War Drummers were here before you. The rest of the levy is not far behind.', vs:[['grusk','easy','The Levy']], edge:['drummer','drummer'], pz:['pack','maerith']},
+    {n:'Grave Robbers', t:'Virelai’s players want their dead back. Maerith’s diggers want yours too.', vs:[['grusk','easy','The Diggers'],['linnet','easy','Virelai’s Troupe']], pz:['sites']},
+    {n:'The Vanguard', t:'Maerith sends the ones who have never lost. She raised them herself.', vs:[['grusk','medium','The Vanguard']], pz:['card','breaker',1]},
     {n:'War of the Four Guilds', t:'Avenor and Corvane march on the court as well. Not one of them is on your side.', vs:[['maerith','medium','The Vanguard'],['avenor','easy','Avenor’s Watch'],['corvane','easy','Corvane’s Smiths']], pz:['pack','maerith']},
     {n:'The Court of the Dead', t:'Maerith rises from her throne. Everyone else in the room is already dead.', vs:[['maerith','medium','Maerith']], boss:1}]},
   virelai: {n:'The Endless Encore', t:'Virelai’s show has never had a last night. You could give it one.', steps:[
-    {n:'Street Players', t:'A few apprentices play in the market square. It is only a short piece.', vs:[['virelai','easy','The Street Players']], goal:3, pz:['card','improviser',2]},
-    {n:'Hecklers', t:'Corvane’s smiths think the show is too loud. Now everyone is on the stage.', vs:[['virelai','easy','The Troupe'],['corvane','easy','Corvane’s Smiths']], pz:['pack','virelai']},
-    {n:'Full House', t:'The best seats are taken: a Tavern Improviser and a Field Mender are already here.', vs:[['virelai','easy','The House Band']], edge:['improviser','mender'], pz:['sites']},
-    {n:'The Dress Rehearsal', t:'The real cast steps onto the stage. They know every line, and yours too.', vs:[['virelai','medium','The First Cast']], pz:['card','stage',1]},
+    {n:'Street Players', t:'A few apprentices play in the market square. It is only a short piece.', vs:[['linnet','easy','The Street Players']], goal:3, pz:['card','improviser',2]},
+    {n:'Hecklers', t:'Corvane’s smiths think the show is too loud. Now everyone is on the stage.', vs:[['linnet','easy','The Troupe'],['nix','easy','Corvane’s Smiths']], pz:['pack','virelai']},
+    {n:'Full House', t:'The best seats are taken: a Tavern Improviser and a Field Mender are already here.', vs:[['linnet','easy','The House Band']], edge:['improviser','mender'], pz:['sites']},
+    {n:'The Dress Rehearsal', t:'The real cast steps onto the stage. They know every line, and yours too.', vs:[['linnet','medium','The First Cast']], pz:['card','stage',1]},
     {n:'The Great Contest', t:'One stage and four guilds. The crowd wants to see all of them at once.', vs:[['virelai','medium','The First Cast'],['avenor','easy','Avenor’s Watch'],['maerith','easy','Maerith’s Levy']], pz:['pack','virelai']},
     {n:'The Spring Without End', t:'The curtain opens, and Virelai is alone on the stage. The show is about you now.', vs:[['virelai','medium','Virelai']], boss:1}]}
 };
-if (typeof module !== 'undefined') module.exports = {CARDS,KEYWORDS,WHEN,DECKS,DUNGEONS,PICS,GOAL,BOSSES,CAMPS};
+if (typeof module !== 'undefined') module.exports = {CARDS,KEYWORDS,WHEN,DECKS,STARTERS,DUNGEONS,PICS,GOAL,BOSSES,CAMPS};
 </script>
 <!-- RULES -->
 <script>
@@ -615,6 +639,7 @@ const Engine = (() => {
     if(c.id==='boar') m+=Math.min(2,most(st));
     if(c.z==='dun'){
       const pt=party(st,c.s,c.own);
+      if(st.players[c.own].deck==='tove'&&pt.length>=5){ m++; w++ }
       if(c.l==='f') m+=pt.filter(q=>q!==c&&q.id==='captain').length;
       if(c.id==='duelist'&&c.l==='f'&&pt.filter(q=>q.l==='f').length===1) m+=3;
       if(c.l==='f'&&st.slots[c.s]?.holder===c.own) m+=all(st).filter(q=>q.id==='camp'&&q.z==='dun'&&q.s===c.s).length;
@@ -703,7 +728,7 @@ const Engine = (() => {
         if(c.id==='gardener'){ const l=(d.dig||[]).map(u=>st.cards[u]).filter((x,i,a)=>x?.z==='grave'&&x.own===a[0].own); l.forEach(x=>put(st,x,'deck')); if(l.length) say(st,`${l.map(x=>D(x).n).join(', ')} ${l.length>1?'go':'goes'} under ${name(st,l[0].own)}’s deck.`) }
         if(c.id==='ox'&&t&&t.own===p&&!warded(st,p)){ put(st,t,'sup'); t.ex=true; say(st,`${D(t).n} becomes a supply.`) }
         if(c.id==='apprentice'&&it.fl) draw(st,p,1);
-        if(kx(c,'Rot')) st.players.forEach((_,q)=>q!==p&&mill(st,q,kx(c,'Rot'))); if(kx(c,'Seed')) mill(st,p,kx(c,'Seed'));
+        if(kx(c,'Rot')) st.players.forEach((_,q)=>q!==p&&mill(st,q,kx(c,'Rot'))); if(kx(c,'Seed')){ mill(st,p,kx(c,'Seed')); if(st.players[p].deck==='linnet'&&draw(st,p,1)) say(st,`${name(st,p)} draws a card for the Seed.`) }
         const pt=d.s!=null?party(st,d.s,p):[];
         if(pt.length&&pt.length<5&&st.slots[d.s].holder===p){ put(st,c,'dun',{s:d.s,l:d.l||'f'}); c.ex=true; if(c.id==='wyrm') pt.forEach(q=>heal(st,q,99)); say(st,`${cd.n} joins the party at ${DUNGEONS[st.slots[d.s].id].n}.`) }
         else { put(st,c,'hall'); c.ex=true; say(st,`${cd.n} joins ${name(st,p)}’s hall.`) } return }
@@ -768,6 +793,7 @@ const Engine = (() => {
     if(f&&f.d===c.own&&c.id==='breaker') m-=3;
     if(f&&f.a===c.own&&D(c).k.includes('Overrun')) m+=kx(c,'Overrun')*Math.max(0,side(st,f,f.d).length-2);
     if(f&&f.a===c.own&&c.z==='dun'&&c.l==='f') m+=party(st,c.s,c.own).filter(q=>q!==c&&q.id==='drummer').length;
+    if(f&&f.a===c.own&&st.players[c.own].deck==='grusk') m++;
     return Math.max(0,m) };
   const shared=(st,h) => new Set(guests(st,h).map(c=>c.own)).size>1;
   // clash(): rivals in the same hall always fight, and whoever arrived last attacks.
@@ -999,6 +1025,7 @@ const Engine = (() => {
     const n=cost(st,p,c); if(!pay(st,p,n)) return `Not enough ready supplies. It costs ${n}.`;
     if(cd.t==='Relic'&&!told) st.players[p].disc=0;
     if(c.id==='burn') put(st,st.cards[d.u],'grave'); eat.forEach(u=>put(st,st.cards[u],'grave'));
+    if(told&&st.players[p].deck==='nix'&&draw(st,p,1)) say(st,`${name(st,p)} draws a card for the ruse.`);
     put(st,c,'stack'); say(st,`${name(st,p)} ${told?'springs a ruse:':'plays'} ${cd.n}.`);
     const fl=another(st,p,c), ty=st.players[p].types??=[]; // fl: Flourish happens
     if(!ty.includes(kindOf(c))&&ty.push(kindOf(c))===2){ const n=zone(st,'bp',p).filter(k=>k.id==='stage').length; if(n&&(draw(st,p,n))) say(st,`${name(st,p)} draws from The Open Stage.`) }
@@ -1258,6 +1285,7 @@ const Guild = (() => {
   const SLOTS=[{Common:1},{Common:1},{Common:1},{Uncommon:1},{Uncommon:.5,Rare:.38,Legendary:.12}]; // the five cards of a pack
   const SPARE={Common:5,Uncommon:10,Rare:25,Legendary:60}, KNOWN=200; // cores for a card you can't use a further copy of, and for a guildmaster you already have
   const PRIZES=['easy','medium','hard','boss'];  // the first win against a rival guild on each level and in its boss battle, see pay()
+  const house=k=>Object.keys(CAMPS).find(c=>CARDS[c].p===CARDS[k].p)||k; // whose pack holds this guildmaster's principles
   const own=(o,k)=>Object.hasOwn(o,k), num=(x,m=1e9)=>Number.isFinite(+x)?Math.max(0,Math.min(m,Math.floor(+x))):0, sum=l=>Object.values(l).reduce((a,b)=>a+b,0);
   const code=gm=>CARDS[gm].p.split(' + '), isGm=id=>CARDS[id]?.t==='Guildmaster', most=id=>isGm(id)?1:MAX;
   /* 1: the card fits the guildmaster's principles, 2: it is an ally, 0: it may not be in the deck */
@@ -1289,7 +1317,7 @@ const Guild = (() => {
   const has=(g,id)=>isGm(id)?+g.gms.includes(id):g.cards[id]||0;
   function gain(g,id){ const n=has(g,id); if(n>=most(id)){ g.cores+=SPARE[CARDS[id].q]; return {id,n,back:SPARE[CARDS[id].q]} } if(isGm(id)) g.gms.push(id); else g.cards[id]=n+1; return {id,n:n+1,first:!n} }
   /* kind: 'mixed' or a deck, whose guildmaster's principles the pack holds. A pack prefers cards you can still use a copy of. */
-  const inPack=(kind,id)=>kind==='mixed'||(isGm(id)?id===kind:fits(kind,id)===1);
+  const inPack=(kind,id)=>kind==='mixed'||(isGm(id)?CARDS[id].p===CARDS[kind].p:fits(kind,id)===1);
   function open(g,kind,rnd=Math.random){ const got=[], pick=l=>l[rnd()*l.length|0];
     for(const s of SLOTS){ let r=rnd(), q=Object.keys(s).at(-1); for(const k in s) if((r-=s[k])<0){ q=k; break }
       const all=Object.keys(CARDS).filter(id=>inPack(kind,id)&&!got.some(x=>x.id===id)), of=all.filter(id=>CARDS[id].q===q), miss=of.filter(id=>has(g,id)<most(id));
@@ -1298,11 +1326,13 @@ const Guild = (() => {
   const price=(g,kind)=>g.free.includes(kind)?0:kind==='mixed'?PRICE.mixed:PRICE.guild;
   function buy(g,kind){ const c=price(g,kind); if(c>g.cores) return null; if(c) g.cores-=c; else g.free.splice(g.free.indexOf(kind),1); return open(g,kind) }
   /* after a match. key: the match, so that it pays only once */
-  function pay(g,{key,won,prestige,rival,level,camp}){ // camp: {k,i}, the campaign and step this match was if(g.paid===key) return null; g.paid=key; g[won?'won':'lost']++;
+  function pay(g,{key,won,prestige,rival,level,camp}){ // camp: {k,i}, the campaign and step this match was
+    if(g.paid===key) return null; g.paid=key; g[won?'won':'lost']++;
     const r={won,cores:won?WIN[level]:LOSS*Math.max(1,prestige),gifts:[]}; g.cores+=r.cores;
     if(won&&(level==='boss'||rival!==g.start&&!camp)) for(const l of level==='boss'?['boss']:PRIZES.slice(0,PRIZES.indexOf(level)+1)){ const b=g.beat[rival]??=[]; if(b.includes(l)) continue; b.push(l);
-      if(l==='easy'){ const ids=DECKS[rival].dungeons.filter(d=>!g.dungeons.includes(d)); g.dungeons.push(...ids); r.gifts.push({k:'dungeons',ids}) }
-      if(l==='medium'||l==='hard'){ g.free.push(rival); r.gifts.push({k:'pack',id:rival}) }
+      if(l==='easy'&&STARTERS.includes(rival)){ const known=g.gms.includes(rival); if(known) g.cores+=PRICE.mixed; else g.gms.push(rival); r.gifts.push({k:'gm',id:rival,alone:1,back:known?PRICE.mixed:0}) }
+      else if(l==='easy'){ const ids=DECKS[rival].dungeons.filter(d=>!g.dungeons.includes(d)); g.dungeons.push(...ids); if(!ids.length) g.cores+=PRICE.mixed; r.gifts.push({k:'dungeons',ids,back:ids.length?0:PRICE.mixed}) }
+      if(l==='medium'||l==='hard'){ g.free.push(house(rival)); r.gifts.push({k:'pack',id:house(rival)}) }
       if(l==='boss'){ const known=g.gms.includes(rival); if(known) g.cores+=KNOWN; else g.gms.push(rival); for(const id in DECKS[rival].list) gain(g,id); // and one copy of each card in their deck
         r.gifts.push({k:'gm',id:rival,back:known?KNOWN:0}) } }
     if(won&&camp&&camp.i===(g.camp[camp.k]||0)){ const z=CAMPS[camp.k].steps[camp.i].pz; g.camp[camp.k]=camp.i+1; r.step=1;
@@ -1316,7 +1346,7 @@ const Guild = (() => {
     for(const f of [1,2]) for(let k=0;k<MAX;k++) for(const id of mix(Object.keys(g.cards))) if(fits(d.gm,id)===f&&sum(d.list)<SIZE&&(d.list[id]||0)<Math.min(MAX,g.cards[id])&&(f===1||allies(d)<ALLIES)) d.list[id]=(d.list[id]||0)+1;
     for(const s of [...DECKS[d.gm].dungeons,...g.dungeons]) if(d.dungeons.length<SITES&&g.dungeons.includes(s)&&!d.dungeons.includes(s)) d.dungeons.push(s) }
   const dares=(g,k)=>!!g.beat[k]?.includes('boss'); // a boss you have beaten in the campaign fights you again at any time
-  return {dares,SIZE,MAX,SITES,ALLIES,WIN,LOSS,PRICE,PRIZES,SLOTS,OPPOSITE,code,fits,allies,wrong,tidy,guest,clean,found,has,most,inPack,open,price,buy,pay,fill,nid,sum};
+  return {dares,house,SIZE,MAX,SITES,ALLIES,WIN,LOSS,PRICE,PRIZES,SLOTS,OPPOSITE,code,fits,allies,wrong,tidy,guest,clean,found,has,most,inPack,open,price,buy,pay,fill,nid,sum};
 })();
 if (typeof module !== 'undefined') module.exports = Guild;
 </script>
@@ -1446,7 +1476,7 @@ const Net = (() => {
 <script>
 { const $=document.getElementById('app'), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let hailT=0, lootSeen=0, drag=null, late=false, noClick=0, wins=null, flash='', flashT=0, didSeen=0, fresh=new Set(), gone='', goneT=0, V=null, L=null, S=null, B=null, status='', toast='', toastT=0, noteSeen=0, bigSeen=0, hail='', fail='';
-const saved=Net.store.get('me')||{}; let me={name:saved.name||'',deck:DECKS[saved.deck]?saved.deck:'avenor',foes:[1,2,3].includes(saved.foes)?saved.foes:1,rivals:(Array.isArray(saved.rivals)?saved.rivals:[saved.rival]).filter(k=>DECKS[k]).slice(0,3),level:Bot.LEVELS[saved.level]?saved.level:'easy',own:saved.own||''};
+const saved=Net.store.get('me')||{}; let me={name:saved.name||'',deck:DECKS[saved.deck]?saved.deck:STARTERS[0],foes:[1,2,3].includes(saved.foes)?saved.foes:1,rivals:(Array.isArray(saved.rivals)?saved.rivals:[saved.rival]).filter(k=>DECKS[k]).slice(0,3),level:Bot.LEVELS[saved.level]?saved.level:'easy',own:saved.own||''};
 /* your guild (see Guild), and the page of it that is open: M is null or {p:page, id:deck} */
 let g=Guild.clean(Net.store.get('guild')), M=null, prize=null;
 const keep=()=>Net.store.set('guild',g), mydeck=id=>g?.decks.find(d=>d.id===id), playable=()=>(g?.decks||[]).filter(d=>!Guild.wrong(d,g).length);
@@ -1536,8 +1566,8 @@ const signed=t=>{ const w=Object.keys(SHORT).find(w=>t.startsWith(w+', ')||t.sta
 const lines=d=>{ const k=d.k.filter(k=>!d.x.includes(k+':')); return [...new Set(k.map(k=>d.kl[k]||''))].map(l=>signed((l?l+': ':'')+k.filter(k=>(d.kl[k]||'')===l).map(k=>`<b>${kwn(d,k)}.</b>`).join(' '))).concat(d.x?d.x.split('\n').map(t=>signed(gems(E(t)).replace(ABILITY,'<b>$&</b>').replace(/\bReturn \d/,'<b>$&</b>'))):[]) };
 const meaning=k=>`<span>${mark(k)}${MARK[k]?` <b>${SIGNS[k][0]}</b>`:''}: ${SIGNS[k][1]}</span>`;
 /* keywords a card gives or was given: [name, number] */
-const given=c=>[...D(c).x.matchAll(/\b([A-Z]\w+) (\d)\b/g)].filter(m=>KEYWORDS[m[1]]&&!D(c).k.includes(m[1])).map(m=>[m[1],m[2]]).concat(V&&c.u&&inPlay(c)&&V.players[c.own]?.deck==='corvane'&&D(c).t!=='Guildmaster'&&on(c.u).some(cre)?[['Return',1]]:[]);
-const how=c=>{ const d=D(c), more=given(c), t=lines(d).join(''), s=Object.keys(SIGNS).filter(k=>t.includes(mark(k))); return s.length||d.k.length||more.length?`<div class="how" style="${col(c)}">${d.k.map(k=>`<p><b>${kwn(d,k)}.</b> ${gems(E(kwr(d,k)))}</p>`).join('')}${more.map(([k,n])=>`<p><b>${k} ${n}.</b> ${gems(E(KEYWORDS[k].replace(/\bX\b/g,n)))}</p>`).join('')}${s.length?`<p class="sg">${s.map(meaning).join('')}</p>`:''}</div>`:'' };
+const given=c=>[...D(c).x.matchAll(/\b([A-Z]\w+)(?: (\d))?\b/g)].filter(m=>KEYWORDS[m[1]]&&!D(c).k.includes(m[1])&&(m[2]||m[1]!=='Return')).map(m=>[m[1],m[2]||(/\bX\b/.test(KEYWORDS[m[1]])?'X':'')]).concat(V&&c.u&&inPlay(c)&&V.players[c.own]?.deck==='corvane'&&D(c).t!=='Guildmaster'&&on(c.u).some(cre)?[['Return',1]]:[]);
+const how=c=>{ const d=D(c), more=given(c), t=lines(d).join(''), s=Object.keys(SIGNS).filter(k=>t.includes(mark(k))); return s.length||d.k.length||more.length?`<div class="how" style="${col(c)}">${d.k.map(k=>`<p><b>${kwn(d,k)}.</b> ${gems(E(kwr(d,k)))}</p>`).join('')}${more.map(([k,n])=>`<p><b>${k}${n&&' '+n}.</b> ${gems(E(n?KEYWORDS[k].replace(/\bX\b/g,n):KEYWORDS[k]))}</p>`).join('')}${s.length?`<p class="sg">${s.map(meaning).join('')}</p>`:''}</div>`:'' };
 const RULE='<svg class="ru" viewBox="0 0 86 3" aria-hidden="true"><path d="M8 1.5H37M49 1.5H78" stroke="#a8741d" stroke-width=".6"/><path d="M39 1.5H47.5" stroke="#a8741d" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="0 2.6"/></svg>';
 const art=(c,big)=>{const u=V?.art?.[c.id], own=!u&&PICS[c.id]; return `<span class="art ${u||own?'':'none'}">${own?pic(c.id,big?'':'-card'):u?`<img src="${E(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<svg viewBox="-60 -60 220 220" aria-hidden="true">${fan(50,50,64,96,0,360,48,1,1.5)}<circle cx="50" cy="50" r="62" fill="#1a0f2066" stroke="#f0cf7c" stroke-width="1.6"/><circle cx="50" cy="50" r="56" fill="none" stroke="#f0cf7c" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 7.03"/><path d="${P[D(c).s]||P.Human}" transform="translate(14 14) scale(.72)" fill="#1a0f2099" stroke="#fbe6ab" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}</span>`};
 /* small signs: a sword for might, a heart for will, a mask for ruses */
@@ -1562,7 +1592,7 @@ const crest=(d,x,y,s)=>{ const k=`class="sg" x="${q2(x-s/2)}" y="${q2(y-s/2)}" w
   return `<svg ${k} viewBox="-3 -3 106 106">${p.map((x,i)=>{const [a,b]=at(CUT[n][i],2.5).split(' '), [e,h]=at(CUT[n][i],1.75).split(' '); return `<g transform="translate(${q2(a-50)} ${q2(b-50)})"><g clip-path="url(#cut${n}${i})"><g transform="translate(${q2(e-50)} ${q2(h-50)})">${SIGIL[x]}</g></g></g>`}).join('')}</svg>` };
 /* rarity: only a look and a name, no rules. The shape tells the rarity, its colours and golden sigil the principle */
 const RARITY={Common:'recruit shield warden kitchen camp blade scout archivist vessel smith burn courier dagger floor conscript drummer splitter rat pilgrim bury apprentice improviser burst idea sprout gardener charm',
- Uncommon:'captain rally infirmary yard toll seer coming golem again lab viper empty walls summons borrowed boar grasp cantor drake tune mender ox spring',
+ Uncommon:'tove nix grusk linnet captain rally infirmary yard toll seer coming golem again lab viper empty walls summons borrowed boar grasp cantor drake tune mender ox spring',
  Rare:'oath foretold duelist crown ambusher breaker ossuary stage',
  Legendary:'wyrm peakwyrm avenor corvane maerith colossus virelai'};
 Object.values(CARDS).forEach(d=>d.q='Common'); // a new card counts as common until it is listed
@@ -1717,7 +1747,7 @@ const plain=(b,a)=>`<button class="cb" data-a='${E(JSON.stringify(a))}' ${b}`; /
 const bare=id=>({id,u:id,z:'hand',dmg:0,e:CARDS[id].m!=null?{m:CARDS[id].m,w:CARDS[id].w}:null});
 const banner=(id,k='')=>`<span class="ar">${art({id},1)}${rise(CARDS[id].p.split(' ')[0])}<span class="gl"></span></span>${k}<b class="f">${E(CARDS[id].n)}</b><span class="pa">${CARDS[id].p.split(' + ').map(sign).join('')}${E(CARDS[id].p)}</span>`;
 const ongoing=k=>{ const b=Net.store.get('bot'); return b?.st&&b.st.winner==null&&Date.now()-b.at<864e5*3&&(k==='any'||b.bot[k])?b:null };
-function invite(){ return `<section class="call">${pic('court')}${corners}<h2>${g?'Your guild':'Found your guild'}</h2><p>${g?`${cores(g.cores)} monster cores, ${Guild.sum(g.cards)} cards and ${g.decks.length} deck${g.decks.length===1?'':'s'}${g.free.length?`, and ${g.free.length} free pack${g.free.length>1?'s':''} to open`:''}.`:'Try the four starter decks and keep one. Then win monster cores, open packs, collect cards and build your own decks.'}</p>${btn(g?'Enter your guild':'Start',{x:'guild'},'go')}</section>` }
+function invite(){ return `<section class="call">${pic('court')}${corners}<h2>${g?'Your guild':'Found your guild'}</h2><p>${g?`${cores(g.cores)} monster cores, ${Guild.sum(g.cards)} cards and ${g.decks.length} deck${g.decks.length===1?'':'s'}${g.free.length?`, and ${g.free.length} free pack${g.free.length>1?'s':''} to open`:''}.`:'Try the four starter decks and keep one. Then win monster cores, open packs, collect cards and build your own decks.'}</p>${btn(g?'Enter your guild':'Start',{x:'enter'},'go')}</section>` }
 
 const TABS=[['play','Play'],['cards','Cards'],['decks','Decks'],['packs','Packs']];
 function hall(){ if(!g) return founding(); if(M.p==='deck'&&mydeck(M.id)) return bench(mydeck(M.id)); if(M.p==='way'&&Object.hasOwn(CAMPS,M.id)) return road(M.id); const p=M.p==='deck'?'decks':M.p==='way'?'play':M.p;
@@ -1728,13 +1758,13 @@ function founding(){ const t=Net.store.get('tried')||{}, b=ongoing('trial');
   return `<main class="book"><header>${btn('Back',{x:'go2',h:''},'sm')}<h1>Found your guild</h1></header>
   <p>Pick the guildmaster you want to start with. You can try each deck in a match against the Easy computer first. The one you choose is yours to keep, and you can win the others later.</p>
   <label style="max-width:340px">Your name<input id="name" maxlength="18" autocomplete="nickname" value="${E(me.name)}"></label>${b?`<div>${btn(`Continue trying ${first(b.bot.trial)}`,{x:'contbot'},'go')}</div>`:''}
-  <div class="tiles">${Object.entries(DECKS).map(([k,d])=>`<div class="deck" style="${col({id:d.gm})}">${banner(d.gm,t[k]?`<span class="on">${t[k]==='won'?'Tried and won':'Tried'}</span>`:'')}<span class="soft">${E(d.how)}</span><div class="row">${btn('Try it',{x:'trial',k})}${btn('Choose',{x:'choose',k},'go')}</div><div class="row">${btn('See the cards',{x:'seedeck',k},'sm')}</div></div>`).join('')}</div></main>` }
-const PRIZE={easy:k=>`${DECKS[k].dungeons.length} dungeons`,medium:()=>'A free pack of this guild',hard:()=>'Another free pack',boss:k=>`${first(k)} joins you, with 1 of each card`};
+  <div class="tiles">${STARTERS.map(k=>[k,DECKS[k]]).map(([k,d])=>`<div class="deck" style="${col({id:d.gm})}">${banner(d.gm,t[k]?`<span class="on">${t[k]==='won'?'Tried and won':'Tried'}</span>`:'')}<span class="soft">${E(d.how)}</span><div class="row">${btn('Try it',{x:'trial',k})}${btn('Choose',{x:'choose',k},'go')}</div><div class="row">${btn('See the cards',{x:'seedeck',k},'sm')}</div></div>`).join('')}</div></main>` }
+const PRIZE={easy:k=>STARTERS.includes(k)?`${first(k)} joins your guild`:`${DECKS[k].dungeons.length} dungeons`,medium:k=>packName(Guild.house(k))+', free',hard:()=>'And another one',boss:k=>`${first(k)} joins you, with 1 of each card`};
 /* campaigns: the tiles on the play page and the road of one guildmaster (texts and steps in CAMPS) */
 const stepNow=k=>g.camp[k]||0, modeOf=s=>[s.boss?'Boss battle':s.goal?`First to ${s.goal} prestige`:s.edge?'They have a head start':s.vs.length>1?'':'Duel',['','1v1','1v1v1','1v1v1v1'][s.vs.length]].filter(Boolean);
 const levelOf=s=>{ const l=[...new Set(s.vs.map(v=>Bot.LEVELS[v[1]].n))]; return s.boss?'Boss':l.join(' and ') };
 const pips=k=>`<span class="pips" role="img" aria-label="${stepNow(k)} of ${CAMPS[k].steps.length} won">${CAMPS[k].steps.map((s,i)=>`<i class="${i<stepNow(k)?'won':i===stepNow(k)?'now':''} ${s.boss?'bs':''}"></i>`).join('')}</span>`;
-function camps(){ return `<section><h2 class="pl">Campaigns</h2><p class="soft">Every guildmaster has a road of ${CAMPS.avenor.steps.length} matches, from easy to a battle against them in person. Beat them there and they join your guild.</p>
+function camps(){ return `<section><h2 class="pl">Campaigns</h2><p class="soft">The four great guildmasters each have a road of ${CAMPS.avenor.steps.length} matches, from easy to a battle against them in person. Beat them there and they join your guild.</p>
   <div class="tiles">${Object.entries(CAMPS).map(([k,c])=>{ const i=stepNow(k), n=c.steps.length; return `<div class="deck" style="${col({id:k})}">${banner(k,i>=n?'<span class="on">Won</span>':'')}<b class="cn">${E(c.n)}</b>${pips(k)}<span class="soft">${E(i>=n?'You have walked this road to its end.':`${i?'Next':'First'}: ${c.steps[i].n}`)}</span><div class="row">${btn(i>=n?'Look back':i?'Go on':'Set out',{x:'go2',h:'#my-guild/way-'+k},i>=n?'':'go',`aria-label="${E(c.n)}"`)}</div></div>` }).join('')}</div></section>` }
 const PZ={pack:z=>`A free pack: ${packName(z[1])}`,card:z=>`${z[2]>1?z[2]+' copies of ':''}${CARDS[z[1]].n}`,sites:(z,k)=>`${first(k)}’s dungeons: ${DECKS[k].dungeons.map(d=>DUNGEONS[d].n).join(', ')}`};
 function road(k){ const c=CAMPS[k], at=stepNow(k), d=mydeck(g.cur), bad=d?Guild.wrong(d,g):['Build a deck first'], b=ongoing('camp'), here=b?.bot.camp.k===k?b.bot.camp.i:-1;
@@ -1742,7 +1772,7 @@ function road(k){ const c=CAMPS[k], at=stepNow(k), d=mydeck(g.cur), bad=d?Guild.
   <div class="call way" style="${col({id:k})}">${pic(k)}${corners}<p>${E(c.t)}</p>${pips(k)}</div>
   <section><div class="row"><span>You play</span>${playable().map(x=>btn(x.n,{x:'usedeck',id:x.id},'sm '+(x.id===g.cur?'go':''),`id="use-${x.id}" aria-pressed="${x.id===g.cur}"`)).join('')}${btn(d?'Change it':'Build a deck',{x:'go2',h:d?'#my-guild/deck-'+d.id:'#my-guild/decks'},'sm')}</div>${bad.length?`<p class="bad" style="color:var(--hot)">${E(d?`${d.n}: ${bad.join(', ')}.`:'You have no deck yet.')}</p>`:''}</section>
   <ol class="road">${c.steps.map((s,i)=>{ const st=i<at?'won':i===at?'now':'later', go={x:'step',k,i};
-    return `<li class="${st} ${s.boss?'bs':''}" ${st==='now'?'aria-current="step"':''}><span class="no">${st==='won'?tick(1):i+1}</span><div class="paper stp1"><span class="who3" style="--n:${s.vs.length}">${s.vs.map(v=>`<span style="${col({id:v[0]})}">${pic(v[0],s.vs.length>1||!s.boss?'-card':'')}</span>`).join('')}</span><div class="tx"><b class="f">${E(s.n)}</b><span class="md">${modeOf(s).map(x=>`<i>${E(x)}</i>`).join('')}<i class="lv">${E(levelOf(s))}</i></span>
+    return `<li class="${st} ${s.boss?'bs':''}" ${st==='now'?'aria-current="step"':''}><span class="no">${st==='won'?tick(1):i+1}</span><div class="paper stp1"><span class="who3" style="--n:${s.vs.length}">${s.vs.map(v=>`<span style="${col({id:v[0]})}">${PICS[v[0]]?pic(v[0],s.vs.length>1||!s.boss?'-card':''):`<span class="pic" style="position:relative;overflow:hidden;display:block">${art({id:v[0]})}</span>`}</span>`).join('')}</span><div class="tx"><b class="f">${E(s.n)}</b><span class="md">${modeOf(s).map(x=>`<i>${E(x)}</i>`).join('')}<i class="lv">${E(levelOf(s))}</i></span>
       ${st==='later'?'':`<p>${E(s.t)}</p><span class="soft">${s.vs.length>1?`Against ${E(s.vs.map(v=>v[2]).join(', ').replace(/, (?=[^,]*$)/,' and '))}`:s.edge?`${E(s.vs[0][2])} start with ${E(Object.entries(s.edge.reduce((a,x)=>({...a,[x]:(a[x]||0)+1}),{})).map(([x,n])=>(n>1?n+' × ':'')+CARDS[x].n).join(' and '))} in their hall`:s.boss?'':`Against ${E(s.vs[0][2])}`}</span>`}
       <span class="gf">${tick(st==='won')}${E(s.boss?`${PRIZE.boss(k)}`:PZ[s.pz[0]](s.pz,k))}</span></div>
       ${st==='later'?'':`<div class="row">${here===i?btn('Continue the match',{x:'contbot'},'go'):''}${btn(s.boss?'Face '+first(k):st==='won'?'Play again':'Play',s.boss?{x:'dare',k}:go,s.boss?'hot':st==='won'||here===i?'':'go',bad.length?'disabled':'')}</div>`}</div></li>` }).join('')}</ol>
@@ -1768,7 +1798,7 @@ function album(){ const ids=Object.keys(CARDS).filter(id=>!sift||paths(id).inclu
   <div class="row">${btn('Back up your guild',{x:'backup'},'sm')}</div>` }
 function shelf(){ return `<div class="tiles">${g.decks.map(d=>{ const w=Guild.wrong(d,g); return `<div class="deck ${d.id===g.cur?'now':''}" style="${col({id:d.gm})}"><span class="ar">${art({id:d.gm},1)}${rise(CARDS[d.gm].p.split(' ')[0])}<span class="gl"></span></span>${d.id===g.cur?'<span class="on">In use</span>':''}<b class="f">${E(d.n)}</b><span class="pa">${CARDS[d.gm].p.split(' + ').map(sign).join('')}${E(first(d.gm))}</span><span class="${w.length?'bad':'ok'}">${w.length?E(w[0]):'Ready to play'}</span>
   <div class="row">${btn('Edit',{x:'go2',h:'#my-guild/deck-'+d.id},'','aria-label="Edit '+E(d.n)+'"')}${d.id===g.cur||w.length?'':btn('Use',{x:'usedeck',id:d.id},'go')}${btn('Copy',{x:'copydeck',id:d.id})}${btn('Delete',{x:'dropdeck',id:d.id})}</div></div>` }).join('')}</div>
-  <section><h2 class="pl">New deck</h2><p>Who leads it?</p><div class="row">${g.gms.map(k=>btn(first(k),{x:'newdeck',k})).join('')}</div>${g.gms.length<Object.keys(DECKS).length?'<p class="soft">Finish a guildmaster’s campaign and they join you. They can also be in packs.</p>':''}</section>` }
+  <section><h2 class="pl">New deck</h2><p>Who leads it?</p><div class="row">${g.gms.map(k=>btn(first(k),{x:'newdeck',k})).join('')}</div>${g.gms.length<Object.keys(DECKS).length?'<p class="soft">Win against a simple guildmaster, or finish the campaign of one of the great ones, and they join you. They can also be in packs.</p>':''}</section>` }
 /* the deck builder */
 function bench(d){ const c=Guild.code(d.gm), n=Guild.sum(d.list), al=Guild.allies(d), w=Guild.wrong(d,g), own=Object.keys(g.cards).filter(id=>(Guild.fits(d.gm,id)||d.list[id])&&(!sift2||(sift2==='in'?d.list[id]:paths(id).includes(sift2)))).sort(byCost), of=f=>own.filter(id=>Guild.fits(d.gm,id)===f);
   const cell=id=>{ const k=d.list[id]||0; return spec(id,`<div class="stp">${btn('−',{x:'put',id,n:-1},'',`id="m-${id}" aria-label="Remove one ${E(CARDS[id].n)}" ${k?'':'disabled'}`)}<span aria-label="${k} in the deck, you own ${g.cards[id]}">${k}<small class="soft">/${g.cards[id]}</small></span>${btn('+',{x:'put',id,n:1},'',`id="p-${id}" aria-label="Add one ${E(CARDS[id].n)}" ${k<g.cards[id]?'':'disabled'}`)}</div>`,k?'inn':'') };
@@ -1781,7 +1811,7 @@ function bench(d){ const c=Guild.code(d.gm), n=Guild.sum(d.list), al=Guild.allie
   ${grid(c.join(' and '),of(1),cell,0,`${of(1).reduce((a,id)=>a+(d.list[id]||0),0)} in the deck`)}${grid('Allies',of(2),cell,0,`${al} of ${Guild.ALLIES}`)}${grid('These don’t fit',of(0),cell,0,'take them out')}${own.length?'':'<p class="soft">Nothing here yet. Packs may help.</p>'}
   <div class="bar2"><div><span class="f">${n} of ${Guild.SIZE}</span> cards<br>${w.length?`<span class="bad">${E(w[0][0].toUpperCase()+w[0].slice(1)+(w.length>1?`, ${w[1]}`:''))}</span>`:'<span class="ok">Ready to play</span>'}</div><div class="curve" role="img" aria-label="Cards by cost: ${cost.map((x,i)=>`${x} cost ${i+1}${i===5?' or more':''}`).join(', ')}">${cost.map((x,i)=>`<i style="--h:${Math.round(x/top*30)}px">${i+1}${i===5?'+':''}</i>`).join('')}</div></div></main>` }
 /* packs */
-const KINDS=()=>['mixed',...Object.keys(DECKS)], packName=k=>k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
+const KINDS=()=>['mixed',...Object.keys(CAMPS)], packName=k=>k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
 const packLook=k=>k==='mixed'?'--pc:#b3541e;--pd:#3a1408;--pl:#ffd9a3':col({id:k});
 const foil=k=>`<div class="foil" style="${packLook(k)}">${pic(k==='mixed'?'fair':k)}<span class="sg2">${k==='mixed'?CORE:CARDS[k].p.split(' + ').map(sign).join('')}</span></div>`;
 function shop(){ const pc=x=>Math.round(x*100), last=Guild.SLOTS.at(-1);
@@ -1802,9 +1832,9 @@ const HALL={
 };
 function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h=>{ visit(h); scrollTo(0,0) };
   const table=(own,deck,bot)=>{ N(); anew(); Net.host({...me,deck,own},null,false,bot) };
-  return { guild(){N();to('#my-guild')}, go2(){to(a.h)}, seedeck(){ Object.assign(only,{deck:a.k,path:'',type:''}); to('#gallery') },
+  return { enter(){N();to('#my-guild')}, go2(){to(a.h)}, seedeck(){ Object.assign(only,{deck:a.k,path:'',type:''}); to('#gallery') },
     lvl(){me.level=a.k;Net.store.set('me',me);render()}, sift(){ if(a.k==='sift') sift=a.v; else sift2=a.v; render() },
-    trial(){ const l=Object.keys(DECKS).filter(k=>k!==a.k), k=l[Math.random()*l.length|0]; table(null,a.k,{level:'easy',deck:k,trial:a.k,name:first(k)}) },
+    trial(){ const l=STARTERS.filter(k=>k!==a.k), k=l[Math.random()*l.length|0]; table(null,a.k,{level:'easy',deck:k,trial:a.k,name:first(k)}) },
     dare(){ S={k:'dare',d:a.k}; render() }, duel(){ const x=mydeck(g.cur); if(a.boss){ const i=CAMPS[a.k].steps.length-1; if(stepNow(a.k)>=i) return local({x:'step',k:a.k,i,boss:1}); if(!Guild.dares(g,a.k)) return } if(!x||Guild.wrong(x,g).length) return say('Your deck is not ready yet.'); table(x,x.gm,{level:a.boss?'medium':me.level,deck:a.k,guild:1,name:first(a.k),...(a.boss&&{boss:a.k})}) },
     step(){ const x=mydeck(g.cur), s=CAMPS[a.k]?.steps[a.i]; if(!s||a.i>stepNow(a.k)) return; if(!x||Guild.wrong(x,g).length) return say('Your deck is not ready yet.');
       const rivals=s.vs.map(([deck,level,name],i)=>({deck,level,name,...(s.boss&&{boss:a.k}),...(!i&&s.edge&&{edge:s.edge})})); table(x,x.gm,{level:Object.keys(Bot.LEVELS).findLast(l=>s.vs.some(v=>v[1]===l)),...(s.boss&&{boss:a.k}),rivals,guild:1,camp:{k:a.k,i:a.i},...(s.goal&&{rules:{goal:s.goal}})}) },
@@ -1829,7 +1859,7 @@ function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h
 function earn(){ prize=null; if(!L?.bot) return; const won=V.winner===V.me, key=Object.values(V.cards).find(c=>c.own===V.me&&!c.hid&&D(c).t==='Guildmaster')?.u;
   if(L.bot.trial){ const t=Net.store.get('tried')||{}; if(t[L.bot.trial]!=='won') t[L.bot.trial]=won?'won':'lost'; Net.store.set('tried',t) }
   if(L.bot.guild&&g&&key){ prize=Guild.pay(g,{key,won,prestige:V.players[V.me].prestige,rival:L.bot.camp?.k||V.players[1-V.me].deck,level:L.bot.boss?'boss':L.bot.level,camp:L.bot.camp}); if(prize) keep() } }
-const GIFT={card:x=>x.n?`New in your collection: ${x.n>1?x.n+' copies of ':''}${CARDS[x.id].n}${x.back?`, and ${x.back} cores`:''}`:`You have enough copies of ${CARDS[x.id].n}, so ${x.back} cores more`,dungeons:x=>x.ids.length?`New for your decks: ${x.ids.map(id=>DUNGEONS[id].n).join(', ')}`:`You already knew all of its dungeons${x.back?`, so ${x.back} cores more`:''}`,pack:x=>`A free pack: ${packName(x.id)}`,gm:x=>x.back?`${first(x.id)} is already yours, so ${x.back} cores more, and 1 of each card in their deck`:`${CARDS[x.id].n} joins your guild, with 1 of each card in their deck!`};
+const GIFT={card:x=>x.n?`New in your collection: ${x.n>1?x.n+' copies of ':''}${CARDS[x.id].n}${x.back?`, and ${x.back} cores`:''}`:`You have enough copies of ${CARDS[x.id].n}, so ${x.back} cores more`,dungeons:x=>x.ids.length?`New for your decks: ${x.ids.map(id=>DUNGEONS[id].n).join(', ')}`:`You already knew all of its dungeons${x.back?`, so ${x.back} cores more`:''}`,pack:x=>`A free pack: ${packName(x.id)}`,gm:x=>x.alone?(x.back?`${first(x.id)} is already yours, so ${x.back} cores more`:`${CARDS[x.id].n} joins your guild!`):x.back?`${first(x.id)} is already yours, so ${x.back} cores more, and 1 of each card in their deck`:`${CARDS[x.id].n} joins your guild, with 1 of each card in their deck!`};
 const spoil=()=>prize&&L?.bot?.guild?`<div class="earn">${cores('+'+prize.cores)}${prize.gifts.map(x=>`<span>${E(GIFT[x.k](x))}</span>`).join('')}</div>`:'';
 
 /* ---- opening a pack: a show of its own above the page ----
