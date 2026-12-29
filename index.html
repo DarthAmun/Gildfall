@@ -319,6 +319,7 @@ html:has(.show){overflow:hidden;scrollbar-gutter:auto!important}
    - 'becomes a supply', 'under your deck', 'return ... to your hall' (as it is), 'put ... into your hall. It arrives ready.' or 'It arrives exhausted.'
    - 'Exhaust' and 'ready' as something you do, and 'exhausted' and 'ready' as how a card lies, are different signs. The state always stands
      before its noun ('an exhausted supply') or after 'arrives', 'are' or 'and', never alone at the end of a sentence about something else.
+   - What lasts for a turn says so at the end: '... has +1 might until end of turn'. A creature gives itself something as 'this creature has', never 'this has'.
    - Behind a sign there is no word 'it' could mean, so write 'this creature'.
    - 'any one graveyard' is the one that counts most. */
 const GAZE='Stargaze'; // the keyword's name, only written here
@@ -348,7 +349,7 @@ const CARDS = {
   wyrm: {n:'Hearthwyrm', p:'Loyalty', c:6, t:'Creature', s:'Dragon', h:'Dragon Peaks', m:5, w:7, k:[], x:'When this joins a party, heal all damage from the others in it.'},
   blade: {n:'Parrying Blade', p:'Loyalty', c:2, ph:0, on:'attack', t:'Relic', s:'Gear', k:[], x:'The bearer has +2 might and +2 will.'},
   oath: {n:'Oath of a Hundred Hands', p:'Loyalty', c:2, t:'Spell', s:'Ritual', r:5, k:[], x:'Your top 2 cards become supplies.'},
-  rally: {n:'Rally the Line', p:'Loyalty', c:1, ph:1, on:'party', t:'Spell', s:'Sorcery', k:[], x:'This turn, your creatures at one dungeon have +2 might. Heal 2 damage from each of them.'},
+  rally: {n:'Rally the Line', p:'Loyalty', c:1, ph:1, on:'party', t:'Spell', s:'Sorcery', k:[], x:'Your creatures at one dungeon have +2 might until end of turn. Heal 2 damage from each of them.'},
   infirmary: {n:'Infirmary', p:'Loyalty', c:1, t:'Relic', s:'Blueprint', k:[], x:'When you complete a delve, return 1 of your creatures there to your hall.'},
   yard: {n:'Training Yard', p:'Loyalty', c:2, t:'Relic', s:'Blueprint', k:['Hearth'], x:'The first creature you play each turn costs X less.'},
   kitchen: {n:'Hearthfire Kitchen', p:'Loyalty', c:1, t:'Relic', s:'Blueprint', k:['Hearth'], x:'When your turn starts, X times: heal 1 damage from your most wounded creature.'},
@@ -371,8 +372,8 @@ const CARDS = {
 
   vessel: {n:'Willing Vessel', p:'Obsession', c:1, t:'Creature', s:'Goblin', h:'Mage Academy', m:1, w:1, k:[], x:'When you fuse this under a creature, draw 1 card.'},
   smith: {n:'Ember Smith', p:'Obsession', c:2, t:'Creature', s:'Dwarf', h:'Sealed Workshop', m:1, w:3, k:[], use:1, x:'Exhaust in your hall: the next relic you play this turn costs 2 less.'},
-  golem: {n:'Half-Made Golem', p:'Obsession', c:3, t:'Creature', s:'Golem', h:'Sealed Workshop', m:2, w:4, k:['While this is at a dungeon: Fixate 2'], x:'This has +1 might for each creature fused under it.'},
-  duelist: {n:'Duelist of One Cut', p:'Obsession', c:4, t:'Creature', s:'Human', h:'Masked Court', m:4, w:4, k:['While this is at a dungeon: Fixate 2'], x:'While this is alone in its front line, +3 might.'},
+  golem: {n:'Half-Made Golem', p:'Obsession', c:3, t:'Creature', s:'Golem', h:'Sealed Workshop', m:2, w:4, k:['While this is at a dungeon: Fixate 2'], x:'This creature has +1 might for each creature fused under it.'},
+  duelist: {n:'Duelist of One Cut', p:'Obsession', c:4, t:'Creature', s:'Human', h:'Masked Court', m:4, w:4, k:['While this is at a dungeon: Fixate 2'], x:'While this is alone in its front line, this creature has +3 might.'},
   crown: {n:'Crown of the Single Thought', p:'Obsession', c:3, t:'Relic', s:'Gear', k:[], x:'The bearer has +3 might and +3 will, and can’t return home.'},
   again: {n:'Say It Again', p:'Obsession', c:2, t:'Spell', s:'Sorcery', k:[], x:'Deal 3 damage to a creature. You may pay 2 to repeat this on any creature. Each further repeat costs 1 more.'},
   burn: {n:'Burn the Notes', p:'Obsession', c:1, eat:1, t:'Spell', s:'Sorcery', k:[], x:'Draw 3 cards.'},
@@ -388,17 +389,17 @@ const CARDS = {
 
   conscript: {n:'Pressed Conscript', p:'Dominion', c:1, t:'Creature', s:'Human', h:'Dragon Peaks', m:1, w:1, k:['When this attacks: Subdue','When this attacks: Overrun 1'], x:''},
   drummer: {n:'War Drummer', p:'Dominion', c:2, t:'Creature', s:'Goblin', h:'Masked Court', m:2, w:2, k:['When this attacks: Subdue','When this attacks: Overrun 1'], x:'Front-line allies here attack with +1 might.'},
-  breaker: {n:'Gatebreaker', p:'Dominion', c:4, t:'Creature', s:'Golem', h:'Dragon Peaks', m:6, w:4, k:['When this attacks: Overrun 1'], x:'While this fights, your side ignores Guard. While defending, this has −3 might.'},
+  breaker: {n:'Gatebreaker', p:'Dominion', c:4, t:'Creature', s:'Golem', h:'Dragon Peaks', m:6, w:4, k:['When this attacks: Overrun 1'], x:'While this fights, your side ignores Guard. While defending, this creature has −3 might.'},
   peakwyrm: {n:'Elder Peakwyrm', p:'Dominion', c:6, eat:2, t:'Creature', s:'Dragon', h:'Dragon Peaks', m:8, w:9, k:[], x:''},
   splitter: {n:'Shieldsplitter', p:'Dominion', c:2, t:'Relic', s:'Gear', k:[], x:'The bearer has +2 might. While it fights, your side ignores Guard.'},
   summons: {n:'Answer the Summons', p:'Dominion', c:3, t:'Spell', s:'Sorcery', k:[], x:'Move a creature to a dungeon. If a rival holds it, the creature attacks.'},
-  borrowed: {n:'Borrowed Strength', p:'Dominion', c:2, ph:1, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'This turn, a rival’s creature has −3 might and one of your creatures has +3 might.'},
+  borrowed: {n:'Borrowed Strength', p:'Dominion', c:2, ph:1, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'A rival’s creature has −3 might and one of your creatures has +3 might until end of turn.'},
   camp: {n:'Siege Camp', p:'Dominion', c:2, t:'Relic', s:'Outpost', k:['Outpost'], x:'The holder’s front line here has +1 might.'},
   toll: {n:'Toll Gate', p:'Dominion', c:2, t:'Relic', s:'Outpost', k:['Outpost'], x:'When the holder’s turn starts, their top card becomes a supply.'},
 
   rat: {n:'Barrow Rat', p:'Decay', c:1, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:1, k:['When you play this: Rot 1'], x:'When this dies, draw 1 card.'},
   pilgrim: {n:'Plague Pilgrim', p:'Decay', c:2, t:'Creature', s:'Human', h:'Barrow Fields', m:1, w:2, k:['Venom','When you play this: Rot 1'], x:''},
-  boar: {n:'Grave-Fed Boar', p:'Decay', c:3, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:4, k:[], x:'This has +1 might for each creature in any one graveyard, up to +2.'},
+  boar: {n:'Grave-Fed Boar', p:'Decay', c:3, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:4, k:[], x:'This creature has +1 might for each creature in any one graveyard, up to +2.'},
   cantor: {n:'Carrion Cantor', p:'Decay', c:3, t:'Creature', s:'Fae', h:'Masked Court', m:1, w:4, k:[], x:'After a fight this survives, draw 1 card if a creature died in that fight.'},
   bury: {n:'Bury Them Early', p:'Decay', c:2, t:'Spell', s:'Sorcery', k:[], x:'Kill one of your creatures. Draw 2 cards.'},
   grasp: {n:'Grasp of the Buried', p:'Decay', c:3, ph:0, on:'press', t:'Spell', s:'Sorcery', k:[], x:'Deal damage to a creature: 1 for each creature in any one graveyard, up to 3, plus 2 for each gear and fused card it has.'},
@@ -406,10 +407,10 @@ const CARDS = {
 
   apprentice: {n:'Apprentice of Everything', p:'Inspiration', c:1, t:'Creature', s:'Human', h:'Mage Academy', m:1, w:1, k:['Flourish'], x:'Flourish: draw 1 card.'},
   improviser: {n:'Tavern Improviser', p:'Inspiration', c:2, t:'Creature', s:'Goblin', h:'Wandering Fair', m:2, w:2, k:[], use:1, x:'Exhaust in your hall: draw 1 card.'},
-  drake: {n:'Firework Drake', p:'Inspiration', c:3, t:'Creature', s:'Dragon', h:'Wandering Fair', m:2, w:4, k:[], x:'This has +1 might for each card type you played this turn.'},
+  drake: {n:'Firework Drake', p:'Inspiration', c:3, t:'Creature', s:'Dragon', h:'Wandering Fair', m:2, w:4, k:[], x:'This creature has +1 might for each card type you played this turn.'},
   burst: {n:'Burst of Colors', p:'Inspiration', c:1, t:'Spell', s:'Sorcery', k:['Flourish'], x:'Deal 3 damage to a creature. Flourish: deal 5 instead.'},
   idea: {n:'Sudden Idea', p:'Inspiration', c:1, t:'Spell', s:'Sorcery', k:['Flourish'], x:'Draw 1 card. Flourish: draw 2 instead.'},
-  tune: {n:'Change of Tune', p:'Inspiration', c:1, ph:0, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'This turn, 2 creatures swap their might.'},
+  tune: {n:'Change of Tune', p:'Inspiration', c:1, ph:0, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'2 creatures swap their might until end of turn.'},
   stage: {n:'The Open Stage', p:'Inspiration', c:1, t:'Relic', s:'Blueprint', k:[], x:'When you play your second card type in a turn, draw 1 card.'},
 
   sprout: {n:'Acorn Golem', p:'Renewal', c:1, t:'Creature', s:'Golem', h:'Everwood Grove', m:1, w:1, k:['When you play this: Seed 2'], x:'When this dies, this creature becomes a supply.'},
@@ -514,7 +515,7 @@ const DUNGEONS = {
 };
 /* Pictures that belong to the game, in the art folder. Cards also have a close-up, art/<id>-card.webp, for the small card.
    The value says which part stays in view when the picture is cropped. */
-const PICS = {avenor:'35% 20%', corvane:'50% 30%', peaks:'50% 32%', academy:'50% 22%', court:'50% 42%', barrow:'50% 40%',
+const PICS = {tove:'50% 30%', nix:'50% 8%', grusk:'50% 8%', linnet:'50% 15%', avenor:'35% 20%', corvane:'50% 30%', peaks:'50% 32%', academy:'50% 22%', court:'50% 42%', barrow:'50% 40%',
   recruit:'50% 12%', shield:'50% 25%', warden:'50% 15%', captain:'50% 20%', wyrm:'50% 10%', archivist:'50% 15%', scout:'50% 10%', seer:'50% 15%',
   vessel:'50% 25%', smith:'50% 15%',
   maerith:'50% 10%', drummer:'50% 15%', breaker:'50% 30%', peakwyrm:'35% 30%', splitter:'50% 40%', summons:'50% 35%', borrowed:'50% 35%',
@@ -1684,7 +1685,7 @@ const TURN=()=>turned?'Show the picture':'Read the rules';
 const writ=c=>kind(D(c))==='guildmaster'?`<div class="duo ${turned?'tu':''}" data-turn>${front(c)}${face(c,'bk')}</div><button class="btn trn" data-turn>${TURN()}</button>`:face(c);
 /* the front of a guildmaster is all picture: a golden trim that joins the corners, the cost in one of them, the name on a ribbon.
    FULL says which part of the wide picture the tall card shows; keep faces away from the cost at the top left */
-const FULL={avenor:'62%',corvane:'45%',maerith:'30%',virelai:'46%'};
+const FULL={tove:'36%',nix:'52%',grusk:'44%',linnet:'66%',avenor:'62%',corvane:'45%',maerith:'30%',virelai:'46%'};
 const trim=(()=>{ const K='#1a0f20b0', soft=(d,w)=>line(d,w+.9,K)+line(d,w); // gold on a picture needs a thin dark edge
   // around the cost: the gem's own outline, F wider on every side, in the same place as .fr .co
   const X=8.8, hw=4.43, y0=2.76, y1=6.28, y2=14.2, y3=17.7, k=(y3-y2)/hw, v=Math.hypot(1,k), low=(d,x)=>y3+d*v-k*Math.abs(x-X), up=(d,x)=>y0-d*v+k*Math.abs(x-X), R=d=>X+hw+d, F=3.9;
