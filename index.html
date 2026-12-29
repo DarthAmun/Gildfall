@@ -173,7 +173,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .writ h2 small{display:block;font:500 calc(var(--u)*4.5)/1.1 'Alegreya Sans',sans-serif;color:#5a4426}
 .writ:not(.site) .co{bottom:calc(var(--u)*-5)}.writ:not(.site).k-spell .co,.writ:not(.site).k-relic .co{bottom:calc(var(--u)*-1)}
 .writ:not(.site) .ty{font-size:calc(var(--u)*4.2);gap:calc(var(--u)*1)}.ty .hm{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:9;stroke-linejoin:round;margin-left:calc(var(--u)*2)}
-.writ .say{display:grid;gap:var(--u);align-content:center}.writ:not(.site) p{font-size:calc(var(--u)*5);line-height:1.2}.writ.big:not(.site) p{font-size:calc(var(--u)*6);line-height:1.3}.mk{width:1.4em;height:1.4em;margin:-.25em 0;vertical-align:-.1em;fill:none;stroke:currentColor;stroke-width:7.5;stroke-linejoin:round;stroke-linecap:round;color:var(--pd,#5a1a0e)}.wd{color:var(--pd,#5a1a0e)}
+.writ .say{display:grid;gap:var(--u);align-content:center}.writ:not(.site) p{font-size:calc(var(--u)*5);line-height:1.2}.writ.big:not(.site) p{font-size:calc(var(--u)*6);line-height:1.3}.mk{width:1.4em;height:1.4em;margin:-.25em 0;vertical-align:-.1em;fill:none;stroke:currentColor;stroke-width:7.5;stroke-linejoin:round;stroke-linecap:round;color:var(--pd,#5a1a0e)}.mk.rdy{margin:-.25em -.2em}.wd{color:var(--pd,#5a1a0e)}
 .how{display:grid;gap:6px;background:var(--paper);color:var(--cink);border-radius:10px;padding:9px 12px;font-size:16px;line-height:1.25}.how p,.sheet p.sg{margin:0}.sg{display:flex;flex-wrap:wrap;gap:4px 14px}
 .writ.lng:not(.site) p{font-size:calc(var(--u)*4.5)}.writ.xl:not(.site) p{font-size:calc(var(--u)*4.15)}.writ.xl:not(.bk) .say{gap:calc(var(--u)*.4);align-content:start}
 /* a guildmaster is never shuffled, so it has two faces: the picture alone in front, the rules on the back */
@@ -201,7 +201,10 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
    - Starts of texts that SHORT knows become signs on the card, and so do 'full party', 'ready' and 'exhausted'. Use exactly these words.
    - A 'full party' is a party of 5 creatures.
    - Amounts are digits: 'draw 1 card', 'your top 2 cards'. A target is 'a creature', 'one of your creatures' or 'a rival’s creature'.
-   - 'becomes a supply', 'under your deck', 'return ... to your hall' (as it is), 'put ... into your hall, ready' or ', exhausted'.
+   - 'becomes a supply', 'under your deck', 'return ... to your hall' (as it is), 'put ... into your hall. It arrives ready.' or 'It arrives exhausted.'
+   - 'Exhaust' and 'ready' as something you do, and 'exhausted' and 'ready' as how a card lies, are different signs. The state always stands
+     before its noun ('an exhausted supply') or after 'arrives', 'are' or 'and', never alone at the end of a sentence about something else.
+   - Behind a sign there is no word 'it' could mean, so write 'this creature'.
    - 'any one graveyard' is the one that counts most. */
 const CARDS = {
   avenor: {n:'Avenor, Keeper of the Long Watch', p:'Loyalty + Wisdom', c:4, t:'Guildmaster', s:'Human', m:3, w:6, k:[],
@@ -209,7 +212,7 @@ const CARDS = {
   corvane: {n:'Corvane the Unfinished', p:'Obsession + Deceit', c:3, t:'Guildmaster', s:'Human', m:2, w:5, k:[],
     x:'Fusion: pay 2 to put a creature from your hand or supplies under one of your creatures in play. The top creature gains its might and will. Each further fusion this turn costs 1 more.\nWhen one of your creatures leaves play, the creatures fused under it become supplies.'},
   maerith: {n:'Maerith, Queen of the Unburied', p:'Dominion + Decay', c:4, t:'Guildmaster', s:'Elf', m:3, w:5, k:[],
-    x:'Levy: once per turn, pay 2 to put a creature that costs 4 or less from any graveyard into your hall, ready and under your control.\nWhen it leaves play, it goes to its owner’s graveyard.'},
+    x:'Levy: once per turn, pay 2 to put a creature that costs 4 or less from any graveyard into your hall, under your control. It arrives ready.\nWhen it leaves play, it goes to its owner’s graveyard.'},
   virelai: {n:'Virelai, Singer of the First Spring', p:'Inspiration + Renewal', c:4, t:'Guildmaster', s:'Fae', m:2, w:6, k:[],
     x:'Encore: once per turn, if you already played another card type this turn, you may play a card from your graveyard. It costs 1 more.\nIf it would go to your graveyard again, put it under your deck instead.'},
 
@@ -274,12 +277,12 @@ const CARDS = {
   tune: {n:'Change of Tune', p:'Inspiration', c:2, ph:1, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'This turn, 2 creatures swap their might.'},
   stage: {n:'The Open Stage', p:'Inspiration', c:2, t:'Relic', s:'Blueprint', k:[], x:'When you play your second card type in a turn, draw 1 card.'},
 
-  sprout: {n:'Acorn Golem', p:'Renewal', c:1, t:'Creature', s:'Golem', h:'Everwood Grove', m:2, w:2, k:['When you play this: Seed 2'], x:'When this dies, it becomes a supply.'},
+  sprout: {n:'Acorn Golem', p:'Renewal', c:1, t:'Creature', s:'Golem', h:'Everwood Grove', m:2, w:2, k:['When you play this: Seed 2'], x:'When this dies, this creature becomes a supply.'},
   gardener: {n:'Grave Gardener', p:'Renewal', c:2, t:'Creature', s:'Dwarf', h:'Barrow Fields', m:2, w:3, k:[], x:'When you play this, put up to 3 cards from one graveyard under their owner’s deck.'},
-  mender: {n:'Field Mender', p:'Renewal', c:3, t:'Creature', s:'Elf', h:'Barrow Fields', m:2, w:5, k:['When you play this: Seed 2'], x:'After a fight this survives, heal 3 damage from the most wounded creature in its party.'},
-  ox: {n:'Mossback Ox', p:'Renewal', c:4, t:'Creature', s:'Beast', h:'Everwood Grove', m:3, w:4, k:[], x:'When you play this, 1 card from your graveyard becomes a supply, exhausted.'},
-  colossus: {n:'Everwood Colossus', p:'Renewal', c:6, t:'Creature', s:'Golem', h:'Everwood Grove', m:6, w:7, k:[], x:'After a fight this survives, heal all damage from it.'},
-  spring: {n:'Second Spring', p:'Renewal', c:4, t:'Spell', s:'Sorcery', k:[], x:'Put a creature from your graveyard into your hall, exhausted.'},
+  mender: {n:'Field Mender', p:'Renewal', c:3, t:'Creature', s:'Elf', h:'Barrow Fields', m:2, w:5, k:['When you play this: Seed 2'], x:'After a fight this survives, heal 3 damage from the most wounded creature in this creature’s party.'},
+  ox: {n:'Mossback Ox', p:'Renewal', c:4, t:'Creature', s:'Beast', h:'Everwood Grove', m:3, w:4, k:[], x:'When you play this, 1 card from your graveyard becomes an exhausted supply.'},
+  colossus: {n:'Everwood Colossus', p:'Renewal', c:6, t:'Creature', s:'Golem', h:'Everwood Grove', m:6, w:7, k:[], x:'After a fight this survives, heal all damage from this creature.'},
+  spring: {n:'Second Spring', p:'Renewal', c:4, t:'Spell', s:'Sorcery', k:[], x:'Put a creature from your graveyard into your hall. It arrives exhausted.'},
   charm: {n:'Heartwood Charm', p:'Renewal', c:2, ph:0, on:'attack', t:'Relic', s:'Gear', k:[], x:'If the bearer would die, discard this instead. Return the bearer to your hall, fully healed and exhausted.'}
 };
 const KEYWORDS = {
@@ -312,8 +315,9 @@ const SIGNS = {
   hall:['Hall','while this is in your hall'],
   dun:['Dungeon','while this is at a dungeon'],
   full:['Full party','a party of 5 creatures'],
-  ex:['Exhaust','turn this sideways. Exhausted: lying sideways'],
-  rdy:['Ready','upright and able to act'],
+  ex:['Exhaust','turn this sideways to use it'],
+  exd:['Exhausted','already lying sideways'],
+  rdy:['Ready','standing upright, able to act'],
   alone:['Alone in front','while this is the only creature in its front line']
 };
 const SHORT = {
@@ -1261,11 +1265,11 @@ const ABILITY=/^(The Long Watch|Stay true|Fall|Fusion|Levy|Encore|Flourish):|(?<
 /* the signs that stand for words in card texts (see SIGNS) */
 const dots3=(...l)=>l.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`).join('');
 const MARK={hall:'<path d="M8 40L50 12L92 40ZM22 40V84M50 40V84M78 40V84M10 88H90"/>',dun:'<path d="M16 88V46A34 34 0 0 1 84 46V88ZM36 88V20M64 88V20M16 58H84"/>',full:dots3([50,20,11],[18,46,11],[82,46,11],[32,82,11],[68,82,11]),
-  ex:'<path d="M14 34H70V74H14ZM62 14C78 14 88 24 88 42M78 34L88 44L97 33"/>',rdy:'<path d="M16 30H56V88H16ZM88 62C90 36 80 18 58 15M69 4L57 15L68 27"/>',play:'<path d="M26 50V10H74V50M50 34V88M30 68L50 88L70 68"/>',
+ex:'<path d="M8 38H68V80H8ZM54 38V80M54 16C74 14 88 26 89 46M79 37L89 48L98 36"/>',exd:'<path d="M14 28H86V74H14ZM69 28V74"/>',rdy:'<path d="M27 14H73V86H27ZM27 31H73"/>',play:'<path d="M26 50V10H74V50M50 34V88M30 68L50 88L70 68"/>',
   att:'<path d="M84 14V30L46 68L30 54L68 14ZM84 14L38 62M22 52L48 78M34 66L14 86"/>',die:'<path d="M24 66C8 48 16 12 50 12S92 48 76 66V84H24ZM42 84V72M58 84V72"/>'+dots3([36,46,8],[64,46,8]),live:'<path d="M50 86C18 62 12 46 12 34A19 19 0 0 1 50 28A19 19 0 0 1 88 34C88 46 82 62 50 86ZM32 48L46 60L68 36"/>'};
-const mark=k=>MARK[k]?`<svg class="mk" viewBox="0 0 100 100" role="img" aria-label="${SIGNS[k][0]}">${MARK[k]}</svg>`:`<b class="wd">${SIGNS[k][0]}</b>`;
+const mark=k=>MARK[k]?`<svg class="mk ${k}" viewBox="0 0 100 100" role="img" aria-label="${SIGNS[k][0]}">${MARK[k]}</svg>`:`<b class="wd">${SIGNS[k][0]}</b>`;
 /* a card text with signs in it, the paragraphs of a card, and what its signs and keywords mean */
-const signed=t=>{ const w=Object.keys(SHORT).find(w=>t.startsWith(w+', ')||t.startsWith(w+': ')); return (w?SHORT[w].map(mark).join('\u00a0')+'<b class="wd">:</b> ':'')+(w?t.slice(w.length+2):t).replace(/full party/g,mark('full')).replace(/,? \b(ready|exhausted)\b/g,(_,x)=>'\u00a0'+mark(x==='ready'?'rdy':'ex')) };
+const signed=t=>{ const w=Object.keys(SHORT).find(w=>t.startsWith(w+', ')||t.startsWith(w+': ')); return (w?SHORT[w].map(mark).join('\u00a0')+'<b class="wd">:</b> ':'')+(w?t.slice(w.length+2):t).replace(/full party/g,mark('full')).replace(/,? \b(ready|exhausted)\b/g,(_,x)=>'\u00a0'+mark(x==='ready'?'rdy':'exd')) };
 const lines=d=>{ const k=d.k.filter(k=>!d.x.includes(k+':')); return [...new Set(k.map(k=>d.kl[k]||''))].map(l=>signed((l?l+': ':'')+k.filter(k=>(d.kl[k]||'')===l).map(k=>`<b>${kwn(d,k)}.</b>`).join(' '))).concat(d.x?d.x.split('\n').map(t=>signed(gems(E(t)).replace(ABILITY,'<b>$&</b>'))):[]) };
 const meaning=k=>`<span>${mark(k)}${MARK[k]?` <b>${SIGNS[k][0]}</b>`:''}: ${SIGNS[k][1]}</span>`;
 const how=c=>{ const d=D(c), t=lines(d).join(''), s=Object.keys(SIGNS).filter(k=>t.includes(mark(k))); return s.length||d.k.length?`<div class="how" style="${col(c)}">${d.k.map(k=>`<p><b>${kwn(d,k)}.</b> ${gems(E(kwr(d,k)))}</p>`).join('')}${s.length?`<p class="sg">${s.map(meaning).join('')}</p>`:''}</div>`:'' };
