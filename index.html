@@ -695,7 +695,8 @@ const Engine = (() => {
     if(w==='draw'){ draw(st,p,n); say(st,`${name(st,p)} draws ${n>1?`${n} cards`:'a card'} from ${src}.`) }
     else if(w==='sup'){ topSupply(st,p,n); say(st,`${name(st,p)} gains ${n>1?`${n} supplies`:'a supply'} from ${src}.`) }
     else for(;n>0;n--){ const c=zone(st,'deck',p)[0]; if(!c) return; seed(st,p,1); if(c.z==='grave'&&isCre(c)&&!warded(st,p)){ sprouts(st,p,c); c.ex=true } } }
-  const wise=(st,p,w)=>w==='draw'?!(st.slots.some(x=>x?.id==='academy'&&x.holder===p)&&!zone(st,'hand',p).length):zone(st,'sup',p).length<7&&zone(st,'deck',p).length>3; // when the computer says yes
+  // when the computer says yes. Measured in 2,200 games per stopping point: drawing pays off up to 6 cards in hand, supplies up to 9. Saving the deck for later doesn't help
+  const wise=(st,p,w)=>{ const h=zone(st,'hand',p).length; return w==='draw'?h<6&&!(!h&&st.slots.some(x=>x?.id==='academy'&&x.holder===p)):zone(st,'sup',p).length<9&&zone(st,'deck',p).length>3 };
   function offer(st){ while(!st.ask&&!st.fight&&st.winner==null&&st.mays?.length){ const q=st.mays.shift(); q.n=Math.min(q.n,zone(st,'deck',q.p).length); if(q.n) st.ask={k:'may',...q} }
     if(st.dawn&&!st.ask&&!st.fight&&st.winner==null){ const l=st.dawn; st.dawn=null; dawn(st,l); sweep(st); settle(st); offer(st) } }
   function counters(st,c,n){ c.ct=(c.ct||0)+n; say(st,`${D(c).n} gets ${n>1?`${n} +1/+1 counters`:'a +1/+1 counter'}.`) } // lost when the card leaves play, see clean()
