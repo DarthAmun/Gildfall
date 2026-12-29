@@ -391,7 +391,7 @@ const CARDS = {
   twin: {n:'Mirror Twin', p:'Deceit', c:4, t:'Creature', s:'Fae', h:'Mage Academy', m:0, w:4, k:[], x:'This creature has as much might as the strongest creature your rivals have in play.'},
   seller: {n:'Mask Seller', p:'Deceit', c:3, t:'Creature', s:'Goblin', h:'Wandering Fair', m:2, w:4, k:[], x:'When you play this, hide your top card for free.'},
   itwasme: {n:'It Was Me All Along', p:'Deceit', c:5, ph:3, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'Take control of a rival’s creature until end of turn. It moves to your hall and arrives ready.'},
-  wine: {n:'Poisoned Wine', p:'Deceit', c:2, ph:1, on:'creature', t:'Spell', s:'Sorcery', k:[], x:'Deal 3 damage to a creature, or to one that is being played.'},
+  wine: {n:'Poisoned Wine', p:'Deceit', c:2, ph:1, on:'creature', t:'Spell', s:'Sorcery', k:[], x:'Deal 3 damage to a creature.'},
   mirror: {n:'Room Behind the Mirror', p:'Deceit', c:2, t:'Relic', s:'Blueprint', k:[], x:'The first time you spring a ruse each turn, your top card becomes a supply.'},
 
   conscript: {n:'Pressed Conscript', p:'Dominion', c:1, t:'Creature', s:'Human', h:'Dragon Peaks', m:1, w:1, k:['When this attacks: Subdue','When this attacks: Overrun 1'], x:''},
@@ -475,7 +475,7 @@ const SHORT = {
 const WHEN = {
   big:'when a rival plays a card that costs 3 or more',
   spell:'when a rival plays a spell or uses an ability',
-  creature:'when a rival plays a creature that costs 3 or more',
+  creature:'when a rival’s creature that costs 3 or more enters play',
   attack:'when a rival attacks you',
   party:'when a rival attacks one of your parties',
   trial:'when a rival ends their turn while clearing a trial',
@@ -620,7 +620,7 @@ const Engine = (() => {
     return st;
   }
   function add(st,id,p,z){ const u=rid(); st.cards[u]={u,id,own:p,p,z,o:st.o++,ex:false,dmg:0,tm:0,mm:0,mw:0,prog:0}; }
-  function clean(c){ delete c.brew;delete c.back;c.ex=false;c.dmg=c.tm=c.mm=c.mw=c.prog=0;delete c.seen;delete c.sub;delete c.s;delete c.l;delete c.on }
+  function clean(c){ delete c.back;c.ex=false;c.dmg=c.tm=c.mm=c.mw=c.prog=0;delete c.seen;delete c.sub;delete c.s;delete c.l;delete c.on }
   // put(): the only place where cards change zones
   function put(st,c,z,x={}) {
     const leaving = inPlay(c) && !['dun','hall'].includes(z);
@@ -714,7 +714,7 @@ const Engine = (() => {
   const TRIGGER={
     big:(st,p,t)=>t.k==='card'&&D(st.cards[t.u]).c>=3,
     spell:(st,p,t)=>t.k==='ab'||(t.k==='card'&&D(st.cards[t.u]).t==='Spell'),
-    creature:(st,p,t)=>t.k==='card'&&isCre(st.cards[t.u])&&D(st.cards[t.u]).c>=3,
+    creature:(st,p,t)=>t.k==='enter'&&inPlay(st.cards[t.u]),
     party:(st,p,t)=>t.k==='attack'&&t.h==null&&st.slots[t.s]?.holder===p,
     attack:(st,p,t)=>TRIGGER.party(st,p,t)||(t.k==='attack'&&t.h!=null&&guests(st,t.h).some(c=>c.own===p)),
     trial:(st,p,t)=>t.k==='end'&&st.slots.some((x,s)=>x&&x.holder===t.by&&met(st,s)),
@@ -739,7 +739,7 @@ const Engine = (() => {
   // Everyone with a ruse is asked, whether or not it fits and whether or not they can pay, so the question gives nothing away.
   // Vigil is open to everyone's eyes, so only guilds that can use it are asked.
   const canVigil=(st,p,c)=>{ const t=st.stack.at(-1); return !!t&&t.by!==p&&['card','ab'].includes(t.k)&&!!c&&c.own===p&&c.z==='dun'&&isCre(c)&&!c.ex&&D(c).k.includes('Vigil')&&st.players[p].vigil!==st.turnNo&&party(st,c.s,p).length===5 };
-  const mayAnswer=(st,p)=>zone(st,'pro',p).length>0&&!hushed(st,st.stack.at(-1))||all(st).some(c=>canVigil(st,p,c))||(p===st.turn&&zone(st,'hand',p).length>0&&ready(st,p).length>0);
+  const mayAnswer=(st,p)=>zone(st,'pro',p).length>0&&!hushed(st,st.stack.at(-1))||all(st).some(c=>canVigil(st,p,c))||(p===st.turn&&st.stack.at(-1)?.k!=='enter'&&zone(st,'hand',p).length>0&&ready(st,p).length>0);
   function settle(st){ // when nobody else can or wants to answer, the top of the stack happens
     for(let g=0;g<30&&st.stack.length&&!st.ask&&!st.fight;g++){
       const top=st.stack[st.stack.length-1];
@@ -756,9 +756,10 @@ const Engine = (() => {
     const p=it.by, d=it.d||{};
     if(it.k==='end') return lookout(st,p)||foretell(st,p)||nextTurn(st);
     if(it.k==='attack') return startFight(st,it);
+    if(it.k==='enter') return;
     if(it.k==='card'){
       const c=st.cards[it.u], cd=D(c);
-      if(isCre(c)){ const brew=c.brew, t=st.cards[d.u]?.z==='grave'&&st.cards[d.u];
+      if(isCre(c)){ const t=st.cards[d.u]?.z==='grave'&&st.cards[d.u];
         if(c.id==='gardener'){ const l=(d.dig||[]).map(u=>st.cards[u]).filter((x,i,a)=>x?.z==='grave'&&x.own===a[0].own); l.forEach(x=>put(st,x,'deck')); if(l.length) say(st,`${l.map(x=>D(x).n).join(', ')} ${l.length>1?'go':'goes'} under ${name(st,l[0].own)}’s deck.`) }
         if(c.id==='ox'&&t&&t.own===p&&!warded(st,p)){ put(st,t,'sup'); t.ex=true; say(st,`${D(t).n} becomes a supply.`) }
         if(c.id==='apprentice'&&it.fl) draw(st,p,1);
@@ -766,7 +767,7 @@ const Engine = (() => {
         const pt=d.s!=null?party(st,d.s,p):[];
         if(pt.length&&pt.length<5&&st.slots[d.s].holder===p){ put(st,c,'dun',{s:d.s,l:d.l||'f'}); c.ex=true; if(c.id==='wyrm') pt.forEach(q=>heal(st,q,99)); say(st,`${cd.n} joins the party at ${DUNGEONS[st.slots[d.s].id].n}.`) }
         else { put(st,c,'hall'); c.ex=true; say(st,`${cd.n} joins ${name(st,p)}’s hall.`) }
-        if(brew) hurt(st,c.u,brew);
+        enters(st,c);
         if(c.id==='seller'){ const t=zone(st,'deck',p)[0]; if(t&&zone(st,'pro',p).length<limit(st,p)){ put(st,t,'pro'); say(st,`${name(st,p)} hides the top card of the deck.`) } }
         if(kx(c,GAZE)) gaze(st,p,kx(c,GAZE)); return }
       if(cd.t==='Relic'){
@@ -779,7 +780,7 @@ const Engine = (() => {
       if(c.id==='empty'){ const t=st.stack.find(x=>x.i===d.i); if(t){ demand(st,t,'Empty Hands',3) } }
       if(c.id==='again'){ hurt(st,d.u,3); st.again={p,n:2} }
       if(c.id==='floor'){ const t=st.cards[d.u]; if(t&&inPlay(t)){ say(st,`${D(t).n} falls back into its owner’s hand.`); put(st,t,'hand') } draw(st,p,1) }
-      if(c.id==='wine'){ const t=st.cards[d.u]; if(t?.z==='stack') t.brew=(t.brew||0)+3; else hurt(st,d.u,3) } // poison waits for whoever is on their way
+      if(c.id==='wine') hurt(st,d.u,3);
       if(c.id==='foretold') hurt(st,d.u,5);
       if(c.id==='burn') draw(st,p,3);
       if(c.id==='burst') hurt(st,d.u,it.fl?5:3);
@@ -788,7 +789,7 @@ const Engine = (() => {
       if(c.id==='itwasme'){ const t=st.cards[d.u]; if(t&&inPlay(t)&&t.own!==p) steal(st,p,t) }
       if(c.id==='idea') draw(st,p,it.fl?2:1);
       if(c.id==='tune'){ const a=st.cards[d.u],b=st.cards[d.t]; if(a&&b&&inPlay(a)&&inPlay(b)){ const x=eff(st,b).m-eff(st,a).m; a.tm+=x; b.tm-=x } }
-      if(c.id==='spring'){ const t=st.cards[d.u]; if(t?.z==='grave'&&t.own===p&&!warded(st,p)){ put(st,t,'hall'); t.ex=true; say(st,`${D(t).n} returns to ${name(st,p)}’s hall.`) } }
+      if(c.id==='spring'){ const t=st.cards[d.u]; if(t?.z==='grave'&&t.own===p&&!warded(st,p)){ put(st,t,'hall'); t.ex=true; say(st,`${D(t).n} returns to ${name(st,p)}’s hall.`); enters(st,t) } }
       if(c.id==='bury'){ const t=st.cards[d.u]; if(t&&inPlay(t)) t.kill=true; draw(st,p,2) }
       if(c.id==='grasp') hurt(st,d.u,Math.min(3,most(st))+2*on(st,d.u).length);
       if(c.id==='borrowed') for(const [u,n] of [[d.u,-3],[d.t,3]]){ const t=st.cards[u]; if(t&&inPlay(t)) t.tm+=n }
@@ -805,11 +806,12 @@ const Engine = (() => {
       const where={hand:'hand',sup:'supplies',pro:'ruses'}[t.z], from=t.z; if(from==='sup') t.seen=[...t.seen||[],p];
       say(st,`${name(st,p)} looks at a card in ${name(st,t.own)}’s ${where}.${from==='pro'?` It is ${D(t).n}, and it is discarded.`:''}`); if(from==='pro'){ put(st,t,'grave'); return }
       const was=st.players[p].note; note(st,p,`${was?.k?was.t+' ':''}You see ${D(t).n} in ${name(st,t.own)}’s ${where}.`,was?.k) } }
-    if(it.e==='levy'){ const t=st.cards[d.u]; if(t&&t.z==='grave'){ if(t.own!==p) t.org=t.own; t.own=p; put(st,t,'hall'); say(st,`${D(t).n} rises and serves ${name(st,p)}.`) } }
+    if(it.e==='levy'){ const t=st.cards[d.u]; if(t&&t.z==='grave'){ if(t.own!==p) t.org=t.own; t.own=p; put(st,t,'hall'); say(st,`${D(t).n} rises and serves ${name(st,p)}.`); enters(st,t) } }
     if(it.e==='fuse'){ const a=st.cards[it.from],b=st.cards[d.u]; if(a&&b&&inPlay(b)&&['hand','sup'].includes(a.z)){ put(st,a,'on',{on:b.u}); say(st,`${D(a).n} is fused under ${D(b).n}.`); if(a.id==='vessel') draw(st,p,1);
       const labs=st.players[p].fused===1?zone(st,'bp',p).filter(c=>c.id==='lab').length:0; if(labs&&draw(st,p,labs)) say(st,`${name(st,p)} draws from the Secret Laboratory.`) } }
   }
-  const coming=st=>st.stack.filter(t=>t.k==='card'&&isCre(st.cards[t.u])).map(t=>st.cards[t.u]); // creatures that are being played
+  // a creature that costs 3 or more came into play: nothing happens by itself, but rivals can answer it with a ruse
+  function enters(st,c){ if(D(c).c>=3&&inPlay(c)){ st.stack.push({i:rid(),k:'enter',u:c.u,by:c.own,label:`${D(c).n} enters play`}); st.passes=[] } }
   /* It Was Me All Along: back is the guild that gets the creature again when the turn ends, org the one whose graveyard it goes to */
   function steal(st,p,t){ t.org??=t.own; t.back??=t.own; t.own=p; put(st,t,'hall'); t.ex=false; delete t.sub; say(st,`${D(t).n} serves ${name(st,p)} until end of turn.`) }
   function giveBack(st){ for(const c of all(st)) if(c.back!=null){ c.own=c.back; delete c.back; if(c.org===c.own) delete c.org; put(st,c,'hall'); say(st,`${D(c).n} returns to ${name(st,c.own)}’s hall.`) } sweep(st) }
@@ -1066,7 +1068,7 @@ const Engine = (() => {
       if(l.length>3||l.some(x=>!x||x.own!==l[0]?.own)) return 'Choose up to three cards from one graveyard.'; d.dig=l.map(x=>x.u) }
     if(c.id==='ox'&&!warded(st,p)){ const l=buried(st,p,c); if(l.length&&!l.some(x=>x.u===d.u)) return 'Choose a card in a graveyard.' }
     if(c.id==='spring'&&warded(st,p)) return 'A rival’s creature with Ward stops this.';
-    if(c.id==='wine'&&!alive(d.u)&&!coming(st).some(x=>x.u===d.u)) return 'Choose a creature.';
+    if(c.id==='wine'&&!alive(d.u)) return 'Choose a creature.';
     if(c.id==='itwasme'&&!(alive(d.u)&&alive(d.u).own!==p)) return 'Choose a rival’s creature.';
     if(c.id==='burst'&&!alive(d.u)) return 'Choose a creature.';
     if(c.id==='tune'&&!(alive(d.u)&&alive(d.t)&&d.u!==d.t)) return 'Choose two creatures.';
@@ -1119,7 +1121,7 @@ const Engine = (() => {
     v.levy=st.players[p].deck==='maerith'&&p===st.turn&&!st.players[p].gmUsed?all(st).filter(c=>canLevy(st,p,c)).map(c=>c.u):[];
     if(st.fight){ v.fight={...st.fight,A:split(st,st.fight,st.fight.a),D:split(st,st.fight,st.fight.d)} }
     return v }
-  return {newGame,act,view,eff,_:{zone,party,put,sweep,draw,fits,mayAnswer,met,ready,inPlay,isCre,hits,guests,movable,canLevy,canEncore,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,prize,ranged,canOwl,owls,books,crowned,coming}};
+  return {newGame,act,view,eff,_:{zone,party,put,sweep,draw,fits,mayAnswer,met,ready,inPlay,isCre,hits,guests,movable,canLevy,canEncore,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,prize,ranged,canOwl,owls,books,crowned}};
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 </script>
@@ -1132,7 +1134,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
    A new card or deck works without changes here, as far as its target is a creature or a dungeon. To teach the computer more:
    AIM what a card may be aimed at, LEADER the moves of a guildmaster, TRIAL how close a party is to clearing a dungeon. */
 const Bot = (() => {
-  const {zone,party,ready,inPlay,isCre,met,fits,mayAnswer,guests,movable,canLevy,canEncore,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,prize,ranged,canOwl,owls,books,crowned,coming}=Engine._, D=c=>CARDS[c.id];
+  const {zone,party,ready,inPlay,isCre,met,fits,mayAnswer,guests,movable,canLevy,canEncore,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,prize,ranged,canOwl,owls,books,crowned}=Engine._, D=c=>CARDS[c.id];
   /* miss: how often it overlooks a card for a whole turn, blur: how wrong it judges one, ruse: how often it thinks of its ruses,
      ahead: it plays the best moves on to its next turn, against a rival it imagines */
   const LEVELS={
@@ -1205,7 +1207,7 @@ const Bot = (() => {
   const cheap=(st,p,n)=>zone(st,'sup',p).sort((a,b)=>b.ex-a.ex).slice(0,n).map(c=>c.u); // tapped supplies are used up first
   const mine=(st,p)=>field(st,c=>c.own===p), foes=(st,p)=>field(st,c=>c.own!==p), at=l=>l.map(c=>({u:c.u}));
   const cancel=st=>{ const t=st.stack.at(-1); return t&&['card','ab'].includes(t.k)?[{i:t.i}]:[] };
-  const AIM={ stars:()=>[{}], aside:(st,p)=>at(mine(st,p).filter(c=>(c.z==='dun'||c.ex||c.p!==p)&&!crowned(st,c))), wine:(st,p)=>at([...foes(st,p),...coming(st).filter(c=>c.own!==p)]), itwasme:(st,p)=>at(foes(st,p)), coming:cancel, empty:cancel, burn:(st,p)=>cheap(st,p,1).map(u=>({u})), bury:(st,p)=>at(mine(st,p)), rally:(st,p)=>held(st,p).map(s=>({s})),
+  const AIM={ stars:()=>[{}], aside:(st,p)=>at(mine(st,p).filter(c=>(c.z==='dun'||c.ex||c.p!==p)&&!crowned(st,c))), wine:(st,p)=>at(foes(st,p)), itwasme:(st,p)=>at(foes(st,p)), coming:cancel, empty:cancel, burn:(st,p)=>cheap(st,p,1).map(u=>({u})), bury:(st,p)=>at(mine(st,p)), rally:(st,p)=>held(st,p).map(s=>({s})),
     borrowed:(st,p)=>{ const t=st.stack.at(-1); return foes(st,p).flatMap(u=>mine(st,p).filter(q=>t?.s==null||q.s===t.s).map(q=>({u:u.u,t:q.u}))) },
     summons:(st,p)=>[...foes(st,p),...mine(st,p)].flatMap(c=>st.slots.map((_,s)=>s).filter(s=>movable(st,c,s)).map(s=>({u:c.u,s}))),
     tune:(st,p)=>{ const t=st.stack.at(-1), near=c=>t?.s==null||c.s===t.s; return foes(st,p).filter(near).flatMap(u=>mine(st,p).filter(near).map(q=>({u:u.u,t:q.u}))) },
@@ -2061,7 +2063,7 @@ function ways(c,verb){ const base={a:verb,u:c.u}, go=d=>({...base,d}), d=D(c), h
   if(c.id==='summons') return creOpt(x=>sites(x).length,x=>({x:'move',u:c.u,v:verb,w:x.u}));
   if(c.id==='borrowed') return Object.values(V.cards).some(x=>inPlay(x)&&x.own===V.me)?creOpt(x=>x.own!==V.me,x=>({x:'lend',u:c.u,v:verb,w:x.u})):[];
   if(c.id==='itwasme') return creOpt(x=>x.own!==V.me,x=>go({u:x.u}));
-  if(c.id==='wine') return [...V.stack.filter(i=>i.k==='card'&&i.by!==V.me&&cre(V.cards[i.u])).map(i=>({l:`${named(D(V.cards[i.u]))[0]}, being played`,s:'Being played',c:i.u,a:go({u:i.u})})),...creOpt(()=>true,x=>go({u:x.u}))];
+  if(c.id==='wine'){ const u=V.stack.at(-1)?.k==='enter'&&V.stack.at(-1).u; return creOpt(()=>true,x=>go({u:x.u})).sort((a,b)=>(b.c===u)-(a.c===u)) }
   if(c.id==='burst'||c.id==='again'||c.id==='floor'||c.id==='grasp') return creOpt(()=>true,x=>go({u:x.u}));
   if(c.id==='foretold') return creOpt(x=>x.z==='dun',x=>go({u:x.u}));
   if(c.id==='burn') return zone('sup',V.me).map(x=>({l:`Use up ${D(x).n}${x.ex?' (tapped)':''}`,c:x.u,s:x.ex?'Tapped':'Ready',a:go({u:x.u})}));
