@@ -1144,7 +1144,7 @@ if (typeof module !== 'undefined') module.exports = Bot;
    Everything is kept in this browser under gf-guild. Change the numbers of the game loop here. */
 const Guild = (() => {
   const SIZE=40, MAX=3, SITES=3;   // a deck: cards, copies of one card, dungeons
-  const ALLIES=10;                 // cards from outside the guildmaster's principles, never from their opposites. 0 = none
+  const ALLIES=0;                  // cards from outside the guildmaster's principles, never from their opposites. 0 = none, Amon's choice
   const OPPOSITE={Loyalty:'Dominion',Wisdom:'Deceit',Inspiration:'Obsession',Renewal:'Decay'}; Object.entries(OPPOSITE).forEach(([a,b])=>OPPOSITE[b]=a);
   const WIN={easy:60,medium:100,hard:150}, LOSS=10;   // cores for a win, and for each prestige you had in a defeat (at least one)
   const PRICE={mixed:100,guild:150};                  // cores for a pack
@@ -1631,7 +1631,7 @@ function shelf(){ return `<div class="tiles">${g.decks.map(d=>{ const w=Guild.wr
   <div class="row">${btn('Edit',{x:'go2',h:'#my-guild/deck-'+d.id},'','aria-label="Edit '+E(d.n)+'"')}${d.id===g.cur||w.length?'':btn('Use',{x:'usedeck',id:d.id},'go')}${btn('Copy',{x:'copydeck',id:d.id})}${btn('Delete',{x:'dropdeck',id:d.id})}</div></div>` }).join('')}</div>
   <section><h2 class="pl">New deck</h2><p>Who leads it?</p><div class="row">${g.gms.map(k=>btn(first(k),{x:'newdeck',k})).join('')}</div>${g.gms.length<Object.keys(DECKS).length?'<p class="soft">Beat a rival guild on Hard and its guildmaster joins you. They can also be in packs.</p>':''}</section>` }
 /* the deck builder */
-function bench(d){ const c=Guild.code(d.gm), n=Guild.sum(d.list), al=Guild.allies(d), w=Guild.wrong(d,g), own=Object.keys(g.cards).filter(id=>Guild.fits(d.gm,id)&&(!sift2||(sift2==='in'?d.list[id]:paths(id).includes(sift2)))).sort(byCost), of=f=>own.filter(id=>Guild.fits(d.gm,id)===f);
+function bench(d){ const c=Guild.code(d.gm), n=Guild.sum(d.list), al=Guild.allies(d), w=Guild.wrong(d,g), own=Object.keys(g.cards).filter(id=>(Guild.fits(d.gm,id)||d.list[id])&&(!sift2||(sift2==='in'?d.list[id]:paths(id).includes(sift2)))).sort(byCost), of=f=>own.filter(id=>Guild.fits(d.gm,id)===f);
   const cell=id=>{ const k=d.list[id]||0; return spec(id,`<div class="stp">${btn('−',{x:'put',id,n:-1},'',`id="m-${id}" aria-label="Remove one ${E(CARDS[id].n)}" ${k?'':'disabled'}`)}<span aria-label="${k} in the deck, you own ${g.cards[id]}">${k}<small class="soft">/${g.cards[id]}</small></span>${btn('+',{x:'put',id,n:1},'',`id="p-${id}" aria-label="Add one ${E(CARDS[id].n)}" ${k<g.cards[id]?'':'disabled'}`)}</div>`,k?'inn':'') };
   const cost=[1,2,3,4,5,6].map(x=>Object.entries(d.list).reduce((a,[id,k])=>a+(Math.min(6,CARDS[id].c)===x?k:0),0)), top=Math.max(8,...cost), others=PATHS.filter(p=>!c.includes(p)&&Guild.ALLIES&&!c.some(x=>Guild.OPPOSITE[x]===p));
   return `<main class="book"><header>${btn('Back',{x:'go2',h:'#my-guild/decks'},'sm')}<h1>${E(d.n)}</h1></header>
@@ -1639,7 +1639,7 @@ function bench(d){ const c=Guild.code(d.gm), n=Guild.sum(d.list), al=Guild.allie
   <p class="soft">${E(first(d.gm))} follows ${c.join(' and ')}. ${Guild.ALLIES?`Up to ${Guild.ALLIES} cards may be allies: ${others.join(', ').replace(/, (?=[^,]*$)/,' or ')}, but never ${c.map(p=>Guild.OPPOSITE[p]).join(' or ')}, their opposites.`:''}</p>
   ${sieve(sift2,'sift2',[...c,...others]).replace('</div>',btn('In the deck',{x:'sift',k:'sift2',v:'in'},'sm '+(sift2==='in'?'go':''),'id="sift2-in"')+'</div>')}
   ${sift2?'':grid('Dungeons',g.dungeons,id=>spec(id,'<div class="brg">'+btn(d.dungeons.includes(id)?'Take out':'Bring it',{x:'bring',id},d.dungeons.includes(id)?'':'go',`id="b-${id}"`)+'</div>',d.dungeons.includes(id)?'inn':''),1,`${d.dungeons.length} of ${Guild.SITES}`)}
-  ${grid(c.join(' and '),of(1),cell,0,`${n-al} in the deck`)}${grid('Allies',of(2),cell,0,`${al} of ${Guild.ALLIES}`)}${own.length?'':'<p class="soft">Nothing here yet. Packs may help.</p>'}
+  ${grid(c.join(' and '),of(1),cell,0,`${of(1).reduce((a,id)=>a+(d.list[id]||0),0)} in the deck`)}${grid('Allies',of(2),cell,0,`${al} of ${Guild.ALLIES}`)}${grid('These don’t fit',of(0),cell,0,'take them out')}${own.length?'':'<p class="soft">Nothing here yet. Packs may help.</p>'}
   <div class="bar2"><div><span class="f">${n} of ${Guild.SIZE}</span> cards<br>${w.length?`<span class="bad">${E(w[0][0].toUpperCase()+w[0].slice(1)+(w.length>1?`, ${w[1]}`:''))}</span>`:'<span class="ok">Ready to play</span>'}</div><div class="curve" role="img" aria-label="Cards by cost: ${cost.map((x,i)=>`${x} cost ${i+1}${i===5?' or more':''}`).join(', ')}">${cost.map((x,i)=>`<i style="--h:${Math.round(x/top*30)}px">${i+1}${i===5?'+':''}</i>`).join('')}</div></div></main>` }
 /* packs */
 const KINDS=()=>['mixed',...Object.keys(DECKS)], packName=k=>k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
