@@ -9,6 +9,14 @@ A trading card game about rival guilds, for 2 to 4 players. This is the online t
 
 **Play the computer** gives you an opponent on Easy, Medium or Hard. It runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Practice alone**, in the same menu, lets you play both sides.
 
+## Your guild
+
+The solo game: try the four starter decks, keep one, win monster cores against the computer, open packs, collect cards and build your own decks. You can bring those decks to a room, too. The guild is saved in the browser, and **Cards**, **Back up your guild** gives you a text to move it to another device.
+
+Prices, rewards, pack contents and the rules for building a deck are at the top of `Guild` in `index.html`.
+
+## Working on it
+
 New cards and decks work with the computer player right away. To teach it how to use them better, see the comment above `Bot` in `index.html`.
 
 The whole game is `index.html`, with its pictures in `art/`. Browsers connect directly to each other through [PeerJS](https://peerjs.com), so there is no server to run.
