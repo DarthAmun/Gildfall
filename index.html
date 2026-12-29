@@ -213,7 +213,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .writ h2 small{display:block;font:500 calc(var(--u)*4.5)/1.1 'Alegreya Sans',sans-serif;color:#5a4426}
 .writ:not(.site) .co{bottom:calc(var(--u)*-5)}.writ:not(.site).k-spell .co,.writ:not(.site).k-relic .co{bottom:calc(var(--u)*-1)}
 .writ:not(.site) .ty{font-size:calc(var(--u)*4.2);gap:calc(var(--u)*1)}.ty .hm{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:9;stroke-linejoin:round;margin-left:calc(var(--u)*2)}
-.writ .say{display:grid;gap:var(--u);align-content:center}.writ:not(.site) p{font-size:calc(var(--u)*5);line-height:1.2}.writ.big:not(.site) p{font-size:calc(var(--u)*6);line-height:1.3}.mk{width:1.4em;height:1.4em;margin:-.25em 0;vertical-align:-.1em;fill:none;stroke:currentColor;stroke-width:7.5;stroke-linejoin:round;stroke-linecap:round;color:var(--pd,#5a1a0e)}.mk.rdy{margin:-.25em -.2em}.wd{color:var(--pd,#5a1a0e)}
+.writ .say{display:grid;gap:var(--u);align-content:center}.writ:not(.site) p{font-size:calc(var(--u)*5);line-height:1.2}.writ.big:not(.site) p{font-size:calc(var(--u)*6);line-height:1.3}.mk{width:1.4em;height:1.4em;margin:-.25em 0;vertical-align:-.1em;fill:none;stroke:currentColor;stroke-width:7.5;stroke-linejoin:round;stroke-linecap:round;color:var(--pd,#5a1a0e)}.mk.m-rdy{margin:-.25em -.2em}.wd{color:var(--pd,#5a1a0e)}
 .how{display:grid;gap:6px;background:var(--paper);color:var(--cink);border-radius:10px;padding:9px 12px;font-size:16px;line-height:1.25}.how p,.sheet p.sg{margin:0}.sg{display:flex;flex-wrap:wrap;gap:4px 14px}
 .writ.lng:not(.site) p{font-size:calc(var(--u)*4.5)}.writ.xl:not(.site) p{font-size:calc(var(--u)*4.15)}.writ.xl:not(.bk) .say{gap:calc(var(--u)*.4);align-content:start}
 /* a guildmaster is never shuffled, so it has two faces: the picture alone in front, the rules on the back */
@@ -298,72 +298,72 @@ const CARDS = {
   virelai: {n:'Virelai, Singer of the First Spring', p:'Inspiration + Renewal', c:4, t:'Guildmaster', s:'Fae', m:2, w:6, k:[],
     x:'Encore: once per turn, if you already played another card type this turn, you may play a card from your graveyard. It costs 1 more.\nIf it would go to your graveyard again, put it under your deck instead.'},
 
-  recruit: {n:'Gate Recruit', p:'Loyalty', c:1, t:'Creature', s:'Human', h:'Watchfire Wall', m:2, w:4, k:['Exhaust in your full party: Vigil 2'], x:''},
-  shield: {n:'Shieldbearer', p:'Loyalty', c:2, t:'Creature', s:'Human', h:'Watchfire Wall', m:2, w:5, k:['Guard','Exhaust in your full party: Vigil 2'], x:''},
-  warden: {n:'Gatewarden', p:'Loyalty', c:3, t:'Creature', s:'Human', h:'Watchfire Wall', m:4, w:6, k:['Guard','Ward'], x:''},
-  captain: {n:'Drill Captain', p:'Loyalty', c:3, t:'Creature', s:'Dwarf', h:'Watchfire Wall', m:3, w:5, k:['Ward'], x:'Front-line allies here have +1 might.'},
-  wyrm: {n:'Hearthwyrm', p:'Loyalty', c:6, t:'Creature', s:'Dragon', h:'Dragon Peaks', m:6, w:7, k:[], x:'When this joins a party, heal all damage from the others in it.'},
+  recruit: {n:'Gate Recruit', p:'Loyalty', c:1, t:'Creature', s:'Human', h:'Watchfire Wall', m:1, w:1, k:['Exhaust in your full party: Vigil 2'], x:''},
+  shield: {n:'Shieldbearer', p:'Loyalty', c:2, t:'Creature', s:'Human', h:'Watchfire Wall', m:2, w:2, k:['Guard','Exhaust in your full party: Vigil 2'], x:''},
+  warden: {n:'Gatewarden', p:'Loyalty', c:3, t:'Creature', s:'Human', h:'Watchfire Wall', m:2, w:4, k:['Guard','Ward'], x:''},
+  captain: {n:'Drill Captain', p:'Loyalty', c:3, t:'Creature', s:'Dwarf', h:'Watchfire Wall', m:2, w:4, k:['Ward'], x:'Front-line allies here have +1 might.'},
+  wyrm: {n:'Hearthwyrm', p:'Loyalty', c:6, t:'Creature', s:'Dragon', h:'Dragon Peaks', m:5, w:7, k:[], x:'When this joins a party, heal all damage from the others in it.'},
   blade: {n:'Parrying Blade', p:'Loyalty', c:2, ph:0, on:'attack', t:'Relic', s:'Gear', k:[], x:'The bearer has +2 might and +2 will.'},
   oath: {n:'Oath of a Hundred Hands', p:'Loyalty', c:2, t:'Spell', s:'Ritual', r:5, k:[], x:'Your top 2 cards become supplies.'},
-  rally: {n:'Rally the Line', p:'Loyalty', c:2, ph:1, on:'party', t:'Spell', s:'Sorcery', k:[], x:'This turn, your creatures at one dungeon have +1 might. Heal 2 damage from each of them.'},
-  infirmary: {n:'Infirmary', p:'Loyalty', c:2, t:'Relic', s:'Blueprint', k:[], x:'When you complete a delve, return 1 of your creatures there to your hall.'},
+  rally: {n:'Rally the Line', p:'Loyalty', c:1, ph:1, on:'party', t:'Spell', s:'Sorcery', k:[], x:'This turn, your creatures at one dungeon have +2 might. Heal 2 damage from each of them.'},
+  infirmary: {n:'Infirmary', p:'Loyalty', c:1, t:'Relic', s:'Blueprint', k:[], x:'When you complete a delve, return 1 of your creatures there to your hall.'},
   yard: {n:'Training Yard', p:'Loyalty', c:2, t:'Relic', s:'Blueprint', k:['Hearth'], x:'The first creature you play each turn costs X less.'},
-  kitchen: {n:'Hearthfire Kitchen', p:'Loyalty', c:2, t:'Relic', s:'Blueprint', k:['Hearth'], x:'When your turn starts, X times: heal 1 damage from your most wounded creature.'},
+  kitchen: {n:'Hearthfire Kitchen', p:'Loyalty', c:1, t:'Relic', s:'Blueprint', k:['Hearth'], x:'When your turn starts, X times: heal 1 damage from your most wounded creature.'},
 
-  archivist: {n:'Hall Archivist', p:'Wisdom', c:2, t:'Creature', s:'Elf', h:'Mage Academy', m:2, w:3, k:['Exhaust in your hall: Foresee 2'], x:''},
-  scout: {n:'Longbow Scout', p:'Wisdom', c:2, t:'Creature', s:'Elf', h:'Barrow Fields', m:3, w:3, k:['Ranged'], x:''},
-  seer: {n:'Truthseer', p:'Wisdom', c:3, t:'Creature', s:'Elf', h:'Masked Court', m:2, w:4, k:['Exhaust in your hall: Foresee 2'], x:''},
-  coming: {n:'Seen Coming', p:'Wisdom', c:2, ph:0, on:'big', t:'Spell', s:'Sorcery', k:[], x:'Cancel a card or ability.'},
+  archivist: {n:'Hall Archivist', p:'Wisdom', c:2, t:'Creature', s:'Elf', h:'Mage Academy', m:1, w:3, k:['Exhaust in your hall: Foresee 2'], x:''},
+  scout: {n:'Longbow Scout', p:'Wisdom', c:2, t:'Creature', s:'Elf', h:'Barrow Fields', m:2, w:2, k:['Ranged'], x:''},
+  seer: {n:'Truthseer', p:'Wisdom', c:3, t:'Creature', s:'Elf', h:'Masked Court', m:1, w:4, k:['Exhaust in your hall: Foresee 2'], x:''},
+  coming: {n:'Seen Coming', p:'Wisdom', c:2, ph:1, on:'big', t:'Spell', s:'Sorcery', k:[], x:'Cancel a card or ability.'},
   foretold: {n:'Foretold Defeat', p:'Wisdom', c:4, ph:3, on:'trial', t:'Spell', s:'Sorcery', k:[], x:'Deal 5 damage to a creature at a dungeon.'},
 
-  vessel: {n:'Willing Vessel', p:'Obsession', c:1, t:'Creature', s:'Goblin', h:'Mage Academy', m:2, w:2, k:[], x:'When you fuse this under a creature, draw 1 card.'},
-  smith: {n:'Ember Smith', p:'Obsession', c:2, t:'Creature', s:'Dwarf', h:'Sealed Workshop', m:1, w:4, k:[], use:1, x:'Exhaust in your hall: the next relic you play this turn costs 2 less.'},
-  golem: {n:'Half-Made Golem', p:'Obsession', c:3, t:'Creature', s:'Golem', h:'Sealed Workshop', m:3, w:5, k:['While this is at a dungeon: Fixate 2'], x:'This has +1 might for each creature fused under it.'},
+  vessel: {n:'Willing Vessel', p:'Obsession', c:1, t:'Creature', s:'Goblin', h:'Mage Academy', m:1, w:1, k:[], x:'When you fuse this under a creature, draw 1 card.'},
+  smith: {n:'Ember Smith', p:'Obsession', c:2, t:'Creature', s:'Dwarf', h:'Sealed Workshop', m:1, w:3, k:[], use:1, x:'Exhaust in your hall: the next relic you play this turn costs 2 less.'},
+  golem: {n:'Half-Made Golem', p:'Obsession', c:3, t:'Creature', s:'Golem', h:'Sealed Workshop', m:2, w:4, k:['While this is at a dungeon: Fixate 2'], x:'This has +1 might for each creature fused under it.'},
   duelist: {n:'Duelist of One Cut', p:'Obsession', c:4, t:'Creature', s:'Human', h:'Masked Court', m:4, w:4, k:['While this is at a dungeon: Fixate 2'], x:'While this is alone in its front line, +3 might.'},
   crown: {n:'Crown of the Single Thought', p:'Obsession', c:3, t:'Relic', s:'Gear', k:[], x:'The bearer has +3 might and +3 will, and can’t return home.'},
   again: {n:'Say It Again', p:'Obsession', c:2, t:'Spell', s:'Sorcery', k:[], x:'Deal 3 damage to a creature. You may pay 2 to repeat this on any creature. Each further repeat costs 1 more.'},
   burn: {n:'Burn the Notes', p:'Obsession', c:1, eat:1, t:'Spell', s:'Sorcery', k:[], x:'Draw 3 cards.'},
   lab: {n:'Secret Laboratory', p:'Obsession', c:2, t:'Relic', s:'Blueprint', k:[], x:'The first fusion you do each turn costs 1 less and draws 1 card.'},
 
-  courier: {n:'Masked Courier', p:'Deceit', c:2, t:'Creature', s:'Fae', h:'Masked Court', m:3, w:5, k:['Venom'], x:'While this is in your hall, hiding cards is free.'},
-  walls: {n:'Hollow Walls', p:'Deceit', c:2, t:'Relic', s:'Blueprint', k:[], x:'You may have 1 more ruse.'},
-  viper: {n:'Sleeve Viper', p:'Deceit', c:2, ph:0, on:'attack', t:'Creature', s:'Beast', h:'Barrow Fields', m:3, w:3, k:['Venom'], x:''},
-  ambusher: {n:'Ambusher in the Rafters', p:'Deceit', c:4, ph:0, on:'attack', t:'Creature', s:'Goblin', h:'Masked Court', m:5, w:4, k:['Infiltrate'], x:''},
+  courier: {n:'Masked Courier', p:'Deceit', c:2, t:'Creature', s:'Fae', h:'Masked Court', m:2, w:2, k:['Venom'], x:'While this is in your hall, hiding cards is free.'},
+  walls: {n:'Hollow Walls', p:'Deceit', c:1, t:'Relic', s:'Blueprint', k:[], x:'You may have 1 more ruse.'},
+  viper: {n:'Sleeve Viper', p:'Deceit', c:2, ph:0, on:'attack', t:'Creature', s:'Beast', h:'Barrow Fields', m:2, w:2, k:['Venom'], x:''},
+  ambusher: {n:'Ambusher in the Rafters', p:'Deceit', c:4, ph:0, on:'attack', t:'Creature', s:'Goblin', h:'Masked Court', m:4, w:4, k:['Infiltrate'], x:''},
   dagger: {n:'Hidden Dagger', p:'Deceit', c:1, ph:0, on:'attack', t:'Relic', s:'Gear', k:[], x:'The bearer has +3 might.'},
-  floor: {n:'False Floor', p:'Deceit', c:2, ph:0, on:'press', t:'Spell', s:'Sorcery', k:[], x:'Return a creature to its owner’s hand. Draw 1 card.'},
-  empty: {n:'Empty Hands', p:'Deceit', c:2, ph:0, on:'spell', t:'Spell', s:'Sorcery', k:[], x:'Cancel a card or ability unless its owner pays 2.'},
+  floor: {n:'False Floor', p:'Deceit', c:1, ph:0, on:'press', t:'Spell', s:'Sorcery', k:[], x:'Return a creature to its owner’s hand. Draw 1 card.'},
+  empty: {n:'Empty Hands', p:'Deceit', c:2, ph:0, on:'spell', t:'Spell', s:'Sorcery', k:[], x:'Cancel a card or ability unless its owner pays 3.'},
 
-  conscript: {n:'Pressed Conscript', p:'Dominion', c:1, t:'Creature', s:'Human', h:'Dragon Peaks', m:3, w:3, k:['When this attacks: Subdue','When this attacks: Overrun 1'], x:''},
-  drummer: {n:'War Drummer', p:'Dominion', c:2, t:'Creature', s:'Goblin', h:'Masked Court', m:2, w:3, k:['When this attacks: Subdue','When this attacks: Overrun 1'], x:'Front-line allies here attack with +1 might.'},
-  breaker: {n:'Gatebreaker', p:'Dominion', c:4, t:'Creature', s:'Golem', h:'Dragon Peaks', m:7, w:5, k:['When this attacks: Overrun 1'], x:'While this fights, your side ignores Guard. While defending, this has −3 might.'},
-  peakwyrm: {n:'Elder Peakwyrm', p:'Dominion', c:6, eat:2, t:'Creature', s:'Dragon', h:'Dragon Peaks', m:10, w:10, k:[], x:''},
+  conscript: {n:'Pressed Conscript', p:'Dominion', c:1, t:'Creature', s:'Human', h:'Dragon Peaks', m:1, w:1, k:['When this attacks: Subdue','When this attacks: Overrun 1'], x:''},
+  drummer: {n:'War Drummer', p:'Dominion', c:2, t:'Creature', s:'Goblin', h:'Masked Court', m:2, w:2, k:['When this attacks: Subdue','When this attacks: Overrun 1'], x:'Front-line allies here attack with +1 might.'},
+  breaker: {n:'Gatebreaker', p:'Dominion', c:4, t:'Creature', s:'Golem', h:'Dragon Peaks', m:6, w:4, k:['When this attacks: Overrun 1'], x:'While this fights, your side ignores Guard. While defending, this has −3 might.'},
+  peakwyrm: {n:'Elder Peakwyrm', p:'Dominion', c:6, eat:2, t:'Creature', s:'Dragon', h:'Dragon Peaks', m:8, w:9, k:[], x:''},
   splitter: {n:'Shieldsplitter', p:'Dominion', c:2, t:'Relic', s:'Gear', k:[], x:'The bearer has +2 might. While it fights, your side ignores Guard.'},
   summons: {n:'Answer the Summons', p:'Dominion', c:3, t:'Spell', s:'Sorcery', k:[], x:'Move a creature to a dungeon. If a rival holds it, the creature attacks.'},
-  borrowed: {n:'Borrowed Strength', p:'Dominion', c:3, ph:1, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'This turn, a rival’s creature has −3 might and one of your creatures has +3 might.'},
+  borrowed: {n:'Borrowed Strength', p:'Dominion', c:2, ph:1, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'This turn, a rival’s creature has −3 might and one of your creatures has +3 might.'},
   camp: {n:'Siege Camp', p:'Dominion', c:2, t:'Relic', s:'Outpost', k:['Outpost'], x:'The holder’s front line here has +1 might.'},
-  toll: {n:'Toll Gate', p:'Dominion', c:3, t:'Relic', s:'Outpost', k:['Outpost'], x:'When the holder’s turn starts, their top card becomes a supply.'},
+  toll: {n:'Toll Gate', p:'Dominion', c:2, t:'Relic', s:'Outpost', k:['Outpost'], x:'When the holder’s turn starts, their top card becomes a supply.'},
 
-  rat: {n:'Barrow Rat', p:'Decay', c:1, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:1, k:['When you play this: Rot 2'], x:'When this dies, draw 1 card.'},
-  pilgrim: {n:'Plague Pilgrim', p:'Decay', c:2, t:'Creature', s:'Human', h:'Barrow Fields', m:2, w:2, k:['Venom','When you play this: Rot 2'], x:''},
-  boar: {n:'Grave-Fed Boar', p:'Decay', c:3, t:'Creature', s:'Beast', h:'Barrow Fields', m:2, w:3, k:[], x:'This has +1 might for each creature in any one graveyard, up to +2.'},
-  cantor: {n:'Carrion Cantor', p:'Decay', c:3, t:'Creature', s:'Fae', h:'Masked Court', m:1, w:3, k:[], x:'After a fight this survives, draw 1 card if a creature died in that fight.'},
+  rat: {n:'Barrow Rat', p:'Decay', c:1, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:1, k:['When you play this: Rot 1'], x:'When this dies, draw 1 card.'},
+  pilgrim: {n:'Plague Pilgrim', p:'Decay', c:2, t:'Creature', s:'Human', h:'Barrow Fields', m:1, w:2, k:['Venom','When you play this: Rot 1'], x:''},
+  boar: {n:'Grave-Fed Boar', p:'Decay', c:3, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:4, k:[], x:'This has +1 might for each creature in any one graveyard, up to +2.'},
+  cantor: {n:'Carrion Cantor', p:'Decay', c:3, t:'Creature', s:'Fae', h:'Masked Court', m:1, w:4, k:[], x:'After a fight this survives, draw 1 card if a creature died in that fight.'},
   bury: {n:'Bury Them Early', p:'Decay', c:2, t:'Spell', s:'Sorcery', k:[], x:'Kill one of your creatures. Draw 2 cards.'},
-  grasp: {n:'Grasp of the Buried', p:'Decay', c:3, ph:0, on:'press', t:'Spell', s:'Sorcery', k:[], x:'Deal damage to a creature: 1 for each creature in any one graveyard, up to 4, plus 2 for each gear and fused card it has.'},
+  grasp: {n:'Grasp of the Buried', p:'Decay', c:3, ph:0, on:'press', t:'Spell', s:'Sorcery', k:[], x:'Deal damage to a creature: 1 for each creature in any one graveyard, up to 3, plus 2 for each gear and fused card it has.'},
   ossuary: {n:'The Open Ossuary', p:'Decay', c:3, t:'Relic', s:'Blueprint', k:[], x:'Your Levy may take a creature of any cost.'},
 
-  apprentice: {n:'Apprentice of Everything', p:'Inspiration', c:1, t:'Creature', s:'Human', h:'Mage Academy', m:2, w:3, k:['Flourish'], x:'Flourish: draw 1 card.'},
-  improviser: {n:'Tavern Improviser', p:'Inspiration', c:2, t:'Creature', s:'Goblin', h:'Wandering Fair', m:3, w:5, k:[], use:1, x:'Exhaust in your hall: draw 1 card, then discard 1 card.'},
-  drake: {n:'Firework Drake', p:'Inspiration', c:3, t:'Creature', s:'Dragon', h:'Wandering Fair', m:3, w:6, k:[], x:'This has +1 might for each card type you played this turn.'},
+  apprentice: {n:'Apprentice of Everything', p:'Inspiration', c:1, t:'Creature', s:'Human', h:'Mage Academy', m:1, w:1, k:['Flourish'], x:'Flourish: draw 1 card.'},
+  improviser: {n:'Tavern Improviser', p:'Inspiration', c:2, t:'Creature', s:'Goblin', h:'Wandering Fair', m:2, w:2, k:[], use:1, x:'Exhaust in your hall: draw 1 card.'},
+  drake: {n:'Firework Drake', p:'Inspiration', c:3, t:'Creature', s:'Dragon', h:'Wandering Fair', m:2, w:4, k:[], x:'This has +1 might for each card type you played this turn.'},
   burst: {n:'Burst of Colors', p:'Inspiration', c:1, t:'Spell', s:'Sorcery', k:['Flourish'], x:'Deal 3 damage to a creature. Flourish: deal 5 instead.'},
   idea: {n:'Sudden Idea', p:'Inspiration', c:1, t:'Spell', s:'Sorcery', k:['Flourish'], x:'Draw 1 card. Flourish: draw 2 instead.'},
-  tune: {n:'Change of Tune', p:'Inspiration', c:2, ph:1, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'This turn, 2 creatures swap their might.'},
-  stage: {n:'The Open Stage', p:'Inspiration', c:2, t:'Relic', s:'Blueprint', k:[], x:'When you play your second card type in a turn, draw 1 card.'},
+  tune: {n:'Change of Tune', p:'Inspiration', c:1, ph:0, on:'attack', t:'Spell', s:'Sorcery', k:[], x:'This turn, 2 creatures swap their might.'},
+  stage: {n:'The Open Stage', p:'Inspiration', c:1, t:'Relic', s:'Blueprint', k:[], x:'When you play your second card type in a turn, draw 1 card.'},
 
-  sprout: {n:'Acorn Golem', p:'Renewal', c:1, t:'Creature', s:'Golem', h:'Everwood Grove', m:2, w:2, k:['When you play this: Seed 2'], x:'When this dies, this creature becomes a supply.'},
-  gardener: {n:'Grave Gardener', p:'Renewal', c:2, t:'Creature', s:'Dwarf', h:'Barrow Fields', m:2, w:3, k:[], x:'When you play this, put up to 3 cards from one graveyard under their owner’s deck.'},
-  mender: {n:'Field Mender', p:'Renewal', c:3, t:'Creature', s:'Elf', h:'Barrow Fields', m:2, w:5, k:['When you play this: Seed 2'], x:'After a fight this survives, heal 3 damage from the most wounded creature in this creature’s party.'},
+  sprout: {n:'Acorn Golem', p:'Renewal', c:1, t:'Creature', s:'Golem', h:'Everwood Grove', m:1, w:1, k:['When you play this: Seed 2'], x:'When this dies, this creature becomes a supply.'},
+  gardener: {n:'Grave Gardener', p:'Renewal', c:2, t:'Creature', s:'Dwarf', h:'Barrow Fields', m:1, w:3, k:[], x:'When you play this, put up to 3 cards from one graveyard under their owner’s deck.'},
+  mender: {n:'Field Mender', p:'Renewal', c:3, t:'Creature', s:'Elf', h:'Barrow Fields', m:2, w:4, k:['When you play this: Seed 2'], x:'After a fight this survives, heal 2 damage from the most wounded creature in this creature’s party.'},
   ox: {n:'Mossback Ox', p:'Renewal', c:4, t:'Creature', s:'Beast', h:'Everwood Grove', m:3, w:4, k:[], x:'When you play this, 1 card from your graveyard becomes an exhausted supply.'},
-  colossus: {n:'Everwood Colossus', p:'Renewal', c:6, t:'Creature', s:'Golem', h:'Everwood Grove', m:6, w:7, k:[], x:'After a fight this survives, heal all damage from this creature.'},
+  colossus: {n:'Everwood Colossus', p:'Renewal', c:6, t:'Creature', s:'Golem', h:'Everwood Grove', m:5, w:7, k:[], x:'After a fight this survives, heal all damage from this creature.'},
   spring: {n:'Second Spring', p:'Renewal', c:4, t:'Spell', s:'Sorcery', k:[], x:'Put a creature from your graveyard into your hall. It arrives exhausted.'},
   charm: {n:'Heartwood Charm', p:'Renewal', c:2, ph:0, on:'attack', t:'Relic', s:'Gear', k:[], x:'If the bearer would die, discard this instead. Return the bearer to your hall, fully healed and exhausted.'}
 };
@@ -378,7 +378,7 @@ const KEYWORDS = {
   Foresee:'Look at a rival’s ruse, supply or random hand card. If it is a ruse, discard it. Rivals’ ruses cost X more until your next turn.',
   Fixate:'Rivals pay X more for each card that isn’t their first type that turn.',
   Ward:'Rivals’ creatures, spells and relics can’t heal, prevent a death or put cards from a graveyard into play.',
-  Overrun:'+X might in this fight for each rival creature here beyond 3.',
+  Overrun:'+X might in this fight for each rival creature here beyond 2.',
   Rot:'Each rival puts their top X cards into their graveyard.',
   Seed:'Put your top X cards into your graveyard.',
   Hearth:'X is the number of blueprints in your hall.',
@@ -434,14 +434,14 @@ const DECKS = {
 };
 /* need: how much the trial asks for, sg: whose sign stands in for a picture that is still missing. Which dungeons a deck brings is in DECKS. */
 const DUNGEONS = {
-  peaks: {n:'Dragon Peaks', pr:3, trial:'Your party has at least 12 might', haz:'Attacking parties deal 2 more damage', loot:'Draw 1 card'},
+  peaks: {n:'Dragon Peaks', pr:3, trial:'Your party has at least 10 might', haz:'Attacking parties deal 2 more damage', loot:'Draw 1 card'},
   academy: {n:'Mage Academy', pr:2, trial:'Your hand is empty', haz:'While a party clears this trial, its creatures have +2 will', loot:'Draw 2 cards'},
   court: {n:'Masked Court', pr:1, trial:'Your party has creatures of at least 3 different costs', haz:'', loot:'Your top 2 cards become supplies'},
   barrow: {n:'Barrow Fields', pr:2, trial:'Your graveyard has at least 4 creatures', haz:'Damage here can’t be healed', loot:'Return a creature from your graveyard to your hand'},
   wall: {n:'Watchfire Wall', pr:2, need:5, sg:'Loyalty', trial:'You have a full party of 5 here', haz:'Exhausted creatures fight here at full might', loot:'Return 1 of your creatures here to your hall'},
   workshop: {n:'Sealed Workshop', pr:2, sg:'Obsession', trial:'Your party has exactly 1 creature', haz:'While fighting, a creature alone in its party has +2 might', loot:'Look at your top 4 cards. Take 1 and put the rest under your deck'},
   fair: {n:'Wandering Fair', pr:2, need:3, sg:'Inspiration', trial:'Your party has creatures of at least 3 different home worlds. Your guildmaster counts as one more', haz:'There is no back line', loot:'Draw 1 card. Your top card becomes a supply'},
-  everwood: {n:'Everwood Grove', pr:2, need:18, sg:'Renewal', trial:'Your party has at least 18 will left', haz:'When your turn starts, heal 1 damage from each of your creatures here', loot:'2 cards from your graveyard become supplies'}
+  everwood: {n:'Everwood Grove', pr:2, need:14, sg:'Renewal', trial:'Your party has at least 14 will left', haz:'When your turn starts, heal 1 damage from each of your creatures here', loot:'2 cards from your graveyard become supplies'}
 };
 /* Pictures that belong to the game, in the art folder. Cards also have a close-up, art/<id>-card.webp, for the small card.
    The value says which part stays in view when the picture is cropped. */
@@ -557,7 +557,7 @@ const Engine = (() => {
   const worlds=pt=>new Set(pt.map(c=>D(c).h||D(c).t)).size;
   const vigor=(st,pt)=>pt.reduce((a,c)=>a+eff(st,c).w-c.dmg,0); // will left, for the Everwood Grove
   function met(st,s){ const sl=st.slots[s]; if(!sl||sl.holder==null) return false; const p=sl.holder;
-    if(sl.id==='peaks') return party(st,s,p).reduce((a,c)=>a+eff(st,c).b,0)>=12; // might for this turn only is gone when the delve counts
+    if(sl.id==='peaks') return party(st,s,p).reduce((a,c)=>a+eff(st,c).b,0)>=10; // might for this turn only is gone when the delve counts
     if(sl.id==='academy') return !zone(st,'hand',p).length;
     if(sl.id==='court') return new Set(party(st,s,p).map(c=>D(c).c)).size>=3;
     if(sl.id==='barrow') return dead(st,p)>=4;
@@ -645,7 +645,7 @@ const Engine = (() => {
       if(cd.s==='Ritual'){ if(party(st,d.s,p).length){put(st,c,'dun',{s:d.s,l:'x'}); say(st,`${cd.n} begins at ${DUNGEONS[st.slots[d.s].id].n}.`)} else put(st,c,'grave'); return }
       say(st,`${cd.n} happens.`); put(st,c,'grave');
       if(c.id==='coming') cancelItem(st,d.i);
-      if(c.id==='empty'){ const t=st.stack.find(x=>x.i===d.i); if(t){ demand(st,t,'Empty Hands',2) } }
+      if(c.id==='empty'){ const t=st.stack.find(x=>x.i===d.i); if(t){ demand(st,t,'Empty Hands',3) } }
       if(c.id==='again'){ hurt(st,d.u,3); st.again={p,n:2} }
       if(c.id==='floor'){ const t=st.cards[d.u]; if(t&&inPlay(t)){ say(st,`${D(t).n} falls back into its owner’s hand.`); put(st,t,'hand') } draw(st,p,1) }
       if(c.id==='foretold') hurt(st,d.u,5);
@@ -655,15 +655,15 @@ const Engine = (() => {
       if(c.id==='tune'){ const a=st.cards[d.u],b=st.cards[d.t]; if(a&&b&&inPlay(a)&&inPlay(b)){ const x=eff(st,b).m-eff(st,a).m; a.tm+=x; b.tm-=x } }
       if(c.id==='spring'){ const t=st.cards[d.u]; if(t?.z==='grave'&&t.own===p&&!warded(st,p)){ put(st,t,'hall'); t.ex=true; say(st,`${D(t).n} returns to ${name(st,p)}’s hall.`) } }
       if(c.id==='bury'){ const t=st.cards[d.u]; if(t&&inPlay(t)) t.kill=true; draw(st,p,2) }
-      if(c.id==='grasp') hurt(st,d.u,Math.min(4,most(st))+2*on(st,d.u).length);
+      if(c.id==='grasp') hurt(st,d.u,Math.min(3,most(st))+2*on(st,d.u).length);
       if(c.id==='borrowed') for(const [u,n] of [[d.u,-3],[d.t,3]]){ const t=st.cards[u]; if(t&&inPlay(t)) t.tm+=n }
       if(c.id==='summons') move(st,st.cards[d.u],d.s);
-      if(c.id==='rally') party(st,d.s,p).forEach(q=>{q.tm++;heal(st,q,2)});
+      if(c.id==='rally') party(st,d.s,p).forEach(q=>{q.tm+=2;heal(st,q,2)});
       return }
     // abilities
     say(st,`${it.label} happens.`);
     const src=st.cards[it.from];
-    if(it.e==='improviser'){ draw(st,p,1); if(zone(st,'hand',p).length) st.ask={k:'toss',p} }
+    if(it.e==='improviser') draw(st,p,1);
     if(it.e==='smith') st.players[p].disc+=2;
     if(it.e==='oath'){ topSupply(st,p,2); if(src) put(st,src,'grave') }
     if(it.e==='foresee'){ const pl=st.players[p]; pl.sight=Math.max(pl.sight||0,kx(src,'Foresee')); const h=zone(st,'hand',d.p), t=d.t?st.cards[d.t]:h[Math.random()*h.length|0]; if(t&&t.own!==p&&['hand','sup','pro'].includes(t.z)){
@@ -697,7 +697,7 @@ const Engine = (() => {
   const hits=(st,c) => { const f=st.fight, at=c.z==='dun'?st.slots[c.s]?.id:null; let m=eff(st,c).m-(c.ex&&at!=='wall'?TIRED:0);
     if(at==='workshop'&&party(st,c.s,c.own).length===1) m+=2;
     if(f&&f.d===c.own&&c.id==='breaker') m-=3;
-    if(f&&f.a===c.own&&D(c).k.includes('Overrun')) m+=kx(c,'Overrun')*Math.max(0,side(st,f,f.d).length-3);
+    if(f&&f.a===c.own&&D(c).k.includes('Overrun')) m+=kx(c,'Overrun')*Math.max(0,side(st,f,f.d).length-2);
     if(f&&f.a===c.own&&c.z==='dun'&&c.l==='f') m+=party(st,c.s,c.own).filter(q=>q!==c&&q.id==='drummer').length;
     return Math.max(0,m) };
   const shared=(st,h) => new Set(guests(st,h).map(c=>c.own)).size>1;
@@ -746,7 +746,7 @@ const Engine = (() => {
     const were=[...side(st,f,f.a),...side(st,f,f.d)], cantors=were.filter(c=>c.id==='cantor').map(c=>[c,c.own]);
     sweep(st); st.fight=null;
     if(were.some(c=>!inPlay(c))) for(const [c,p] of cantors) if(inPlay(c)){ draw(st,p,1); say(st,`${name(st,p)} draws a card from ${D(c).n}.`) }
-    if(f.h==null) for(const p of [f.a,f.d]) for(const h of party(st,f.s,p).filter(c=>c.id==='mender')){ const w=party(st,f.s,p).sort((a,b)=>b.dmg-a.dmg)[0]; if(w.dmg&&heal(st,w,3)) say(st,`${D(h).n} heals ${D(w).n}.`) }
+    if(f.h==null) for(const p of [f.a,f.d]) for(const h of party(st,f.s,p).filter(c=>c.id==='mender')){ const w=party(st,f.s,p).sort((a,b)=>b.dmg-a.dmg)[0]; if(w.dmg&&heal(st,w,2)) say(st,`${D(h).n} heals ${D(w).n}.`) }
     were.filter(c=>c.id==='colossus'&&inPlay(c)).forEach(c=>heal(st,c,99));
     const da=side(st,f,f.a), dd=side(st,f,f.d);
     if(f.h!=null){ part(st,f.h); return sweep(st) }
@@ -842,7 +842,6 @@ const Engine = (() => {
       q.top=q.top.filter(u=>u!==c.u); q.n--; put(st,c,a.b?'bp':'hand'); say(st,a.b?`${name(st,p)} builds ${D(c).n} for free.`:`${name(st,p)} takes a card.`); looked(st) },
     offer(st,p,a,c){ const q=st.ask; if(q?.k!=='look'||q.p!==p||!q.fall||!c||c.own!==p||!isCre(c)||c.z!=='dun'||c.s!==q.s||c.ex) return 'Choose a creature that keeps the watch.'; q.fall=false; q.n=q.top.length; c.kill=true },
     vigil(st,p,a,c){ if(!canVigil(st,p,c)) return 'It cannot keep vigil right now.'; const t=st.stack.at(-1); c.ex=true; st.players[p].vigil=st.turnNo; say(st,`${D(c).n} keeps vigil: ${t.label} costs ${kx(c,'Vigil')} more.`); demand(st,t,D(c).n,kx(c,'Vigil')); settle(st) },
-    toss(st,p,a,c){ const q=st.ask; if(q?.k!=='toss'||q.p!==p||!c||c.own!==p||c.z!=='hand') return 'Choose a card from your hand.'; st.ask=null; put(st,c,'grave'); say(st,`${name(st,p)} discards ${D(c).n}.`); settle(st) },
     pass(st,p){ if(!st.stack.length) return; if(!st.passes.includes(p)) st.passes.push(p); if(st.solo) st.soloGo=true; settle(st) },
     askpay(st,p,a){ if(!st.ask||st.ask.p!==p||st.ask.k) return; const k=st.ask; st.ask=null; if(a.y&&pay(st,p,k.n)) say(st,`${name(st,p)} pays ${k.n} to keep ${k.label}.`); else cancelItem(st,k.i); st.passes=[]; settle(st) },
     save(st,p,a,c){ const q=st.ask; if(q?.k!=='save'||q.p!==p||!c||c.own!==p||!isCre(c)||c.z!=='dun'||c.s!==q.s||q.keep.includes(c.u)) return 'Choose one of your creatures there.';
@@ -939,7 +938,7 @@ const Engine = (() => {
   const AFTER=['play','hide','unhide','pack','rest','use','levy','encore','fuse','help','raid','home','attack'];
   function act(st,p,a){ if(!st||!a||!Object.hasOwn(acts,a.a)||!st.players[p]) return 'Unknown action.';
     if(st.winner!=null&&a.a!=='art') return 'The game is over.';
-    if((st.fight||st.ask)&&!['order','hit','askpay','save','back','take','offer','toss','dig','grow','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
+    if((st.fight||st.ask)&&!['order','hit','askpay','save','back','take','offer','dig','grow','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
     const top=st.stack[st.stack.length-1]; if(top&&top.by===p&&AFTER.includes(a.a)) return `${top.label} has not happened yet. ${st.solo?'Press “No answers, go on” first.':'Wait for your rivals first.'}`;
     const e=acts[a.a](st,p,a,typeof a.u==='string'&&Object.hasOwn(st.cards,a.u)?st.cards[a.u]:undefined); if(!e){ sweep(st); if(clash(st)) settle(st) } return e }
 
@@ -1010,7 +1009,7 @@ const Bot = (() => {
 
   /* ---- how good a position is ---- */
   const TRIAL={ // 0 to 1, for a party that holds the dungeon
-    peaks:(st,p,pt)=>sum(pt.map(c=>Engine.eff(st,c).b))/12,
+    peaks:(st,p,pt)=>sum(pt.map(c=>Engine.eff(st,c).b))/10,
     court:(st,p,pt)=>new Set(pt.map(c=>D(c).c)).size/3,
     barrow:(st,p)=>zone(st,'grave',p).filter(isCre).length/4,
     academy:(st,p)=>1-zone(st,'hand',p).length/6,
@@ -1099,7 +1098,6 @@ const Bot = (() => {
     const sup=zone(st,'sup',p).length, use=c=>D(c).c>sup+2?-D(c).c:D(c).c;
     if(q.k==='dig') return {a:'dig',u:q.top.map(u=>st.cards[u]).sort((a,b)=>use(b)-use(a))[0].u};
     if(q.k==='grow') return {a:'grow',u:zone(st,'grave',p).sort((a,b)=>isCre(a)-isCre(b)||use(a)-use(b))[0].u}; // creatures in the graveyard are worth more there
-    if(q.k==='toss') return {a:'toss',u:(l=>l.find(c=>D(c).c>zone(st,'sup',p).length+2)||l.at(-1))(zone(st,'hand',p).sort((a,b)=>D(b).c-D(a).c))?.u}; // what it can't pay for yet, else the smallest
     return {a:'askpay',y:1} }
   const worthy=(st,c)=>{ const e=Engine.eff(st,c); return e.m+e.w-c.dmg };
   /* what a card text leaves to the player: a note says which */
@@ -1451,7 +1449,7 @@ const dots3=(...l)=>l.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill=
 const MARK={hall:'<path d="M8 40L50 12L92 40ZM22 40V84M50 40V84M78 40V84M10 88H90"/>',dun:'<path d="M16 88V46A34 34 0 0 1 84 46V88ZM36 88V20M64 88V20M16 58H84"/>',full:dots3([50,20,11],[18,46,11],[82,46,11],[32,82,11],[68,82,11]),
 ex:'<path d="M8 38H68V80H8ZM54 38V80M54 16C74 14 88 26 89 46M79 37L89 48L98 36"/>',exd:'<path d="M14 28H86V74H14ZM69 28V74"/>',rdy:'<path d="M27 14H73V86H27ZM27 31H73"/>',play:'<path d="M26 50V10H74V50M50 34V88M30 68L50 88L70 68"/>',
   att:'<path d="M84 14V30L46 68L30 54L68 14ZM84 14L38 62M22 52L48 78M34 66L14 86"/>',die:'<path d="M24 66C8 48 16 12 50 12S92 48 76 66V84H24ZM42 84V72M58 84V72"/>'+dots3([36,46,8],[64,46,8]),live:'<path d="M50 86C18 62 12 46 12 34A19 19 0 0 1 50 28A19 19 0 0 1 88 34C88 46 82 62 50 86ZM32 48L46 60L68 36"/>'};
-const mark=k=>MARK[k]?`<svg class="mk ${k}" viewBox="0 0 100 100" role="img" aria-label="${SIGNS[k][0]}">${MARK[k]}</svg>`:`<b class="wd">${SIGNS[k][0]}</b>`;
+const mark=k=>MARK[k]?`<svg class="mk m-${k}" viewBox="0 0 100 100" role="img" aria-label="${SIGNS[k][0]}">${MARK[k]}</svg>`:`<b class="wd">${SIGNS[k][0]}</b>`;
 /* a card text with signs in it, the paragraphs of a card, and what its signs and keywords mean */
 const signed=t=>{ const w=Object.keys(SHORT).find(w=>t.startsWith(w+', ')||t.startsWith(w+': ')); return (w?SHORT[w].map(mark).join('\u00a0')+'<b class="wd">:</b> ':'')+(w?t.slice(w.length+2):t).replace(/full party/g,mark('full')).replace(/,? \b(ready|exhausted)\b/g,(_,x)=>'\u00a0'+mark(x==='ready'?'rdy':'exd')) };
 const lines=d=>{ const k=d.k.filter(k=>!d.x.includes(k+':')); return [...new Set(k.map(k=>d.kl[k]||''))].map(l=>signed((l?l+': ':'')+k.filter(k=>(d.kl[k]||'')===l).map(k=>`<b>${kwn(d,k)}.</b>`).join(' '))).concat(d.x?d.x.split('\n').map(t=>signed(gems(E(t)).replace(ABILITY,'<b>$&</b>').replace(/\bReturn \d/,'<b>$&</b>'))):[]) };
@@ -1964,7 +1962,6 @@ function ask(){ const q=V.ask;
     return paper(`<h2>The Long Watch</h2><p style="margin:0">Take ${q.n>1?`${q.n} of these cards`:'one of these cards'}. The rest go under your deck.</p>${tiles(l.flatMap(c=>[{c:c.u,l:`Take ${D(c).n}`,s:'Take',a:{a:'take',u:c.u}},...(D(c).s==='Blueprint'&&!full?[{c:c.u,l:`Build ${D(c).n} for free`,s:'Build for free',k:'gold',a:{a:'take',u:c.u,b:1}}]:[])]))}${q.fall&&party(q.s,V.me).some(c=>!c.ex)?`<b>Or kill a creature to take all ${l.length}</b>${tiles(party(q.s,V.me).filter(c=>!c.ex).map(c=>({c:c.u,l:`Kill ${named(D(c))[0]}`,s:'Kill',a:{a:'offer',u:c.u}})))}`:''}`) }
   if(q.k==='dig') return paper(`<h2>Sealed Workshop</h2><p style="margin:0">Take one of these cards. The rest go under your deck.</p>${tiles(q.top.map(u=>({c:u,l:`Take ${D(V.cards[u]).n}`,a:{a:'dig',u}})))}`);
   if(q.k==='grow') return paper(`<h2>Everwood Grove</h2><p style="margin:0">Choose ${q.n>1?'two cards':'one more card'} from your graveyard. ${q.n>1?'They become supplies':'It becomes a supply'}.</p>${tiles(zone('grave',V.me).map(c=>({c:c.u,l:D(c).n,a:{a:'grow',u:c.u}})))}`);
-  if(V.ask.k==='toss') return paper(`<h2>Tavern Improviser</h2><p style="margin:0">Discard a card from your hand.</p>${tiles(zone('hand',V.me).map(c=>({c:c.u,l:`Discard ${D(c).n}`,a:{a:'toss',u:c.u}})))}`);
   if(V.ask.k==='save') return paper(`<h2>Who returns?</h2><p style="margin:0">You complete a delve at ${E(dn(V.ask.s))}. ${V.ask.beds>1?`${V.ask.beds} creatures return`:'One creature returns'} to your hall as ${V.ask.beds>1?'they are':'it is'}, with gear, fused cards and wounds. The others retire.${V.ask.beds>1?' Choose the first.':''}</p>${tiles(party(V.ask.s,V.me).filter(c=>!V.ask.keep.includes(c.u)).map(c=>({c:c.u,l:`${named(D(c))[0]} returns`,s:on(c.u).length?`With ${on(c.u).map(x=>D(x).n).join(', ')}`:'',a:{a:'save',u:c.u}})))}`);
   if(q.k==='back') return paper(`<h2>Pay 1 to return?</h2><p style="margin:0">You complete a delve at ${E(dn(q.s))}. A creature with Return 1 can go to your hall exhausted, with its gear, fused cards and wounds, instead of retiring. You have ${V.players[V.me].readyN} ready ${V.players[V.me].readyN===1?'supply':'supplies'}.</p>${tiles(q.who.map(u=>({c:u,l:`Pay 1: ${named(D(V.cards[u]))[0]} returns`,s:`Pay 1, with ${on(u).map(x=>D(x).n).join(', ')}`,a:{a:'back',u}})))}<div class="opts">${btn(q.who.length>1?'Let them retire':'Let it retire',{a:'back'})}</div>`);
   return paper(`<h2>Pay ${V.ask.n}?</h2><p style="margin:0">${E(V.ask.src||'Empty Hands')} cancels ${E(V.ask.label)} unless you pay ${V.ask.n}.</p><div class="opts">${btn(`Pay ${V.ask.n}`,{a:'askpay',y:1},'go')}${btn('Let it be cancelled',{a:'askpay',y:0})}</div>`) }
