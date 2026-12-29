@@ -13,6 +13,8 @@ A trading card game about rival guilds, for 2 to 4 players. This is the online t
 
 The solo game: try the four starter decks, keep one, win monster cores against the computer, open packs, collect cards and build your own decks. You can bring those decks to a room, too. The guild is saved in the browser, and **Cards**, **Back up your guild** gives you a text to move it to another device.
 
+Whoever beats a rival guild once can face its guildmaster in a **boss battle**. A boss bends the rules and joins your guild when you win. Their texts are in `BOSSES`, what they do is in `BOSS`.
+
 Prices, rewards, pack contents and the rules for building a deck are at the top of `Guild` in `index.html`.
 
 ## Working on it

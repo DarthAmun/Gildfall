@@ -236,6 +236,10 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .bar2{position:sticky;bottom:0;z-index:3;margin:0 -16px;padding:9px 16px calc(9px + env(safe-area-inset-bottom));background:var(--deep);border-top:2px solid var(--gold);display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;font-size:15px;line-height:1.2}.bar2 .f{font-size:26px}.curve{display:flex;gap:4px;align-items:flex-end;height:44px}.curve i{width:17px;font-style:normal;font-size:11px;line-height:12px;text-align:center;color:var(--soft);display:grid}.curve i::before{content:'';height:var(--h);background:var(--foil);border-radius:3px 3px 0 0}
 .foil{--w:min(150px,38vw);position:relative;width:var(--w);aspect-ratio:5/7;margin:16px auto 8px;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 42%,var(--pc),var(--pd) 80%);box-shadow:0 0 0 1px #5a3a0c,0 0 0 4px #dba94a,0 0 0 5px #5a3a0c,0 6px 14px #0008;color:#f8dc8c}.foil .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}.foil::before,.foil::after{content:'';position:absolute;left:0;right:0;height:13px;z-index:1;background:repeating-linear-gradient(90deg,#f8e3a1 0 3px,#a8741d 3px 6px)}.foil::before{top:0}.foil::after{bottom:0}.foil .sg2{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:10px}.foil .ic{width:38px;height:38px;padding:7px;border-radius:50%;background:#1a0f20d0;box-shadow:0 0 0 2px #dba94a}
 .earn{border:2px solid #a8741d;border-radius:12px;background:#fff8e4a0;padding:8px 12px;display:grid;gap:4px;font-weight:700}.earn .cores{font-size:25px;color:var(--pd)}textarea{width:100%;min-height:110px;font:14px/1.3 monospace;border-radius:10px;border:1px solid #a8741d;background:#fffaeb;color:var(--cink);padding:9px}
+/* boss battles */
+.bossy .gh .hot{padding:2px 7px;font-size:14px}.bossy .gh h3{flex:none}
+.boss h2::first-letter{color:var(--pc)}.over .bn{font-size:27px;color:#96280f}.boss .sheet{box-shadow:0 0 80px #ff5a3490}.boss .score span{font-size:16px}.boss .ovp{height:clamp(140px,26dvh,230px)}.guild.bossy{border-color:#c0452a;background:linear-gradient(100deg,#4a130c,var(--deep) 60%)}
+.hail.rage{inset:16% 0 auto;display:grid;justify-items:center;gap:6px;background:linear-gradient(#0000,#5a0f06f2 18%,#5a0f06f2 82%,#0000);color:#ffe7c9;animation-duration:3.6s}.hail.rage .f{color:#ffe7a6}.rp{position:relative;width:min(300px,76vw);height:170px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #dba94a,0 0 60px 12px #ff5a34;animation:shake .13s linear 7}
 /* opening a pack */
 .show{position:fixed;inset:0;z-index:15;overflow:hidden;background:radial-gradient(circle at 50% 46%,#3a2433 0,#140d1a 62%,#0b070f);display:grid;place-items:center;align-content:center;gap:14px;user-select:none;-webkit-user-select:none;animation:fadein .35s}.show[hidden],.show [hidden]{display:none!important}@keyframes fadein{from{opacity:0}}
 .show canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}.topr{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:8px;z-index:5}
@@ -452,7 +456,16 @@ const PICS = {avenor:'35% 20%', corvane:'50% 30%', peaks:'50% 32%', academy:'50%
   infirmary:'50% 60%', crown:'50% 20%', lab:'50% 40%', walls:'50% 40%', dagger:'50% 55%',
   wall:'50% 0%', workshop:'50% 35%', fair:'50% 15%', everwood:'50% 70%'};
 const GOAL = 6;
-if (typeof module !== 'undefined') module.exports = {CARDS,KEYWORDS,WHEN,DECKS,DUNGEONS,PICS,GOAL};
+/* Boss battles of your guild: a guildmaster who bends the rules. n name, turn and rage: what the player reads. What they do is BOSS in the rules.
+   'rage' happens once, when the boss's turn starts and a rival has RAGE prestige. */
+const RAGE = 3;
+const BOSSES = {
+  avenor: {n:'The Gate That Never Falls', turn:'When every fourth turn of his starts, a Gate Recruit joins his hall. It arrives exhausted.', rage:'Heal all damage from his creatures. A Shieldbearer joins his hall. It arrives ready.', cry:'The gate holds!'},
+  corvane: {n:'The Finished Work', turn:'When his turn starts, a Willing Vessel is fused under his strongest creature.', rage:'A Willing Vessel is fused under each of his creatures.', cry:'It lives!'},
+  maerith: {n:'The Court of the Dead', turn:'When her turn starts, your top card goes to your graveyard.', rage:'She raises the strongest creature from any graveyard. It arrives ready.', cry:'Rise!'},
+  virelai: {n:'The Spring Without End', turn:'When her turn starts, heal 1 damage from each of her creatures.', rage:'Up to 2 creatures return from her graveyard to her hall. They arrive exhausted.', cry:'Encore!'}
+};
+if (typeof module !== 'undefined') module.exports = {CARDS,KEYWORDS,WHEN,DECKS,DUNGEONS,PICS,GOAL,BOSSES};
 </script>
 <!-- RULES -->
 <script>
@@ -478,7 +491,7 @@ const Engine = (() => {
       fight:null,ask:null,again:null,winner:null,log:[],li:0,o:1,art:art||{}};
     players.forEach((pl,p)=>{
       const dk = pl.own ? {gm:pl.deck,list:pl.own.list,dungeons:pl.own.dungeons} : DECKS[pl.deck]; // own: a deck from the deck builder
-      st.players.push({name:pl.name,deck:pl.deck,prestige:0,claimed:[],tax:0,path:null,fused:0,disc:0,packs:0,gmUsed:false,types:[]});
+      st.players.push({name:pl.name,deck:pl.deck,prestige:0,claimed:[],tax:0,path:null,fused:0,disc:0,packs:0,gmUsed:false,types:[],...(pl.boss&&Object.hasOwn(BOSS,pl.boss)&&{boss:pl.boss})});
       const ids=[]; for(const [id,n] of Object.entries(dk.list)) for(let i=0;i<n;i++) ids.push(id);
       shuffle(ids).forEach(id=>add(st,id,p,'deck'));
       add(st,dk.gm,p,'guild'); const mine=shuffle([...dk.dungeons]); st.slots.push({id:mine[0],by:p,holder:null}); // one of the three, drawn blind, stays for the whole match
@@ -754,6 +767,19 @@ const Engine = (() => {
     if(st.dry<2){ st.big={i:++st.li,t:'Every deck is empty',s:'If nobody delves in this round, the most prestige wins.'}; say(st,'Every deck is empty. If nobody delves in this round, the most prestige wins.'); return false }
     st.winner=st.players.map((x,q)=>q).sort((a,b)=>st.players[b].prestige-st.players[a].prestige||(st.players[b].delved||0)-(st.players[a].delved||0))[0];
     say(st,`Every deck is empty and two rounds passed without a delve. ${name(st,st.winner)} wins with ${st.players[st.winner].prestige} prestige.`); return true }
+  /* What a boss does (texts in BOSSES): turn(st,p,n) when their turn starts, n counts their turns, and rage(st,p) once */
+  const troop=(st,p)=>all(st).filter(c=>c.own===p&&inPlay(c)), strongest=l=>[...l].sort((a,b)=>D(b).m+D(b).w-D(a).m-D(a).w)[0];
+  const recruitTo=(st,p,id,ready)=>{ add(st,id,p,'hall'); const c=Object.values(st.cards).at(-1); c.ex=!ready; say(st,`${D(c).n} joins ${name(st,p)}’s hall.`) };
+  const vessel=(st,p,c)=>{ add(st,'vessel',p,'on'); Object.values(st.cards).at(-1).on=c.u; say(st,`A Willing Vessel is fused under ${name(st,p)}’s ${D(c).n}.`) };
+  const BOSS={
+    avenor:{turn(st,p,n){ if(n%4===0) recruitTo(st,p,'recruit') }, rage(st,p){ troop(st,p).forEach(c=>heal(st,c,99,true)); recruitTo(st,p,'shield',1) }},
+    corvane:{turn(st,p){ const c=[...troop(st,p)].sort((a,b)=>eff(st,b).m-eff(st,a).m)[0]; if(c) vessel(st,p,c) }, rage(st,p){ troop(st,p).forEach(c=>vessel(st,p,c)) }},
+    maerith:{turn(st,p){ st.players.forEach((_,q)=>q!==p&&mill(st,q,1)) }, rage(st,p){ const c=strongest(all(st).filter(c=>c.z==='grave'&&isCre(c))); if(!c) return; const o=c.own; c.own=p; put(st,c,'hall'); if(o!==p) c.org=o; say(st,`${name(st,p)} raises ${D(c).n}.`) }},
+    virelai:{turn(st,p){ troop(st,p).forEach(c=>c.dmg&&heal(st,c,1,true)) }, rage(st,p){ for(let i=0;i<2;i++){ const c=strongest(zone(st,'grave',p).filter(isCre)); if(!c) return; put(st,c,'hall'); c.ex=true; say(st,`${D(c).n} returns to ${name(st,p)}’s hall.`) } }}
+  };
+  function bossTurn(st,p){ const pl=st.players[p], b=BOSS[pl.boss]; if(!b) return; pl.bossN=(pl.bossN||0)+1;
+    if(!pl.raged&&st.players.some((x,q)=>q!==p&&x.prestige>=RAGE)){ pl.raged=true; say(st,`${name(st,p)} rages: ${BOSSES[pl.boss].cry}`); st.big={i:++st.li,t:`${name(st,p)}: ${BOSSES[pl.boss].cry}`,s:BOSSES[pl.boss].rage,p,rage:pl.boss}; b.rage(st,p) }
+    b.turn(st,p,pl.bossN) }
   function nextTurn(st){
     for(const c of all(st)) c.tm=0; st.players.forEach(x=>x.types=[]);
     st.turn=(st.turn+1)%st.players.length; st.turnNo++; st.again=null;
@@ -762,7 +788,7 @@ const Engine = (() => {
       st.claimedNow=false; st.round++ }
     const p=st.turn, pl=st.players[p]; Object.assign(pl,{fused:0,disc:0,packs:0,gmUsed:false,sight:0}); delete pl.note;
     for(const c of all(st)) if(c.own===p){ if(c.sub) delete c.sub; else c.ex=false }
-    say(st,`${name(st,p)}’s turn.`);
+    say(st,`${name(st,p)}’s turn.`); bossTurn(st,p);
     const homes=zone(st,'bp',p); let warm=homes.filter(k=>k.id==='kitchen').length*homes.length;
     for(;warm>0&&!warded(st,p);warm--){ const c=all(st).filter(c=>c.own===p&&inPlay(c)&&c.dmg&&!(c.z==='dun'&&st.slots[c.s]?.id==='barrow')).sort((a,b)=>b.dmg-a.dmg)[0]; if(!c) break; heal(st,c,1); say(st,`Hearthfire Kitchen heals ${D(c).n}.`) }
     for(const c of all(st)) if(c.id==='toll'&&c.z==='dun'&&st.slots[c.s]?.holder===p){ topSupply(st,p,1); say(st,`${name(st,p)} gains a supply from the Toll Gate.`) }
@@ -1146,11 +1172,11 @@ const Guild = (() => {
   const SIZE=40, MAX=3, SITES=3;   // a deck: cards, copies of one card, dungeons
   const ALLIES=0;                  // cards from outside the guildmaster's principles, never from their opposites. 0 = none, Amon's choice
   const OPPOSITE={Loyalty:'Dominion',Wisdom:'Deceit',Inspiration:'Obsession',Renewal:'Decay'}; Object.entries(OPPOSITE).forEach(([a,b])=>OPPOSITE[b]=a);
-  const WIN={easy:60,medium:100,hard:150}, LOSS=10;   // cores for a win, and for each prestige you had in a defeat (at least one)
+  const WIN={easy:60,medium:100,hard:150,boss:200}, LOSS=10;   // cores for a win, and for each prestige you had in a defeat (at least one)
   const PRICE={mixed:100,guild:150};                  // cores for a pack
   const SLOTS=[{Common:1},{Common:1},{Common:1},{Uncommon:1},{Uncommon:.5,Rare:.38,Legendary:.12}]; // the five cards of a pack
   const SPARE={Common:5,Uncommon:10,Rare:25,Legendary:60}, KNOWN=200; // cores for a card you can't use a further copy of, and for a guildmaster you already have
-  const PRIZES=['easy','medium','hard'];  // the first win against a rival guild on each level, see pay(). A boss fight could take over the last one
+  const PRIZES=['easy','medium','hard','boss'];  // the first win against a rival guild on each level and in its boss battle, see pay()
   const own=(o,k)=>Object.hasOwn(o,k), num=(x,m=1e9)=>Number.isFinite(+x)?Math.max(0,Math.min(m,Math.floor(+x))):0, sum=l=>Object.values(l).reduce((a,b)=>a+b,0);
   const code=gm=>CARDS[gm].p.split(' + '), isGm=id=>CARDS[id]?.t==='Guildmaster', most=id=>isGm(id)?1:MAX;
   /* 1: the card fits the guildmaster's principles, 2: it is an ally, 0: it may not be in the deck */
@@ -1192,17 +1218,18 @@ const Guild = (() => {
   /* after a match. key: the match, so that it pays only once */
   function pay(g,{key,won,prestige,rival,level}){ if(g.paid===key) return null; g.paid=key; g[won?'won':'lost']++;
     const r={won,cores:won?WIN[level]:LOSS*Math.max(1,prestige),gifts:[]}; g.cores+=r.cores;
-    if(won&&rival!==g.start) for(const l of PRIZES.slice(0,PRIZES.indexOf(level)+1)){ const b=g.beat[rival]??=[]; if(b.includes(l)) continue; b.push(l);
+    if(won&&rival!==g.start) for(const l of level==='boss'?['boss']:PRIZES.slice(0,PRIZES.indexOf(level)+1)){ const b=g.beat[rival]??=[]; if(b.includes(l)) continue; b.push(l);
       if(l==='easy'){ const ids=DECKS[rival].dungeons.filter(d=>!g.dungeons.includes(d)); g.dungeons.push(...ids); r.gifts.push({k:'dungeons',ids}) }
-      if(l==='medium'){ g.free.push(rival); r.gifts.push({k:'pack',id:rival}) }
-      if(l==='hard'){ const known=g.gms.includes(rival); if(known) g.cores+=KNOWN; else g.gms.push(rival); for(const id in DECKS[rival].list) gain(g,id); // and one copy of each card in their deck
+      if(l==='medium'||l==='hard'){ g.free.push(rival); r.gifts.push({k:'pack',id:rival}) }
+      if(l==='boss'){ const known=g.gms.includes(rival); if(known) g.cores+=KNOWN; else g.gms.push(rival); for(const id in DECKS[rival].list) gain(g,id); // and one copy of each card in their deck
         r.gifts.push({k:'gm',id:rival,back:known?KNOWN:0}) } }
     return r }
   /* fills a deck up with cards you own: the guildmaster's own principles first */
   function fill(g,d){ const mix=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
     for(const f of [1,2]) for(let k=0;k<MAX;k++) for(const id of mix(Object.keys(g.cards))) if(fits(d.gm,id)===f&&sum(d.list)<SIZE&&(d.list[id]||0)<Math.min(MAX,g.cards[id])&&(f===1||allies(d)<ALLIES)) d.list[id]=(d.list[id]||0)+1;
     for(const s of [...DECKS[d.gm].dungeons,...g.dungeons]) if(d.dungeons.length<SITES&&g.dungeons.includes(s)&&!d.dungeons.includes(s)) d.dungeons.push(s) }
-  return {SIZE,MAX,SITES,ALLIES,WIN,LOSS,PRICE,PRIZES,SLOTS,OPPOSITE,code,fits,allies,wrong,tidy,guest,clean,found,has,most,inPack,open,price,buy,pay,fill,nid,sum};
+  const dares=(g,k)=>k!==g.start&&!!g.beat[k]?.length; // a boss fights whoever has beaten their guild once
+  return {dares,SIZE,MAX,SITES,ALLIES,WIN,LOSS,PRICE,PRIZES,SLOTS,OPPOSITE,code,fits,allies,wrong,tidy,guest,clean,found,has,most,inPack,open,price,buy,pay,fill,nid,sum};
 })();
 if (typeof module !== 'undefined') module.exports = Guild;
 </script>
@@ -1234,7 +1261,7 @@ const Net = (() => {
   function host(me, saved, solo, bot){
     if(saved?.bot) bot=saved.bot;
     H={code:saved?.code||code(),seats:saved?.seats||[{name:str(me.name,18)||'Host',deck:okDeck(me.deck),own:okOwn(me),tok:'host'}],st:saved?.st||null,undo:[],conns:{},solo,bot,since:0,held:{},skip:{},steps:0,plan:[],fails:0};
-    if(bot){ if(H.st) return push(); H.seats.push({name:bot.name||'Computer',deck:okDeck(bot.deck),tok:'bot'}); start(); return }
+    if(bot){ if(H.st) return push(); H.seats.push({boss:bot.boss,name:bot.name||'Computer',deck:okDeck(bot.deck),tok:'bot'}); start(); return }
     if(solo){ H.seats[0].name='Side one'; H.seats.push({name:'Side two',deck:Object.keys(DECKS).filter(d=>d!==me.deck)[Math.random()*(Object.keys(DECKS).length-1)|0],tok:'solo'}); start(); return }
     open(); push() }
   function open(){ if(!H||H.solo||H.bot) return;
@@ -1535,7 +1562,7 @@ const tile=x=>{ const c=V.cards[x.c]; if(!c&&(x.g==null||!V.slots[x.g])) return 
   return `<div class="pk ${c?'':'wide2'}"><button class="pkb ${x.k||''}" data-a='${E(JSON.stringify(x.a))}' aria-label="${E(x.l)}">${c?still(c,{foe:inPlay(c)&&c.own!==V.me}):site(V.slots[x.g].id)}${cap?`<span class="cap">${cap}</span>`:''}</button>${c&&!c.hid?`<button class="eye" data-a='${E(JSON.stringify({x:'read',u:c.u,go:x.a}))}' aria-label="Read ${E(D(c).n)}">i</button>`:''}</div>` };
 const tiles=o=>{ const plain=o.filter(x=>!x.c&&x.g==null), pics=o.filter(x=>x.c||x.g!=null); return `${plain.length?`<div class="opts">${plain.map(x=>btn(x.l,x.a,x.k||'')).join('')}</div>`:''}${pics.length?`<div class="pks">${pics.map(tile).join('')}</div>`:''}` };
 const thumb=c=>c&&!c.hid?`<span class="th" style="${col(c)}">${art(c)}</span>`:'';
-function hailing(){ const h=hail; return !h?'':h.ids?.length?`<div class="hail big" role="status"><div class="hs">${h.ids.map(site).join('')}</div><div class="f">${E(h.t)}</div>${E(h.s)}${h.ids.map(id=>`<div class="lt"><b>Loot</b> ${E(DUNGEONS[id].loot)}</div>`).join('')}</div>`:`<div class="hail ${h.sm?'sm':''}" role="status">${rise(DOOR)}<div class="f">${E(h.t)}</div>${E(h.s||'')}</div>` }
+function hailing(){ const h=hail; return !h?'':h.rage?`<div class="hail rage" role="status"><div class="rp">${art({id:h.rage},1)}</div><div class="f">${E(h.t)}</div>${E(h.s)}</div>`:h.ids?.length?`<div class="hail big" role="status"><div class="hs">${h.ids.map(site).join('')}</div><div class="f">${E(h.t)}</div>${E(h.s)}${h.ids.map(id=>`<div class="lt"><b>Loot</b> ${E(DUNGEONS[id].loot)}</div>`).join('')}</div>`:`<div class="hail ${h.sm?'sm':''}" role="status">${rise(DOOR)}<div class="f">${E(h.t)}</div>${E(h.s||'')}</div>` }
 function render(){ if(drag?.on){ late=true; return } late=false; const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
   const f=document.activeElement, fid=f?.id, fu=f?.dataset?.u, fv=f?.tagName==='INPUT'?f.value:null;
   $.innerHTML=(V?table():L?lobby():B?gallery():M?hall():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me&&!S?ask():'')+hailing()+flash+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
@@ -1608,13 +1635,13 @@ function founding(){ const t=Net.store.get('tried')||{}, b=ongoing('trial');
   <p>Pick the guildmaster you want to start with. You can try each deck in a match against the Easy computer first. The one you choose is yours to keep, and you can win the others later.</p>
   <label style="max-width:340px">Your name<input id="name" maxlength="18" autocomplete="nickname" value="${E(me.name)}"></label>${b?`<div>${btn(`Continue trying ${first(b.bot.trial)}`,{x:'contbot'},'go')}</div>`:''}
   <div class="tiles">${Object.entries(DECKS).map(([k,d])=>`<div class="deck" style="${col({id:d.gm})}">${banner(d.gm,t[k]?`<span class="on">${t[k]==='won'?'Tried and won':'Tried'}</span>`:'')}<span class="soft">${E(d.how)}</span><div class="row">${btn('Try it',{x:'trial',k})}${btn('Choose',{x:'choose',k},'go')}</div><div class="row">${btn('See the cards',{x:'seedeck',k},'sm')}</div></div>`).join('')}</div></main>` }
-const PRIZE={easy:k=>`${DECKS[k].dungeons.length} dungeons`,medium:()=>'A free pack of this guild',hard:k=>`${first(k)} joins you, with 1 of each card`};
+const PRIZE={easy:k=>`${DECKS[k].dungeons.length} dungeons`,medium:()=>'A free pack of this guild',hard:()=>'Another free pack',boss:k=>`${first(k)} joins you, with 1 of each card`};
 function rivals(){ const d=mydeck(g.cur), bad=d?Guild.wrong(d,g):['Build a deck first'], b=ongoing('guild'), ok=playable();
-  return `${b?`<div>${btn(`Continue against ${first(b.seats[1].deck)} (${Bot.LEVELS[b.bot.level].n})`,{x:'contbot'},'go')}</div>`:''}
+  return `${b?`<div>${btn(`Continue against ${first(b.seats[1].deck)} (${b.bot.boss?'boss battle':Bot.LEVELS[b.bot.level].n})`,{x:'contbot'},'go')}</div>`:''}
   <section><h2 class="pl">Your deck</h2><div class="row">${ok.map(x=>btn(x.n,{x:'usedeck',id:x.id},x.id===g.cur?'go':'',`id="use-${x.id}" aria-pressed="${x.id===g.cur}"`)).join('')}${btn(d?'Change it':'Build a deck',d?{x:'go2',h:'#my-guild/deck-'+d.id}:{x:'go2',h:'#my-guild/decks'})}</div>${bad.length?`<p class="bad" style="color:var(--hot)">${E(d?`${d.n}: ${bad.join(', ')}.`:'You have no deck yet.')}</p>`:''}</section>
   <section><h2 class="pl">Rival guilds</h2><div class="row" role="group" aria-label="Difficulty">${Object.entries(Bot.LEVELS).map(([k,l])=>btn(l.n,{x:'lvl',k},me.level===k?'go':'',`id="lvl-${k}" aria-pressed="${me.level===k}"`)).join('')}<span>A win pays ${cores(Guild.WIN[me.level])}, a defeat ${cores(Guild.LOSS)} for each prestige you had.</span></div>
-  <div class="tiles">${Object.keys(DECKS).map(k=>`<div class="deck" style="${col({id:k})}">${banner(k)}${k===g.start?`<span class="soft">Your starter deck, a match for cores only.</span>`:`<ul class="pz" aria-label="Prizes for your first win">${Guild.PRIZES.map(l=>{ const on=!!g.beat[k]?.includes(l); return `<li class="${on?'got':''}">${tick(on)}<b>${Bot.LEVELS[l].n}</b><span>${E(PRIZE[l](k))}${on?', won':''}</span></li>` }).join('')}</ul>`}<div class="row">${btn(`Play ${first(k)}`,{x:'duel',k},'go',bad.length?'disabled':'')}</div></div>`).join('')}</div>
-  <p class="soft">Your first win on a level pays its prize, and those of the levels below. ${g.won+g.lost?`So far: ${g.won} won, ${g.lost} lost.`:''}</p></section>` }
+  <div class="tiles">${Object.keys(DECKS).map(k=>`<div class="deck" style="${col({id:k})}">${banner(k)}${k===g.start?`<span class="soft">Your starter deck, a match for cores only.</span>`:`<ul class="pz" aria-label="Prizes for your first win">${Guild.PRIZES.map(l=>{ const on=!!g.beat[k]?.includes(l); return `<li class="${on?'got':''}">${tick(on)}<b>${Bot.LEVELS[l]?.n||'Boss'}</b><span>${E(PRIZE[l](k))}${on?', won':''}</span></li>` }).join('')}</ul>`}<div class="row">${btn(`Play ${first(k)}`,{x:'duel',k},'go',bad.length?'disabled':'')}${Guild.dares(g,k)?btn('Boss battle',{x:'dare',k},'hot',bad.length?'disabled':''):''}</div>${k!==g.start&&!Guild.dares(g,k)?`<span class="soft">Win once to face ${first(k)} as a boss</span>`:''}</div>`).join('')}</div>
+  <p class="soft">Your first win on a level pays its prize, and those of the levels below. A boss bends the rules and pays ${Guild.WIN.boss} cores. ${g.won+g.lost?`So far: ${g.won} won, ${g.lost} lost.`:''}</p></section>` }
 /* a card or dungeon in a grid of the guild pages, with whatever stands below it */
 const spec=(id,below,k='')=>`<div class="${k}">${plain(`aria-label="${E(DUNGEONS[id]?.n||CARDS[id].n)}">`,{x:'peek',id})}${DUNGEONS[id]?`<span class="${id}">${site(id)}</span>`:still(bare(id))}</button>${below}</div>`;
 const grid=(t,l,f,wd,note='')=>l.length?`<section><h2>${t}${note?` <small>${note}</small>`:''}</h2><div class="gal ${wd?'wd':''}">${l.map(f).join('')}</div></section>`:'';
@@ -1629,7 +1656,7 @@ function album(){ const ids=Object.keys(CARDS).filter(id=>!sift||paths(id).inclu
   <div class="row">${btn('Back up your guild',{x:'backup'},'sm')}</div>` }
 function shelf(){ return `<div class="tiles">${g.decks.map(d=>{ const w=Guild.wrong(d,g); return `<div class="deck ${d.id===g.cur?'now':''}" style="${col({id:d.gm})}"><span class="ar">${art({id:d.gm},1)}${rise(CARDS[d.gm].p.split(' ')[0])}<span class="gl"></span></span>${d.id===g.cur?'<span class="on">In use</span>':''}<b class="f">${E(d.n)}</b><span class="pa">${CARDS[d.gm].p.split(' + ').map(sign).join('')}${E(first(d.gm))}</span><span class="${w.length?'bad':'ok'}">${w.length?E(w[0]):'Ready to play'}</span>
   <div class="row">${btn('Edit',{x:'go2',h:'#my-guild/deck-'+d.id},'','aria-label="Edit '+E(d.n)+'"')}${d.id===g.cur||w.length?'':btn('Use',{x:'usedeck',id:d.id},'go')}${btn('Copy',{x:'copydeck',id:d.id})}${btn('Delete',{x:'dropdeck',id:d.id})}</div></div>` }).join('')}</div>
-  <section><h2 class="pl">New deck</h2><p>Who leads it?</p><div class="row">${g.gms.map(k=>btn(first(k),{x:'newdeck',k})).join('')}</div>${g.gms.length<Object.keys(DECKS).length?'<p class="soft">Beat a rival guild on Hard and its guildmaster joins you. They can also be in packs.</p>':''}</section>` }
+  <section><h2 class="pl">New deck</h2><p>Who leads it?</p><div class="row">${g.gms.map(k=>btn(first(k),{x:'newdeck',k})).join('')}</div>${g.gms.length<Object.keys(DECKS).length?'<p class="soft">Win a boss battle and that guildmaster joins you. They can also be in packs.</p>':''}</section>` }
 /* the deck builder */
 function bench(d){ const c=Guild.code(d.gm), n=Guild.sum(d.list), al=Guild.allies(d), w=Guild.wrong(d,g), own=Object.keys(g.cards).filter(id=>(Guild.fits(d.gm,id)||d.list[id])&&(!sift2||(sift2==='in'?d.list[id]:paths(id).includes(sift2)))).sort(byCost), of=f=>own.filter(id=>Guild.fits(d.gm,id)===f);
   const cell=id=>{ const k=d.list[id]||0; return spec(id,`<div class="stp">${btn('−',{x:'put',id,n:-1},'',`id="m-${id}" aria-label="Remove one ${E(CARDS[id].n)}" ${k?'':'disabled'}`)}<span aria-label="${k} in the deck, you own ${g.cards[id]}">${k}<small class="soft">/${g.cards[id]}</small></span>${btn('+',{x:'put',id,n:1},'',`id="p-${id}" aria-label="Add one ${E(CARDS[id].n)}" ${k<g.cards[id]?'':'disabled'}`)}</div>`,k?'inn':'') };
@@ -1653,6 +1680,9 @@ function shop(){ const pc=x=>Math.round(x*100), last=Guild.SLOTS.at(-1);
 /* menus of the guild pages */
 const HALL={
   found:()=>paper(`<h2>${E(first(S.d))} it is?</h2><p style="margin:0;text-align:center">You start with ${E(first(S.d))}’s ${Guild.SIZE} cards, ${DECKS[S.d].dungeons.length} dungeons and one free pack.</p>${btn('Found my guild',{x:'found',k:S.d},'go')}${btn('Not yet',{x:'close'})}`),
+  dare:()=>{ const k=S.d, b=BOSSES[k]; return `<div class="veil over boss" ${V?'data-close="1"':''}><div class="sheet paper" role="dialog" aria-modal="true" data-k="sheet"><div class="ovp" style="${col({id:k})}">${art({id:k},1)}${corners}${rise(CARDS[k].p.split(' ')[0])}<span class="gl"></span></div>
+    <p class="who">Boss battle</p><h2>${E(first(k))}</h2><p class="f bn">${E(b.n)}</p><div class="score"><div><b>All match long</b><span>${E(b.turn)}</span></div><div><b>Once you have ${RAGE} prestige</b><span>${E(b.rage)}</span></div></div>
+    ${V?btn('Close',{x:'close'}):`<p class="soft">${g.beat[k]?.includes('boss')?'You have won this battle before. ':`Win, and ${E(first(k))} joins your guild. `}A win pays ${Guild.WIN.boss} cores.</p><div class="opts duo2">${btn('Fight',{x:'duel',k,boss:1},'hot')}${btn('Not yet',{x:'close'})}</div>`}</div></div>` },
   peek:()=>{ const id=S.id, n=CARDS[id]&&g?Guild.has(g,id):0; return wrap(`${DUNGEONS[id]?siteWrit(id):writ({id})+how({id})}${CARDS[id]?`<p class="soft use">${CARDS[id].q}${g?Guild.most(id)>1?`, you own ${n}`:n?', yours':', not yours yet':''}</p>`:''}${btn('Close',{x:'close'})}`,'leaf') },
   drop:()=>paper(`<h2>Delete this deck?</h2><p style="margin:0;text-align:center">${E(mydeck(S.id)?.n)} is gone for good. You keep all of its cards.</p>${btn('Delete it',{x:'dropdeck',id:S.id,yes:1},'hot')}${btn('Keep it',{x:'close'})}`),
   rename:()=>paper(`<h2>Name of the deck</h2><input id="dn" maxlength="28" value="${E(mydeck(M?.id)?.n)}" aria-label="Name of the deck">${btn('Save',{x:'rename',yes:1},'go')}${btn('Close',{x:'close'})}`),
@@ -1663,7 +1693,7 @@ function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h
   return { guild(){N();to('#my-guild')}, go2(){to(a.h)}, seedeck(){ Object.assign(only,{deck:a.k,path:'',type:''}); to('#gallery') },
     lvl(){me.level=a.k;Net.store.set('me',me);render()}, sift(){ if(a.k==='sift') sift=a.v; else sift2=a.v; render() },
     trial(){ const l=Object.keys(DECKS).filter(k=>k!==a.k), k=l[Math.random()*l.length|0]; table(null,a.k,{level:'easy',deck:k,trial:a.k,name:first(k)}) },
-    duel(){ const x=mydeck(g.cur); if(!x||Guild.wrong(x,g).length) return say('Your deck is not ready yet.'); table(x,x.gm,{level:me.level,deck:a.k,guild:1,name:first(a.k)}) },
+    dare(){ S={k:'dare',d:a.k}; render() }, duel(){ const x=mydeck(g.cur); if(a.boss&&!Guild.dares(g,a.k)) return; if(!x||Guild.wrong(x,g).length) return say('Your deck is not ready yet.'); table(x,x.gm,{level:a.boss?'medium':me.level,deck:a.k,guild:1,name:first(a.k),...(a.boss&&{boss:a.k})}) },
     choose(){ if(V){ Net.leave(); anew(); L=null; status=''; if(!M) visit('#my-guild') } else N(); if(g) return render(); S={k:'found',d:a.k}; render() },
     found(){ if(g) return; g=Guild.found(a.k); g.free.push('mixed'); keep(); to('#my-guild/packs'); confetti(false) },
     peek(){ S={k:'peek',id:a.id}; render() }, usedeck(){ g.cur=a.id; save() },
@@ -1683,7 +1713,7 @@ function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h
 /* what a match against the computer brought: once per match, known by your own guildmaster card */
 function earn(){ prize=null; if(!L?.bot) return; const won=V.winner===V.me, key=Object.values(V.cards).find(c=>c.own===V.me&&!c.hid&&D(c).t==='Guildmaster')?.u;
   if(L.bot.trial){ const t=Net.store.get('tried')||{}; if(t[L.bot.trial]!=='won') t[L.bot.trial]=won?'won':'lost'; Net.store.set('tried',t) }
-  if(L.bot.guild&&g&&key){ prize=Guild.pay(g,{key,won,prestige:V.players[V.me].prestige,rival:V.players[1-V.me].deck,level:L.bot.level}); if(prize) keep() } }
+  if(L.bot.guild&&g&&key){ prize=Guild.pay(g,{key,won,prestige:V.players[V.me].prestige,rival:V.players[1-V.me].deck,level:L.bot.boss?'boss':L.bot.level}); if(prize) keep() } }
 const GIFT={dungeons:x=>x.ids.length?`New for your decks: ${x.ids.map(id=>DUNGEONS[id].n).join(', ')}`:'You already knew all of its dungeons',pack:x=>`A free pack: ${packName(x.id)}`,gm:x=>x.back?`${first(x.id)} is already yours, so ${x.back} cores more, and 1 of each card in their deck`:`${CARDS[x.id].n} joins your guild, with 1 of each card in their deck!`};
 const spoil=()=>prize&&L?.bot?.guild?`<div class="earn">${cores('+'+prize.cores)}${prize.gifts.map(x=>`<span>${E(GIFT[x.k](x))}</span>`).join('')}</div>`:'';
 
@@ -1746,7 +1776,7 @@ function guild(p){ const pl=V.players[p], m=p===V.me, sup=zone('sup',p), lead=Ob
   const soon=V.slots.reduce((a,s)=>a+(s?.met&&s.holder===p?DUNGEONS[s.id].pr+s.full+s.hale:0),0);
   const act=m&&mine()&&!V.fight&&!V.ask&&V.winner==null, ready=c=>act&&c.own===V.me&&c.p===V.me&&c.z==='hall'&&!c.ex&&cre(c), tapped=sup.length-pl.readyN;
   const waits=m&&gr.length&&(V.encore?.length||V.levy?.length||spoils());
-  return `<section class="guild ${m?'mine':''} ${V.turn===p?'turn':''}"><div class="gh"><h3>${E(pl.name)}</h3><span class="lab">${m?'':`<span>Hand ${pl.handN}</span><span>Deck ${pl.deckN}</span>`}<button class="btn sm ${waits?'glow':''}" data-a='{"x":"grave","p":${p}}'>Grave ${gr.length}</button>${m?`<button class="btn sm" data-a='{"x":"deck"}'>Deck ${pl.deckN}</button>`:`<button class="btn sm sup1" data-a='{"x":"sups","p":${p}}' aria-label="Supplies: ${pl.readyN} of ${sup.length} ready">${gem()}${pl.readyN}/${sup.length}</button>`}</span><span class="pr"><span class="wide stars">${Array.from({length:GOAL},(_,i)=>gleam(i<pl.prestige,i>=pl.prestige&&i<pl.prestige+soon?'soon':'')).join('')}</span><span>${pl.prestige}/${GOAL}<span class="wide"> prestige</span></span>${soon?`<span class="sn" aria-label="${soon} prestige on your next turn">+${soon}</span>`:''}</span></div>
+  return `<section class="guild ${pl.boss?'bossy':''} ${m?'mine':''} ${V.turn===p?'turn':''}"><div class="gh"><h3>${E(pl.name)}</h3>${pl.boss?`<button class="btn sm hot" data-a='{"x":"dare","k":"${pl.boss}"}'>Boss</button>`:''}<span class="lab">${m?'':`<span>Hand ${pl.handN}</span><span>Deck ${pl.deckN}</span>`}<button class="btn sm ${waits?'glow':''}" data-a='{"x":"grave","p":${p}}'>Grave ${gr.length}</button>${m?`<button class="btn sm" data-a='{"x":"deck"}'>Deck ${pl.deckN}</button>`:`<button class="btn sm sup1" data-a='{"x":"sups","p":${p}}' aria-label="Supplies: ${pl.readyN} of ${sup.length} ready">${gem()}${pl.readyN}/${sup.length}</button>`}</span><span class="pr"><span class="wide stars">${Array.from({length:GOAL},(_,i)=>gleam(i<pl.prestige,i>=pl.prestige&&i<pl.prestige+soon?'soon':'')).join('')}</span><span>${pl.prestige}/${GOAL}<span class="wide"> prestige</span></span>${soon?`<span class="sn" aria-label="${soon} prestige on your next turn">+${soon}</span>`:''}</span></div>
   <div class="gb"><div class="zr fan" ${m?'data-drop="hall"':`data-drop="raid:${p}"`} data-k="h${p}" style="--n:${1+hall.length+bp.length+pro.length}">${lead?spot(lead,act&&(lead.z==='guild'?lead.cost<=pl.readyN&&!V.stack.length:ready(lead))):''}${[...hall,...bp].map(c=>card(c,{foe:c.own!==p,can:ready(c)})).join('')}${pro.map((c,i)=>card(c,{peek:m&&!c.seen}).replace('class="c ',`class="${i?'':'pro1 '}c `)).join('')}${m?`<span class="slot" data-drop="pro">Hide a ruse</span>`:''}</div>
   ${m?`<div class="sp" data-drop="sup"><span class="lab">Supplies<b>${pl.readyN} of ${sup.length}</b>ready</span><div class="zr fan" data-k="s${p}" style="--n:${sup.length+tapped*.5}">${sup.map(c=>card(c,{s:1})).join('')}</div></div>`:''}</div></section>` }
 const gleam=(on,k='')=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path class="${k}" d="M10 0Q10 10 20 10 10 10 10 20 10 10 0 10 10 10 10 0Z" fill="${on?'#f3d27c':'none'}" stroke="#d9b05a" stroke-opacity="${on?1:.55}" stroke-width="1.6"/></svg>`;
