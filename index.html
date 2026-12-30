@@ -438,17 +438,17 @@ const CARDS = {
   robber: {n:'Grave Robber', p:'Decay', c:2, t:'Creature', s:'Goblin', h:'Barrow Fields', m:2, w:2, k:['When you play this: Rot 2'], x:''},
   herald: {n:'Herald of the Rot', p:'Decay', c:3, t:'Creature', s:'Fae', h:'Everwood Grove', m:2, w:5, k:[], x:'Your cards with Rot have Rot +1.'},
   widow: {n:'Widow of the Barrow', p:'Decay', c:4, t:'Creature', s:'Elf', h:'Barrow Fields', m:3, w:5, k:[], x:'When another of your creatures dies, put a +1/+1 counter on this creature.'},
-  bones: {n:'Old Bones', p:'Decay', c:2, t:'Creature', s:'Undead', h:'Barrow Fields', m:2, w:2, k:[], x:'You may play this from your graveyard.'},
+  bones: {n:'Old Bones', p:'Decay', c:2, t:'Creature', s:'Undead', h:'Barrow Fields', m:2, w:2, k:[], x:'You may play this from your graveyard. It costs 1 more.'},
   badair: {n:'Bad Air', p:'Decay', c:1, t:'Spell', s:'Sorcery', k:['Rot 2'], x:'Draw 1 card.'},
   rise: {n:'The Dead Rise Together', p:'Decay', c:6, t:'Spell', s:'Sorcery', k:[], x:'Put the creature with the most might from every graveyard into your hall, under your control. They arrive exhausted.'},
   shovel: {n:'Grave Shovel', p:'Decay', c:1, t:'Relic', s:'Gear', k:['When the bearer attacks: Rot 1'], x:'The bearer has +1/+0.'},
   bell: {n:'Mourning Bell', p:'Decay', c:2, t:'Relic', s:'Blueprint', k:[], x:'The first time one of your creatures dies each turn, you may turn your top card into a supply.'},
-  rat: {n:'Barrow Rat', p:'Decay', c:1, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:1, k:['When you play this: Rot 1'], x:'When this dies, draw 1 card.'},
+  rat: {n:'Barrow Rat', p:'Decay', c:1, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:1, k:['When you play this: Rot 1'], x:''},
   pilgrim: {n:'Plague Pilgrim', p:'Decay', c:2, t:'Creature', s:'Human', h:'Barrow Fields', m:1, w:2, k:['Venom','When you play this: Rot 1'], x:''},
-  boar: {n:'Grave-Fed Boar', p:'Decay', c:3, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:4, k:[], x:'This creature has +1/+0 for each creature in any one graveyard, up to +2/+0.'},
+  boar: {n:'Grave-Fed Boar', p:'Decay', c:3, t:'Creature', s:'Beast', h:'Barrow Fields', m:1, w:4, k:[], x:'This creature has +1/+0 for each creature in your graveyard, up to +2/+0.'},
   cantor: {n:'Carrion Cantor', p:'Decay', c:3, t:'Creature', s:'Fae', h:'Masked Court', m:1, w:4, k:[], x:'After a fight this survives, you may draw 1 card if a creature died in that fight.'},
   bury: {n:'Bury Them Early', p:'Decay', c:2, t:'Spell', s:'Sorcery', k:[], x:'Destroy one of your creatures. Draw 2 cards.'},
-  grasp: {n:'Grasp of the Buried', p:'Decay', c:3, ph:0, on:'press', t:'Spell', s:'Sorcery', k:[], x:'Deal damage to a creature: 1 for each creature in any one graveyard, up to 4, plus 2 for each gear and fused card it has.'},
+  grasp: {n:'Grasp of the Buried', p:'Decay', c:3, ph:0, on:'press', t:'Spell', s:'Sorcery', k:[], x:'Deal damage to a creature: 1 for each creature in your graveyard, up to 4, plus 2 for each gear and fused card it has.'},
   ossuary: {n:'The Open Ossuary', p:'Decay', c:3, t:'Relic', s:'Blueprint', k:[], x:'Your Levy may take a creature of any cost.'},
 
   juggler: {n:'Traveling Juggler', p:'Inspiration', c:3, t:'Creature', s:'Human', h:'Wandering Fair', m:3, w:3, k:['Flourish'], x:'Flourish: this creature arrives ready.'},
@@ -723,7 +723,6 @@ const Engine = (() => {
   const canEncore=(st,p,c)=>!!c&&c.z==='grave'&&c.id!=='bones'&&c.own===p&&st.players[p].deck==='virelai'&&!st.players[p].gmUsed&&another(st,p,c);
   const buried=(st,p,not)=>all(st).filter(c=>c.z==='grave'&&c!==not&&(p==null||c.own===p));
   const dead=(st,p)=>zone(st,'grave',p).filter(isCre).length;
-  const most=st=>Math.max(...st.players.map((_,q)=>dead(st,q))); // the creatures in the fullest graveyard
   /* The Long Watch: the dungeon where most of Avenor's creatures stand ready, and how many the watch needs */
   const full=pt=>pt.length>=(pt.some(c=>c.id==='banner')?4:5);
   const plans=(st,p)=>3+2*all(st).filter(c=>c.id==='innkeeper'&&c.own===p&&inPlay(c)).length, crowded=(st,p)=>zone(st,'bp',p).length>=plans(st,p); // how many blueprints you may have
@@ -736,7 +735,7 @@ const Engine = (() => {
       const g=GEAR[k.id]||[0,0], x=c.id==='masterpiece'?2:1; m+=g[0]*x; w+=g[1]*x; if(c.id==='collector'){m++;w++} }
     const types=played(st,c.own).length, show=(c.id==='drake'?types:0)+types*on(st,c.u).filter(k=>k.id==='coat').length*(c.id==='masterpiece'?2:1); m+=show; // gone next turn, like c.tm
     if(c.id==='twin'&&!flat) m+=Math.max(0,...all(st).filter(q=>q.own!==c.own&&inPlay(q)).map(q=>eff(st,q,true).m));
-    if(c.id==='boar') m+=Math.min(2,most(st));
+    if(c.id==='boar') m+=Math.min(2,dead(st,c.own));
     if(c.z==='dun'){
       const pt=party(st,c.s,c.own);
       if(st.players[c.own].deck==='tove'&&full(pt)){ m++; w++ }
@@ -770,7 +769,7 @@ const Engine = (() => {
         const pl=st.players[c.own], n=zone(st,'bp',c.own).filter(k=>k.id==='bell').length; if(n&&pl.bell!==st.turnNo) may(st,c.own,'sup',n,'the Mourning Bell'); pl.bell=st.turnNo };
       for(const c of dead){ delete c.kill; const charm=!warded(st,c.own)&&on(st,c.u).find(k=>k.id==='charm');
         if(charm){ put(st,charm,'grave'); put(st,c,'hall'); c.dmg=0; c.ex=true; say(st,`Heartwood Charm saves ${D(c).n}, who returns home.`); continue }
-        const p=c.own; say(st,`${D(c).n} dies.`); mourn(c); put(st,c,'grave',{death:true,dying}); if(c.id==='rat') draw(st,p,1); if(c.id==='nobody'&&zone(st,'pro',c.own).length<limit(st,c.own)){ put(st,c,'pro'); say(st,`${D(c).n} is hidden again.`) } if(c.id==='sprout'&&!warded(st,p)){ put(st,c,'sup'); say(st,`${D(c).n} becomes a supply.`) } } }
+        const p=c.own; say(st,`${D(c).n} dies.`); mourn(c); put(st,c,'grave',{death:true,dying}); if(c.id==='nobody'&&zone(st,'pro',c.own).length<limit(st,c.own)){ put(st,c,'pro'); say(st,`${D(c).n} is hidden again.`) } if(c.id==='sprout'&&!warded(st,p)){ put(st,c,'sup'); say(st,`${D(c).n} becomes a supply.`) } } }
     st.slots.forEach((sl,s)=>{ if(!sl) return;
       const seats=[...new Set(party(st,s).map(c=>c.own))]; if(!seats.includes(sl.holder)&&!st.fight) sl.holder=seats[0]??null;
       for(const c of all(st)) if(c.z==='dun'&&c.s===s&&!isCre(c)&&D(c).s!=='Outpost'&&!seats.includes(c.own)) put(st,c,'grave'); });
@@ -807,7 +806,7 @@ const Engine = (() => {
   /* Fixate: the highest X this guild has at a dungeon, 0 without one */
   const fixes=(st,p)=>Math.max(0,...all(st).filter(c=>c.z==='dun'&&c.own===p&&isCre(c)).map(c=>kx(c,'Fixate')));
   function cost(st,p,c){ const d=D(c),pl=st.players[p]; if(c.z==='pro') return ruseCost(st,p,c);
-    let n=d.c; if(d.t==='Guildmaster') n+=pl.tax; if(d.t==='Relic') n-=pl.disc; if(c.z==='grave'&&c.id!=='bones') n++;
+    let n=d.c; if(d.t==='Guildmaster') n+=pl.tax; if(d.t==='Relic') n-=pl.disc; if(c.z==='grave') n++;
     if(st.turn===p&&isCre(c)&&!played(st,p).includes('Creature')){ const b=zone(st,'bp',p); n-=b.filter(k=>k.id==='yard').length*b.length }
     const first=played(st,p)[0]; if(first&&first!==kindOf(c)&&played(st,p).length===1) n-=zone(st,'bp',p).filter(k=>k.id==='props').length;
     n=Math.max(0,n);
@@ -887,7 +886,7 @@ const Engine = (() => {
       if(c.id==='tune'){ const a=st.cards[d.u],b=st.cards[d.t]; if(a&&b&&inPlay(a)&&inPlay(b)){ const x=eff(st,b).m-eff(st,a).m; a.tm+=x; b.tm-=x } }
       if(c.id==='spring'){ const t=st.cards[d.u]; if(t?.z==='grave'&&t.own===p&&!warded(st,p)){ put(st,t,'hall'); t.ex=true; say(st,`${D(t).n} returns to ${name(st,p)}’s hall.`); enters(st,t) } }
       if(c.id==='bury'){ const t=st.cards[d.u]; if(t&&inPlay(t)) t.kill=true; draw(st,p,2) }
-      if(c.id==='grasp') hurt(st,d.u,Math.min(4,most(st))+2*on(st,d.u).length);
+      if(c.id==='grasp') hurt(st,d.u,Math.min(4,dead(st,p))+2*on(st,d.u).length);
       if(c.id==='borrowed') for(const [u,n] of [[d.u,-3],[d.t,3]]){ const t=st.cards[u]; if(t&&inPlay(t)) t.tm+=n }
       if(c.id==='summons') move(st,st.cards[d.u],d.s);
       if(c.id==='shoulder') party(st,d.s,p).forEach(q=>counters(st,q,1));
