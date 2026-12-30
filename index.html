@@ -149,6 +149,7 @@ html:has(.leaf){overflow:hidden}.use{margin:0;text-align:center}.flip{display:gr
 /* the tutorial */
 .coach{position:relative;display:flex;align-items:center;gap:10px;border:1px solid #a8741d;border-radius:12px;padding:8px 12px 8px 8px;font-size:15.5px;line-height:1.25;font-weight:500;width:100%;max-width:860px;justify-self:center}.coach p{flex:1;margin:0}.coach .pic{width:58px;height:58px;flex:none;object-fit:cover;border-radius:9px;box-shadow:0 0 0 1px #5a3a0c,0 0 0 2.5px #dba94a}.coach .btn{flex:none}
 .tut{scroll-margin:14px;outline:3px solid var(--gold);outline-offset:0;animation:tut 1.1s ease-in-out infinite alternate}@keyframes tut{to{outline-color:#fff6da;filter:brightness(1.22)}}.paper .tut{outline-color:#1d5a40}#t:has(.coach) .c.can:not(.tut){box-shadow:0 0 0 1px #5a3a0c,0 2px 0 1px #0006}
+.lsn{display:grid;gap:8px}.lsn .btn{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 14px}.lsn small{display:block;font-weight:500;font-size:14.5px;line-height:1.25}.lsn svg,.no1{flex:none;width:30px;height:30px}.no1{display:grid;place-items:center;border:1.6px solid #a8741d;border-radius:50%;font-weight:800}
 .foot .act{display:flex;gap:8px;align-items:center}.foot .msg{flex:1;font-size:15px;line-height:1.2}
 .stack{background:#7a1f12;border:1px solid var(--gold);color:#fff3dc;border-radius:12px;padding:8px 12px;display:grid;gap:5px}
 .stack ol{margin:0;padding-left:20px;font-weight:700}
@@ -1750,23 +1751,32 @@ if (typeof module !== 'undefined') module.exports = Guild;
 </script>
 <!-- TUTORIAL -->
 <script>
-/* The tutorial: a real match with a fixed deal, four turns long. deal() lays out the cards, rival() plays Nix's side from a script,
-   and STEPS says what to do next. Only rules and texts, the screen is coach() further down.
-   If a card or dungeon used here changes, play the tutorial again: it counts on their costs, might, will and prestige.
+/* The tutorial: four lessons on the real rules, each with a fixed deal. The first is a whole match, the others start in the middle of one (stage()).
+   deal() lays out the cards, rival() plays the other side from a script, and steps says what to do next. Only rules and texts, the screen is coach() further down.
+   If a card, keyword or dungeon used here changes, play the lessons again: they count on costs, might, will and prestige.
+   A lesson: n name, t what it is about, foe [deck, name], steps, done the last words, rules the section of the rules that fits.
    A step: t the text, next (1: you read it and press Next, the rival waits) or done(v) when it is finished, ok(a,v) the actions it allows,
    hi(c,v) which cards glow, sel what else glows, no what to say to another action. An action from a menu that is still open has no d. */
 const Lesson = (() => {
-  const GM='tove', FOE='nix', COURT=0, SHOP=1;
+  const GM='tove', COURT=0, SHOP=1;
   const ORDER=[ // the top of each deck, in the order it is drawn
     ['recruit','wyrm','shield','rally','warden','foretold', 'recruit','seer', 'captain','scout','blade','kitchen', 'rally','archivist', 'warden','yard'],
     ['vessel','smith','crown','golem','duelist', 'ambusher','crown', 'duelist','walls']];
-  function deal(st){ const cs=Object.values(st.cards); let o=1;
+  function match(st){ const cs=Object.values(st.cards); let o=1;
     ORDER.forEach((top,p)=>{ const l=cs.filter(c=>c.own===p&&['deck','hand'].includes(c.z)), first=top.map(id=>l.splice(l.findIndex(c=>c.id===id),1)[0]);
       [...first,...l].forEach((c,i)=>{ c.z=i<(p?5:6)?'hand':'deck'; c.o=o++ }) });
-    st.o=o; st.slots=[{id:'court',by:0,holder:null},{id:'workshop',by:1,holder:null}]; st.turn=st.first=0; st.log=[]; st.li=0; st.ask=null; return st }
+    st.o=o; st.slots=[{id:'court',by:0,holder:null},{id:'workshop',by:1,holder:null}]; st.turn=st.first=0; st.log=[]; st.li=0; st.ask=null }
+  /* the middle of a match, on your third turn. Zones hold card ids, or [id,{what is special about it}]; any card may stand in for any other.
+     gm: where the guildmaster is, sup: how many supplies */
+  function stage(st,slots,sides){ let o=1; const all=Object.values(st.cards);
+    sides.forEach((x,p)=>{ const l=all.filter(c=>c.own===p&&['deck','hand'].includes(c.z)), lay=(z,ids)=>(ids||[]).forEach(i=>{ const [id,more]=Array.isArray(i)?i:[i,{}], c=l.shift(); Object.assign(c,{id,z,o:o++},more) });
+      for(const z of ['hand','hall','dun','grave','pro','deck']) lay(z,x[z]); lay('sup',Array(x.sup).fill('kitchen')); l.forEach(c=>{ c.z='deck'; c.o=o++ });
+      if(x.gm) Object.assign(all.find(c=>c.own===p&&c.z==='guild'),x.gm) });
+    Object.assign(st,{o,slots,turn:0,first:0,turnNo:5,round:3,log:[],li:0,ask:null}) }
   const mine=(v,id,z)=>Object.values(v.cards).find(c=>c.id===id&&c.own===v.me&&(!z||c.z===z));
   /* Nix's next action in turn 2, 4, 6 and 8 */
-  function rival(v){ if(v.fight) return {a:'hit'}; if(v.stack.length) return {a:'pass'}; const n=v.turnNo, has=(id,z)=>{ const c=mine(v,id,z); return c&&!(z==='hall'&&c.ex)?c:null }, go=(id,s)=>({a:'go',u:has(id,'hall').u,s,l:'f'});
+  const packs=v=>v.players[v.me].packs?null:{a:'pack',u:Object.values(v.cards).find(c=>c.own===v.me&&c.z==='hand').u};
+  function nix(v){ const n=v.turnNo, has=(id,z)=>{ const c=mine(v,id,z); return c&&!(z==='hall'&&c.ex)?c:null }, go=(id,s)=>({a:'go',u:has(id,'hall').u,s,l:'f'});
     if(!v.players[v.me].packs) return {a:'pack',u:(has('crown','hand')||has('duelist','hand')||has('ambusher','hand')).u};
     if(n===2&&has('vessel','hand')) return {a:'play',u:has('vessel','hand').u,d:{}};
     if(n===4&&has('vessel','hall')) return go('vessel',COURT);
@@ -1782,7 +1792,7 @@ const Lesson = (() => {
   const end=(n,t)=>({t,done:v=>v.turnNo>n,ok:a=>a.a==='end'||a.x==='end',no:'End your turn now.'});
   const wait=(n,t)=>({t,done:v=>v.turnNo>=n,no:'Wait until it is your turn.'});
   const at=(v,id,s)=>Object.values(v.cards).some(c=>c.id===id&&c.own===v.me&&c.z==='dun'&&c.s===s);
-  const STEPS=[
+  const FIRST_MATCH=[
     {t:'I am Tove, and this is your first match. Your rival is Nix. The first guild with 6 prestige wins.',next:1,sel:'.mine .gh .pr'},
     {t:'You win prestige in dungeons. Each one has a trial. Clear it with your creatures, and you get the prestige written on the dungeon.',next:1,sel:'.dun'},
     pack(1,'You pay for cards with supplies, and any card can become one. Pack a card now: you may do that once per turn. The Hearthwyrm costs 6, so it is a good choice. Drag it to your supplies, or tap it.'),
@@ -1796,11 +1806,11 @@ const Lesson = (() => {
     play('shield','Now use your 2 supplies. Play the Shieldbearer into your hall.',v=>!!mine(v,'shield','hall'),d=>d.s==null,a=>a.d?.s===SHOP?'Not there. The Workshop asks for exactly 1 creature.':'Play the Shieldbearer into your hall.'),
     end(3,'End your turn, and hope that Nix leaves the Workshop alone.'),
     wait(5,'Nix is playing.'),
-    {t:'You completed the delve! Every dungeon also has loot. This one shows you 4 cards. Take the one you like best.',done:v=>!v.ask&&v.players[v.me].prestige>=4,ok:a=>a.a==='dig',no:'Take one of the cards.'},
+    {t:'You completed the delve! Every dungeon also has its own loot. It is your reward on top of the prestige. The Sealed Workshop shows you 4 cards: take the one you like best.',done:v=>!v.ask&&v.players[v.me].prestige>=4,ok:a=>a.a==='dig',no:'Take one of the cards.'},
     {t:'You have 4 of 6 prestige. After a delve the party retires: your Gate Recruit went to your graveyard, and the Workshop is empty again.',next:1,sel:'.mine .gh .pr'},
     pack(3,'You also drew your 2 cards. Pack a card.'),
     {t:'A Willing Vessel holds the Masked Court for Nix. You want that dungeon. Send your Shieldbearer there to attack.',done:v=>at(v,'shield',COURT),ok:(a,v)=>(a.a||a.x)==='go'&&is(a,v,'shield')&&a.s===COURT,hi:c=>c.id==='shield'&&c.z==='hall',sel:`.dun[data-s="${COURT}"]`,no:'Send the Shieldbearer to the Masked Court.'},
-    {t:'Now start the fight. Both sides deal their might as damage at the same time.',done:v=>v.slots[COURT].holder===v.me,ok:a=>a.a==='attack',no:'Press “Attack now”.'},
+    {t:'Now start the fight. Both sides deal their might as damage at the same time. A creature dies when the damage reaches its will.',done:v=>v.slots[COURT].holder===v.me,ok:a=>a.a==='attack',no:'Press “Attack now”.'},
     {t:'The Vessel is dead, and the Court is yours. Your Shieldbearer took 1 damage and has 1 will left. Attacking has also exhausted it, so it has 1 less might until your next turn.',next:1,hi:c=>c.id==='shield'&&c.z==='dun'},
     play('recruit','The Court asks for 3 different costs. The Shieldbearer costs 2. Play a Gate Recruit, which costs 1, straight into the party. Choose the back line: it can’t be hit there while someone stands in front.',v=>at(v,'recruit',COURT),d=>d.s===COURT&&d.l==='b',a=>a.d?.s===COURT?'Choose the back line. The recruit is safer there.':'Play the Gate Recruit into the party at the Masked Court.'),
     {t:'Nix will want the Court back. Rally the Line is also a ruse: hide it now, and you can use it on a rival’s turn. Hiding a card costs 1.',done:v=>!!mine(v,'rally','pro'),ok:(a,v)=>a.a==='hide'&&is(a,v,'rally'),hi:c=>c.id==='rally'&&c.z==='hand',sel:'.mine .slot',no:'Hide Rally the Line.'},
@@ -1810,11 +1820,80 @@ const Lesson = (() => {
     {t:'This is the fight. Your Shieldbearer deals 3 and the Ember Smith dies. The Smith deals 1 to your front line, and your Shieldbearer survives.',next:1},
     wait(7,'The Court is still yours. Nix finishes the turn.'),
     pack(4,'Your turn. Pack a card, so that you have 4 supplies.'),
-    play(GM,'Now it is my turn! Your guildmaster is never in your deck. You can play them whenever you can pay for them. I cost 3, the third cost that the Court asks for. Play me into the party.',v=>at(v,GM,COURT),d=>d.s===COURT,'Play Tove into the party at the Masked Court.'),
+    play(GM,'Now it is my turn! Your guildmaster is never in your deck. You can play them whenever you can pay for them. I cost 3, the third cost that the Court asks for. Play me into the party. If I ever die, I cost 2 more the next time.',v=>at(v,GM,COURT),d=>d.s===COURT,'Play Tove into the party at the Masked Court.'),
     play('rally','The trial is cleared. But the Shieldbearer is wounded, and a party without wounds brings 1 more prestige. Play Rally the Line from your hand to heal it.',v=>!mine(v,'shield','dun')?.dmg,()=>true,'Play Rally the Line.'),
     end(7,'The Court brings 1 prestige, and 1 more for no wounds. That makes 6! End your turn.'),
     {t:'Nix clears a trial, too. But your turn comes first.',done:v=>v.winner!=null,no:'Wait for Nix.'}];
-  return {GM,FOE,STEPS,deal,rival};
+
+  const send=(id,s,l,t,no)=>({t,done:v=>at(v,id,s),ok:(a,v)=>(a.a||a.x)==='go'&&is(a,v,id)&&a.s===s&&(!a.l||a.l===l),hi:c=>c.id===id&&c.z==='hall',sel:`.dun[data-s="${s}"]`,no});
+  const strike=t=>({t,done:v=>!!v.fight,ok:a=>a.a==='attack',no:'Press “Attack now”.'});
+  const FIGHTS=[
+    {t:'This lesson is about fights. The Watch holds the Masked Court with 3 creatures, and you will take it from them.',next:1,sel:`.dun[data-s="${COURT}"]`},
+    send('captain',COURT,'f','A party has a front line and a back line. The front line deals damage, and it is hit first. Send the Drill Captain to the front line.','Send the Drill Captain to the front line of the Masked Court.'),
+    send('recruit',COURT,'f','Creatures that you send together also fight together. The Drill Captain gives allies in the front line +1/+0, so send the Gate Recruit to the front line, too.','Send the Gate Recruit to the front line of the Masked Court.'),
+    send('scout',COURT,'b','In the back line, most creatures deal no damage. The Longbow Scout has Ranged, so it can shoot from there and is hard to hit. Send it to the back line.','Send the Longbow Scout to the back line. It has Ranged.'),
+    strike('Everyone is there. Start the fight.'),
+    {t:'Each side adds up its might. You deal 6: the Captain 2, the Recruit 2 and the Scout 2. The Watch deals 4: the Shieldbearer 2, the other two 1 each.',next:1},
+    {t:'The Shieldbearer has Guard, so your damage has to kill it first. That takes 2. The other 4 are up to you: tap the creature you want to finish next, then deal the damage.',done:v=>!v.fight,pick:'[data-hit]:nth-child(n+2)',ok:a=>a.a==='hit',no:'Choose who is hit first, then press “Deal damage”.'},
+    {t:'Both sides hit at the same time, so your Gate Recruit died but still dealt its damage. One defender survived. That is why The Watch keeps the Court, and your attackers went home exhausted.',next:1,sel:`.dun[data-s="${COURT}"]`},
+    end(5,'Damage stays on a creature until something heals it. You can’t do more this turn, so end it.'),
+    wait(7,'The Watch is playing. Its last defender keeps its wounds, too.'),
+    {t:'Your Drill Captain has only 1 will left. A ready creature in your hall can rest: that exhausts it and heals all its damage. Tap the Captain and let it rest.',done:v=>!mine(v,'captain','hall')?.dmg,ok:(a,v)=>a.a==='rest'&&is(a,v,'captain'),hi:c=>c.id==='captain'&&c.z==='hall',no:'Let the Drill Captain rest.'},
+    send(GM,COURT,'f','Now I will take the front line myself. I have 5 will, so I can take a hit for the others.','Send Tove to the front line of the Masked Court.'),
+    send('scout',COURT,'b','The Longbow Scout goes behind me again.','Send the Longbow Scout to the back line.'),
+    strike('Attack once more.'),
+    {t:'4 damage against 3 will: the last defender dies. It still deals 1 damage to me.',next:1},
+    {t:'The Court is yours! But look at your party: it is exhausted, and an exhausted creature has 1 less might until your next turn. That is a good moment for a rival to strike back.',next:1,sel:`.dun[data-s="${COURT}"]`}];
+
+  const cast=(id,t,done,no,where=()=>true)=>({t,done,ok:(a,v)=>a.a==='play'&&is(a,v,id)&&(!a.d||where(a.d,v)),hi:c=>c.id===id&&c.z==='hand',no});
+  const TYPES=[
+    {t:'There are three types of cards: creatures, spells and relics. Some have a subtype, and you find it below the name when you tap a card. You will now play one of each kind.',next:1,sel:'.hand .zr'},
+    cast('shoulder','Shoulder to Shoulder is a sorcery. That is a spell that happens once and then goes to your graveyard. Play it: it puts a +1/+1 counter on each creature in your party.',v=>!!mine(v,'shoulder','grave'),'Play Shoulder to Shoulder.'),
+    {t:'The Oath of a Hundred Hands at the Barrow Fields is a ritual. That is a spell that takes work: your creatures there exhaust to add 1 progress each. It has 4 of 5, so tap the Gate Recruit and let it help.',done:v=>!mine(v,'oath','dun'),ok:(a,v)=>a.a==='help'&&is(a,v,'recruit'),hi:c=>c.id==='recruit'&&c.z==='dun'||c.id==='oath',no:'Let the Gate Recruit help with the ritual.'},
+    cast('blade','The ritual gave you 2 supplies. Relics stay in play, and there are three kinds. The Parrying Blade is gear: one of your creatures carries it. Give it to the Drill Captain.',v=>!!mine(v,'blade','on'),'Give the Parrying Blade to the Drill Captain.',(d,v)=>v.cards[d.u]?.id==='captain'),
+    cast('infirmary','The Infirmary is a blueprint. You build it in your hall, where it works for you all match long. You may have 3 blueprints.',v=>!!mine(v,'infirmary','bp'),'Build the Infirmary.'),
+    cast('camp','I borrowed the Siege Camp from Grusk. It is an outpost: you build it at a dungeon where you have a party. It works for whoever holds that dungeon, so a rival can take it over.',v=>!!mine(v,'camp','dun'),'Build the Siege Camp.'),
+    {t:'You are clearing the trial of the Barrow Fields: your graveyard has at least 4 creatures. Tap a dungeon at any time to read its trial, its loot, and its hazard, a rule that only counts there.',next:1,sel:`.dun[data-s="${COURT}"]`},
+    end(5,'End your turn, and the delve will be complete.'),
+    wait(7,'Grusk is playing.'),
+    {t:'The delve is complete, and the party would retire now. But your Infirmary brings 1 creature home. Choose the Drill Captain: it keeps its gear and its counter.',done:v=>!v.ask,ok:(a,v)=>a.a==='save'&&is(a,v,'captain'),no:'Choose the Drill Captain.'},
+    {t:'Now the loot. Some loot happens by itself, such as drawing cards. Here you choose: return a creature from your graveyard to your hand. The Hearthwyrm is the strongest.',done:v=>v.players[v.me].note?.k!=='raise',ok:(a,v)=>a.x==='loot'||a.a==='to'&&a.z==='hand'&&v.cards[a.u]?.z==='grave',no:'Take your loot first.'},
+    {t:'The Captain is home with the Blade. The Siege Camp stayed at the dungeon and waits for the next party, yours or a rival’s. If a creature with gear dies in a party, an ally there picks the gear up.',next:1,sel:`.dun[data-s="${COURT}"]`,hi:c=>c.id==='captain'}];
+
+  const answer=(t,done,ok,no,hi)=>({t,done,ok,no,hi});
+  const KEYS=[
+    {t:'Bold words on a card, such as Guard, are keywords. Small signs say when something happens. You never have to know them by heart: tap a card, and it explains its own.',next:1,sel:'.hand .zr'},
+    {t:'Nix has hidden a ruse. Tap your Hall Archivist and read it: exhaust it in your hall to Foresee. Use that on the ruse. If you find one, Nix has to discard it.',done:v=>!Object.values(v.cards).some(c=>c.z==='pro'&&c.own!==v.me)&&!v.stack.length,ok:(a,v)=>a.x==='foresee'||a.a==='use'&&is(a,v,'archivist')&&(!a.d||v.cards[a.d.t]?.z==='pro'),hi:c=>c.id==='archivist'&&!c.ex,no:'Let the Hall Archivist look at the ruse.'},
+    play('seercat','That was a nasty one! The number behind a keyword is its X. The Cat Who Knows has Stargaze 3, so it looks at 3 cards. The sign in front of it means “when you play this”. Play the Cat into your hall.',v=>v.ask?.k==='gaze'||!!mine(v,'seercat','hall'),d=>d.s==null,'Play the Cat Who Knows into your hall.'),
+    answer('These are your next 3 cards. Tap the ones that stay on top, in the order you want to draw them. The others go under your deck.',v=>!v.ask&&!v.stack.length,a=>a.x==='gz'||a.a==='gaze','Choose which cards stay on top.'),
+    answer('You hid Rally the Line earlier. On your turn, you can always take a hidden card back into your hand. You don’t get back the supply you paid for hiding it. Tap it and take it back.',v=>!mine(v,'rally','pro'),(a,v)=>a.a==='unhide'&&is(a,v,'rally'),'Take Rally the Line back into your hand.',c=>c.id==='rally'&&c.z==='pro'),
+    {t:'Now hide Seen Coming instead. It cancels a rival’s card that costs 3 or more. You may hide any card, even one that is no ruse. Your rivals won’t know that it is only a bluff.',done:v=>!!mine(v,'coming','pro'),ok:(a,v)=>a.a==='hide'&&is(a,v,'coming'),hi:c=>c.id==='coming'&&c.z==='hand',sel:'.mine .slot',no:'Hide Seen Coming.'},
+    end(5,'Keep the rest of your supplies ready, and end your turn.'),
+    {t:'Nix is playing. Before a card happens, everyone else may answer it.',done:v=>v.stack.at(-1)?.k==='card',no:'Wait for Nix.'},
+    answer('The Half-Made Golem costs 3, so your ruse fits. Spring Seen Coming!',v=>!mine(v,'coming','pro'),(a,v)=>a.a==='spring'&&is(a,v,'coming'),'Spring Seen Coming.'),
+    {t:'Cancelled! The Golem goes to the graveyard, and the supplies Nix paid for it are lost.',done:v=>v.stack.at(-1)?.k==='card'&&v.cards[v.stack.at(-1).u]?.id==='vessel',no:'Wait for Nix.'},
+    answer('One more card. Five creatures at one dungeon are a full party, and yours can use Vigil 2: exhaust the creature, and Nix has to pay 2 more or the card is cancelled. Nix can’t pay any more. Keep vigil!',v=>v.players[v.me].vigil===v.turnNo,a=>a.x==='vigil'||a.a==='vigil','Use Vigil.'),
+    {t:'Well done! A keyword only counts for the card that has it. Every principle has its own: Decay has Rot, Inspiration has Flourish, Dominion has Overrun. You will meet them one by one.',next:1}];
+
+  const party=(l,s=COURT)=>l.map(([id,line,more])=>[id,{s,l:line,...more}]);
+  const ALL={
+    first:{n:'Your first match',t:'Supplies, creatures, dungeons, and how you win',foe:['nix','Nix'],steps:FIRST_MATCH,deal:match,rival:nix,rules:'start',done:'You know the basics now. In a normal match, you may first put back cards of your opening hand that you don’t like. When your turn ends, you may keep 7 cards.'},
+    fights:{n:'Fights',t:'Lines, damage, who is hit first, wounds',foe:['tove','The Watch'],steps:FIGHTS,rules:'fights',done:'On your own turn, you may also change the lines of a party, or call a ready creature home from a dungeon. That exhausts it.',
+      deal:st=>stage(st,[{id:'court',by:0,holder:1},{id:'workshop',by:1,holder:null}],[
+        {hand:['warden','foretold'],hall:['captain','recruit','scout'],sup:3,gm:{z:'hall',ex:true}},
+        {hand:['yard','foretold','wyrm'],dun:party([['shield','f'],['archivist','f'],['seer','f']]),sup:3}])},
+    types:{n:'Card types and loot',t:'Sorceries, rituals, gear, blueprints, outposts',foe:['grusk','Grusk'],steps:TYPES,rules:'types',done:'Creatures have no subtype. Below their name you find their race and their home world.',
+      deal:st=>stage(st,[{id:'barrow',by:0,holder:0},{id:'peaks',by:1,holder:null}],[
+        {hand:['shoulder','blade','infirmary','camp'],dun:party([['captain','f'],['recruit','f'],['oath','x',{prog:4}]]),grave:['wyrm','warden','shield','scout'],sup:6},
+        {hand:['breaker','grasp','summons'],sup:3}])},
+    keys:{n:'Keywords and ruses',t:'Reading cards, hiding them, answering a rival',foe:['nix','Nix'],steps:KEYS,rules:'keywords',done:'The rules list every keyword and every sign.',
+      deal:st=>stage(st,[{id:'wall',by:0,holder:0},{id:'workshop',by:1,holder:null}],[
+        {hand:['seercat','coming','wyrm'],hall:['archivist'],dun:party([['recruit','f'],['shield','f'],['warden','f'],['captain','f'],['scout','b']]),pro:['rally'],deck:['foretold','seer','blade','stars'],sup:5},
+        {hand:['golem','vessel','crown'],pro:['floor'],sup:3}]),
+      rival:v=>{ const c=id=>mine(v,id,'hand'); return c('golem')?{a:'play',u:c('golem').u,d:{}}:c('vessel')&&{a:'play',u:c('vessel').u,d:{}} }}};
+  const deal=(st,id)=>{ ALL[id].deal(st); return st };
+  const rival=(v,id)=>v.fight?{a:'hit'}:v.stack.length?{a:'pass'}:ALL[id].rival===nix?nix(v):(id==='keys'&&!v.players[v.me].packs?{a:'pack',u:mine(v,'crown','hand').u}:packs(v))||ALL[id].rival?.(v)||{a:'end'};
+  return {GM,ALL,deal,rival};
 })();
 if (typeof module !== 'undefined') module.exports = Lesson;
 </script>
@@ -1895,7 +1974,7 @@ const Net = (() => {
     let v, seat; for(seat of bots){ v=look(seat); if(Bot.wanted(v)) break; v=null } if(!v||h.bot.lesson&&cb.held?.()) return; h.busy=true; const no=h.steps, now=Date.now();
     try{ const free=v.turn===seat&&!v.stack.length&&!v.fight&&!v.ask; let l;
       if(h.fails) l=[Bot.plain(v,h.fails)];
-      else if(h.bot.lesson) l=[Lesson.rival(v)];
+      else if(h.bot.lesson) l=[Lesson.rival(v,h.bot.lesson)];
       else if(free&&h.plan.length) l=h.plan;
       else { const end=now+(bots.length>1?1300:2000), g=Bot.think(v,h.seats[seat].level||h.bot.level,()=>Date.now()>end); let t=now, r;
         while(!(r=g.next()).done) if(Date.now()-t>12){ await sleep(0); if(H!==h||h.steps!==no) break; t=Date.now() }
@@ -1930,7 +2009,7 @@ const Net = (() => {
     if(H.bot){ if(!H.bot.lesson) store.set('bot',{bot:H.bot,seats:H.seats,st:H.st,at:Date.now()}); return drive() } // the tutorial never replaces a match you can continue
     if(!H.solo) keepRoom() }
   const keepRoom=()=>store.set('host',{code:H.code,seats:H.seats,st:H.st,chat:H.chat,at:Date.now()});
-  function start(){ H.st=Engine.newGame(H.seats,store.get('art')||{},H.bot?.rules); H.st.solo=!!H.solo; if(H.bot?.lesson) Lesson.deal(H.st); H.undo=[]; H.plan=[]; H.did=null; H.fails=0; H.steps++; push() }
+  function start(){ H.st=Engine.newGame(H.seats,store.get('art')||{},H.bot?.rules); H.st.solo=!!H.solo; if(H.bot?.lesson) Lesson.deal(H.st,H.bot.lesson); H.undo=[]; H.plan=[]; H.did=null; H.fails=0; H.steps++; push() }
 
   /* ---- guest ---- */
   function join(cd,me,tk){ last={code:str(cd,8).toUpperCase(),name:me.name,deck:me.deck,own:me.own,tok:tk||tok()}; dial() }
@@ -2258,7 +2337,7 @@ const target=u=>{ const t=V?.stack?.at(-1); return !!t&&['card','ab'].includes(t
 const aims=i=>{ const l=aimed(i); return l.length?`<div class="tgs">${CROSS}<span class="sr">Target:</span>${l.map(x=>{ const b=`${x.g!=null?`<span class="th">${view(V.slots[x.g].id)}</span>`:thumb(x.c)}<span><b>${E(x.l)}</b>${x.s?` <i>${E(x.s)}</i>`:''}</span>`; return x.c&&!x.c.hid?`<button class="tg" data-a='${E(JSON.stringify({x:'card',u:x.c.u}))}'>${b}</button>`:x.g!=null?`<button class="tg" data-a='{"x":"dun","s":${x.g}}'>${b}</button>`:`<span class="tg">${b}</span>` }).join('')}</div>`:'' };
 const thumb=c=>c&&!c.hid?`<span class="th" style="${col(c)}">${art(c)}</span>`:'';
 function hailing(){ const h=hail; return !h?'':h.rage?`<div class="hail rage" role="status"><div class="rp">${art({id:h.rage},1)}</div><div class="f">${E(h.t)}</div>${E(h.s)}</div>`:h.ids?.length?`<div class="hail big" role="status"><div class="hs">${h.ids.map(site).join('')}</div><div class="f">${E(h.t)}</div>${E(h.s)}${h.ids.map(id=>`<div class="lt"><b>Loot</b> ${E(DUNGEONS[id].loot)}</div>`).join('')}</div>`:`<div class="hail ${h.sm?'sm':''}" role="status">${rise(DOOR)}<div class="f">${E(h.t)}</div>${E(h.s||'')}</div>` }
-function render(){ if(drag?.on){ late=true; return } late=false; const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
+function render(){ if(drag?.on){ late=true; return } late=false; if(!S&&V&&taught()&&V.winner==null&&at1>=course().steps.length) S={k:'lessonDone'}; const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
   const f=document.activeElement, fid=f?.id, fu=f?.dataset?.u, fv=f?.tagName==='INPUT'?f.value:null;
   $.innerHTML=(V?table():L?lobby():reading?rules():B?gallery():M?hall():W==='practice'?practice():W==='backstage'?Desk.page():W?friends():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me&&!S?ask():'')+hailing()+flash+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
   document.querySelectorAll('[data-k]').forEach(e=>{const k=keep[e.dataset.k]; if(k){e.scrollLeft=k[0];e.scrollTop=k[1]}});
@@ -2284,7 +2363,7 @@ function home(){ const knows=learned()||g, n=Object.keys(DECKS).length;
   ${g?door('oath','Your guild',`${cores(g.cores)} monster cores, ${Guild.sum(g.cards)} cards, ${g.decks.length} deck${g.decks.length===1?'':'s'}${g.free.length?`. <b>${g.free.length} free pack${g.free.length>1?'s':''} to open!</b>`:''}`,{x:'enter'},'wide first'):door('oath','Found your guild','Choose a starter deck, win cores, open packs and build your own decks.',{x:'enter'},knows?'wide first':'')}
   ${door('yard','Practice',`Play any of the ${n} guildmasters against the computer.`,{x:'go2',h:'#practice'})}
   ${door('kitchen','Play with friends','Open a room, or join one with its code.',{x:'go2',h:'#friends'})}</div>
-  <div class="row mid">${btn('Rules',{x:'rules'})}${btn('Card gallery',{x:'gallery'})}${knows?btn('Tutorial',{x:'learn'}):''}</div></main>` }
+  <div class="row mid">${btn('Rules',{x:'rules'})}${btn('Card gallery',{x:'gallery'})}${btn('Tutorial',{x:'lessons'})}</div></main>` }
 
 /* choosing a guildmaster, for practice and for rooms: all of them small, the chosen one large beside or below them */
 const HOUSES=()=>{ const l=[['Simple to learn',STARTERS],['The great four',Object.keys(CAMPS)],['Three principles',ROAMERS]], more=Object.keys(DECKS).filter(k=>!l.some(x=>x[1].includes(k))); return more.length?[...l,['More',more]]:l };
@@ -2643,17 +2722,24 @@ function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl
   </section>` }
 /* ---- the tutorial: what Tove says now, and what glows. The steps are in Lesson ---- */
 let at1=0, seen1=-1; // the step you are at, and the last one whose glow was scrolled into view
-const taught=()=>!!L?.bot?.lesson&&!!V, lesson=()=>taught()&&V.winner==null?Lesson.STEPS[at1]:null;
+const taught=()=>!!L?.bot?.lesson&&!!V, lesson=()=>taught()&&V.winner==null?course().steps[at1]:null, course=()=>Lesson.ALL[L.bot.lesson];
 const coach=()=>{ const s=lesson(); return s?`<div class="coach paper" role="status">${pic(Lesson.GM,'-card')}<p>${E(s.t)}</p>${s.next?btn('Next',{x:'next'},'go'):''}</div>`:'' };
 /* an action that is not what this step asks for. Says so, and nothing happens */
 function early(a){ const s=lesson(); if(!s||a.a==='art'||s.ok?.(a,V)) return false; const no=typeof s.no==='function'?s.no(a,V):s.no; say(s.next?'Read this first, then press Next.':no||'Follow what glows.'); return true }
 /* after every drawing: the glow, and the words again in a window that covers them */
 function guide(){ const s=lesson(); if(!s) return; const box=document.querySelector('.veil .sheet'), glow=e=>e?.classList.add('tut');
-  if(box&&!S&&(V.ask||V.fight)) box.querySelector('h2')?.insertAdjacentHTML('beforebegin',coach());
+  if(box&&(S?S.loot:V.ask||V.fight)) box.querySelector('h2')?.insertAdjacentHTML('beforebegin',coach());
   (box||document.getElementById('t')).querySelectorAll('[data-a]').forEach(b=>{ let a=JSON.parse(b.dataset.a); if(a.x==='way') a={a:a.v,u:a.u}; if(a.x==='packing'&&s.hi&&s.sel==='.mine .sp'||s.ok?.(a,V)) glow(b) });
+  if(box&&s.pick) box.querySelectorAll(s.pick).forEach(glow);
   if(box) return; if(s.sel) document.querySelectorAll('#t '+s.sel).forEach(glow); if(s.hi) Object.values(V.cards).filter(c=>!c.hid&&c.own===V.me&&s.hi(c,V)).forEach(c=>glow(document.querySelector(`#t [data-u="${CSS.escape(c.u)}"]`)));
   if(seen1!==at1){ seen1=at1; [[...document.querySelectorAll('.board .tut')].at(-1),document.querySelector('.hand .tut')].forEach(e=>e?.scrollIntoView({block:'nearest',inline:'nearest'})) } }
-const learned=()=>!!Net.store.get('learned');
+/* which lessons are done. The first version of the tutorial only kept a 1 */
+const known=()=>{ const l=Net.store.get('learned'); return Array.isArray(l)?l:l?['first']:[] }, learned=()=>known().length>0;
+const mark1=()=>{ const l=known(), k=L.bot.lesson; if(!l.includes(k)) Net.store.set('learned',[...l,k]) };
+const after1=()=>{ const l=Object.keys(Lesson.ALL), i=l.indexOf(L.bot.lesson), n=l[i+1], deck=btn(g?'Back to your guild':'Choose your first deck',{x:'taught'},n?'':'go');
+  return `<p style="margin:0;text-align:center">${E(course().done)}</p>${n?btn(`Next lesson: ${Lesson.ALL[n].n}`,{x:'learn',k:n},'go'):''}${deck}<div class="opts tri">${btn('Rules',{x:'rules',k:course().rules})}${btn('Again',{x:'learn',k:L.bot.lesson})}${btn('Leave',{x:'leave'})}</div>` };
+const lessonDone=()=>`<div class="veil over yes"><div class="sheet paper" role="dialog" aria-modal="true" data-k="sheet"><div class="ovp" style="${col({id:Lesson.GM})}">${art({id:Lesson.GM},1)}${corners}${rise(CARDS[Lesson.GM].p.split(' ')[0])}<span class="gl"></span></div><h2>Lesson done!</h2><p class="who">${E(course().n)}</p>${after1()}</div></div>`;
+const lessons=()=>paper(`<h2>Tutorial</h2><p style="margin:0;text-align:center">Tove explains every step. Each lesson takes a few minutes.</p><div class="lsn">${Object.entries(Lesson.ALL).map(([k,l],i)=>`<button class="btn" data-a='${E(JSON.stringify({x:'learn',k}))}'>${known().includes(k)?tick(1):`<span class="no1">${i+1}</span>`}<span><b>${E(l.n)}</b><small>${E(l.t)}</small></span></button>`).join('')}</div>${btn('Close',{x:'close'})}`);
 function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=waiting();
   const can=c=>mine()&&!V.fight&&c.cost<=me.readyN&&(!D(c).eat||zone('sup',V.me).length>=D(c).eat);
   const top=V.stack[V.stack.length-1];
@@ -2762,6 +2848,8 @@ function sheet(){
   if(HALL[S.k]) return HALL[S.k]();
   if(S.k==='pick') return paper(`<h2>${E(S.title)}</h2>${tiles(S.o)}${S.end?btn('End turn without it',{a:'end'}):''}${btn(S.end||S.loot?'Later':'Close',{x:'close'})}`);
   if(S.k==='over') return finale();
+  if(S.k==='lessons') return lessons();
+  if(S.k==='lessonDone') return lessonDone();
   if(S.k==='read'){ const c=V.cards[S.u]; return c?wrap(`${writ(c)}${how(c)}<div class="opts duo2">${btn('Back',{x:'unread'})}${btn('Choose this card',S.go,'go')}</div>`):'' }
   if(S.k==='guild') return wrap(`${guild(S.p,1)}${btn('Close',{x:'close'})}`,'gsheet');
   if(S.k==='sups') return wrap(`<h2>${E(nm(S.p))}’s supplies</h2><div class="zr" style="flex-wrap:wrap">${zone('sup',S.p).map(c=>card(c,{s:1})).join('')||'<p class="soft">No supplies yet.</p>'}</div>${btn('Close',{x:'close'})}`);
@@ -2792,7 +2880,7 @@ function finale(){ const w=V.players[V.winner], gm=DECKS[w.deck].gm, c={id:gm}, 
   <div class="stars">${Array.from({length:Math.max(goal(),w.prestige)},(_,i)=>gleam(i<w.prestige,'pop').replace('<path',`<path style="--i:${i}"`)).join('')}</div>
   <div class="score">${order.map(i=>`<div class="${i===V.winner?'top':''}"><b>${E(nm(i))}</b><span>${Object.entries((V.players[i].claimed||[]).reduce((a,id)=>({...a,[id]:(a[id]||0)+1}),{})).map(([id,n])=>E(DUNGEONS[id]?.n||'')+(n>1?` ×${n}`:'')).join(', ')||'No delve'}</span><b class="f">${V.players[i].prestige}</b></div>`).join('')}</div>
   <p class="soft">${E([`${V.round} rounds`,yes&&wins?`your win number ${wins.all} against the computer${wins.deck>1?`, number ${wins.deck} with ${first(gm)}`:''}`:''].filter(Boolean).join(', '))}</p>
-  ${spoil()}${taught()?`<p style="margin:0;text-align:center">You know the basics now. ${g?'':'Next, try the four starter decks and keep one. '}Tap a card to see what its signs and keywords mean. Everything else is in the rules.</p>${btn(g?'Back to your guild':'Choose your first deck',{x:'taught'},'go')}<div class="opts tri">${btn('Rules',{x:'rules'})}${btn('Again',{x:'learn'})}${btn('Leave',{x:'leave'})}</div>`:L?.bot?.trial?`<div class="opts duo2">${btn(`Choose ${first(L.bot.trial)}`,{x:'choose',k:L.bot.trial},'go')}${btn('Try another deck',{x:'leave'})}</div>${btn('Look at the table',{x:'close'})}`:`${L?.bot?.camp&&yes?btn(CAMPS[L.bot.camp.k].steps[L.bot.camp.i+1]?'On to the next step':'The end of the road',{x:'onward'},'go'):''}<div class="opts duo2">${L?.bot?btn(yes?'Play again':'Take revenge',{x:'rematch'},L.bot.camp&&yes?'':'go'):''}${btn('Look at the table',{x:'close'})}${Talk.button('','Chat')}</div>${btn(L?.bot?.guild?'Back to your guild':'Leave',{x:'leave'})}`}</div></div>` }
+  ${spoil()}${taught()?after1():L?.bot?.trial?`<div class="opts duo2">${btn(`Choose ${first(L.bot.trial)}`,{x:'choose',k:L.bot.trial},'go')}${btn('Try another deck',{x:'leave'})}</div>${btn('Look at the table',{x:'close'})}`:`${L?.bot?.camp&&yes?btn(CAMPS[L.bot.camp.k].steps[L.bot.camp.i+1]?'On to the next step':'The end of the road',{x:'onward'},'go'):''}<div class="opts duo2">${L?.bot?btn(yes?'Play again':'Take revenge',{x:'rematch'},L.bot.camp&&yes?'':'go'):''}${btn('Look at the table',{x:'close'})}${Talk.button('','Chat')}</div>${btn(L?.bot?.guild?'Back to your guild':'Leave',{x:'leave'})}`}</div></div>` }
 /* confetti in the colours of the eight practices, drawn over everything. big: a long shower from both sides */
 function confetti(big){ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; document.querySelector('.conf')?.remove();
   const cv=document.createElement('canvas'), W=innerWidth, H=innerHeight, r=Math.min(2,devicePixelRatio||1), g=cv.getContext('2d'), css=getComputedStyle(document.documentElement); cv.className='conf'; cv.width=W*r; cv.height=H*r; document.body.append(cv); g.scale(r,r);
@@ -2809,7 +2897,7 @@ function confetti(big){ if(matchMedia('(prefers-reduced-motion:reduce)').matches
   requestAnimationFrame(tick) }
 /* once per game, known by the winner's own guildmaster card */
 function finish(old){ S={k:'over'}; if(old) earn(); if(!won()) return; if(old) confetti(true);
-  if(taught()) Net.store.set('learned',1); else if(L?.bot){ const id=Object.values(V.cards).find(c=>c.own===V.me&&!c.hid&&c.org==null&&D(c).t==='Guildmaster')?.u, k=V.players[V.me].deck, w=Net.store.get('wins')||{all:0,decks:{}}; if(old&&w.last!==id){ w.all++; w.decks[k]=(w.decks[k]||0)+1; w.last=id; Net.store.set('wins',w) } wins=w.last===id?{all:w.all,deck:w.decks[k]||0}:null } }
+  if(taught()) mark1(); else if(L?.bot){ const id=Object.values(V.cards).find(c=>c.own===V.me&&!c.hid&&c.org==null&&D(c).t==='Guildmaster')?.u, k=V.players[V.me].deck, w=Net.store.get('wins')||{all:0,decks:{}}; if(old&&w.last!==id){ w.all++; w.decks[k]=(w.decks[k]||0)+1; w.last=id; Net.store.set('wins',w) } wins=w.last===id?{all:w.all,deck:w.decks[k]||0}:null } }
 const at=f=>f.h!=null?`in ${nm(f.h)}’s hall`:'at '+dn(f.s);
 const swift=c=>D(c).k.includes(FIRST)||V.turnNo!=null&&c.van===V.turnNo;
 function fight(){ const f=V.fight, vs=(f.h!=null?zone('hall',f.h):zone('dun').filter(c=>c.s===f.s)).filter(c=>cre(c)&&(c.own===f.a||c.own===f.d)&&swift(c)), van=vs.length?`<p style="margin:0"><b>${FIRST}:</b> ${E(vs.map(c=>named(D(c))[0]).join(', '))} ${vs.length>1?'deal their':'deals its'} damage before the others. Whoever dies from it without ${FIRST} deals no damage.</p>`:'', inIt=V.me===f.a||V.me===f.d; const r=V.me===f.d?f.D:f.A, o=V.me===f.d?f.A:f.D, foe=V.me===f.d?f.a:f.d, done=f.ok[V.me];
@@ -2848,10 +2936,11 @@ let op=[]; // the opening hand: the cards you want to put back
 let gz={k:'',l:[]}; // Stargaze: the cards you want to keep on top, in order
 let was=null; // the menu that was open before
 const send=a=>{ if(!a.x&&early(a)) return; was=S; S=null; if(a.x) return local(a); render(); Net.act(a) };
-const follow=()=>{ while(lesson()?.done?.(V)) at1++ }; // on to the first step that is not finished yet
+const follow=()=>{ while(lesson()&&!lesson().next&&lesson().done?.(V)) at1++; // on to the first step that is not finished yet
+  if(taught()&&V.winner==null&&at1>=course().steps.length&&S?.k!=='lessonDone'){ mark1(); S={k:'lessonDone'}; confetti(false) } };
 function local(a){ const c=V?.cards[a.u]; fail='';
   const I=()=>({...me,own:mydeck(me.own)||null}), N=()=>{me.name=(document.getElementById('name')?.value??me.name).trim().slice(0,18)||'Player';Net.store.set('me',me)};
-  ({ learn(){ N(); anew(); at1=0; seen1=-1; Net.host({name:me.name,deck:Lesson.GM},null,false,{lesson:1,level:'easy',deck:Lesson.FOE,name:first(Lesson.FOE)}) }, next(){ at1++; follow(); render(); Net.go() },
+  ({ learn(){ const k=Object.hasOwn(Lesson.ALL,a.k||'')?a.k:'first', [deck,name]=Lesson.ALL[k].foe; N(); anew(); at1=0; seen1=-1; Net.host({name:me.name,deck:Lesson.GM},null,false,{lesson:k,level:'easy',deck,name}) }, lessons(){ S={k:'lessons'}; render() }, next(){ at1++; follow(); render(); Net.go() },
     taught(){ Net.leave(); anew(); L=null; status=''; visit('#my-guild'); scrollTo(0,0) }, gallery(){visit('#gallery');scrollTo(0,0)}, back, flip(){flip(a.n)}, only(){only[a.k]=a.v;render()},
     testmode(){Desk.turn(a.on)}, testclean(){Desk.wipe()}, ...HALLDO(a,N), host(){N();Net.host(I())}, solo(){N();S=null;Net.host(I(),null,true)}, foe(){ if(a.k!=='rival') me[a.k]=a.v; else me.rivals=!a.v?[]:me.rivals.includes(a.v)?me.rivals.filter(k=>k!==a.v):[...me.rivals,a.v]; me.rivals=me.rivals.slice(-me.foes);Net.store.set('me',me);render()},
     bot(){ N(); anew(); const mix=l=>l.map(k=>[Math.random(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]), n=me.foes, l=me.rivals, more=mix(Object.keys(DECKS).filter(k=>n===1||!l.includes(k)&&k!==me.deck)); // several surprises bring different decks
@@ -2997,7 +3086,7 @@ const Desk=(()=>{ let box=null, who=0, find='', to='hand', look=false;
   document.addEventListener('click',e=>{ if(e.target.closest('[data-desk]')) show() });
   return { page, turn, wipe, button:()=>Net.bench()?`<button class="btn sm ${Net.bench().hold?'hot':''}" data-desk="1">${Net.bench().hold?'Paused':'Test'}</button>`:'',
     sync(){ if(box) V&&Net.bench()?fill():shut(); let p=document.querySelector('.testing'); if(!Net.test||V){ p?.remove(); return } if(!p){ p=document.createElement('a'); p.className='testing'; p.href='#backstage'; p.textContent='Test mode'; document.body.append(p) } } } })();
-Net.init({ held:()=>!!lesson()?.next, lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
+Net.init({ held:()=>taught()&&(!lesson()||!!lesson().next), lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
     // what the computer just did: its cards that moved glow, and a card it used is shown large
     if(L?.bot&&old){ fresh=new Set(v.did?Object.values(v.cards).filter(c=>c.own!==v.me&&['hall','dun','bp','pro','on','sup'].includes(c.z)&&(old.cards[c.u]?.z!==c.z||old.cards[c.u]?.s!==c.s)).map(c=>c.u):[]);
       if(v.did&&v.did.n!==didSeen){ didSeen=v.did.n; const rep=v.did.a==='again', c=rep?bare('again'):v.cards[v.did.u], hit=(rep?[v.did.u]:[v.did.d?.u,v.did.d?.t]).map(u=>old.cards[u]).filter(x=>x&&inPlay(x)); if(DID[v.did.a]&&c&&!c.hid){ flash=flashCard(c,v.did.a,v.did.p??1,hit.map(x=>`${x.own===v.me?'your ':''}${named(D(x))[0]}`).join(' and ')); clearTimeout(flashT); flashT=setTimeout(()=>{flash='';document.querySelector('.flash')?.remove()},1800) } } }
