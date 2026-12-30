@@ -313,6 +313,12 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .big .gr .writ{--w:min(300px,74vw,44dvh);box-shadow:0 0 0 3px #f3d27c,0 0 70px 14px var(--hue)}.big .gr>.writ,.big .gr>.auw,.big .gr>.duo{animation:arise .85s cubic-bezier(.2,1.5,.35,1) backwards}@keyframes arise{from{transform:scale(.15) rotate(-24deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.show *,.show{animation:none!important;transition:none!important}}
 html:has(.show){overflow:hidden;scrollbar-gutter:auto!important}
+/* chat in online rooms, hangs below the top bar so the phone's keyboard never covers it */
+.chatb{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px}.chatb svg{width:21px;height:21px;flex:none}.bdg{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c2301a;color:#fff;font:800 13px/20px 'Alegreya Sans',system-ui,sans-serif;text-align:center;box-shadow:0 0 0 1.5px var(--gold)}.bdg:empty{display:none}
+.talk{position:fixed;z-index:10;right:12px;top:58px;width:min(350px,100vw - 16px);height:min(440px,var(--vh,100dvh) - 70px);display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:10px 12px 12px;border-radius:14px;box-shadow:0 0 0 1px #5a3a0c,0 0 0 4px #dba94a,0 0 0 5px #5a3a0c,0 10px 34px #000a}
+.talk header{display:flex;justify-content:space-between;align-items:center}.talk h2{font-size:28px}.talk form{display:grid;grid-template-columns:1fr auto;gap:8px}.msgs{overflow-y:auto;overscroll-behavior:contain;border-block:1.5px dotted #a8741d80;padding:4px 0}.msgs p{margin:0;padding:4px 2px;line-height:1.3;overflow-wrap:anywhere}.msgs p:first-child{margin-top:auto}.msgs b,.talkpop b{color:var(--pd)}.msgs .own{opacity:.82}
+.talkpop{position:fixed;z-index:8;right:10px;top:58px;max-width:min(340px,100vw - 20px);border:1.5px solid #a8741d;border-radius:12px;padding:8px 14px;text-align:left;box-shadow:0 6px 20px #0007}.talkpop p{margin:0;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+@media(max-width:559px){.talk{right:8px;height:min(380px,52dvh,var(--vh,100dvh) - 70px)}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="30" spreadMethod="reflect"><stop offset="0" stop-color="#f8e3a1"/><stop offset=".3" stop-color="#c08a2c"/><stop offset=".6" stop-color="#f3d27c"/><stop offset="1" stop-color="#a8741d"/></linearGradient><clipPath id="shW"><path d="M-19 7.6L0 -12.5L19 7.6Z"/></clipPath><clipPath id="shC"><circle r="9.8"/></clipPath><clipPath id="shD"><path d="M0 -13.4L13.4 0L0 13.4L-13.4 0Z"/></clipPath><clipPath id="shS"><circle r="8.8"/></clipPath><linearGradient id="parch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2cf9f"/><stop offset=".3" stop-color="#f3e7c9"/><stop offset=".75" stop-color="#ecdcb8"/><stop offset="1" stop-color="#d3bb85"/></linearGradient><clipPath id="cut20"><path d="M50 50L50.0 120.0A70 70 0 0 1 -20.0 50.0A70 70 0 0 1 50.0 -20.0Z"/></clipPath><clipPath id="cut21"><path d="M50 50L50.0 -20.0A70 70 0 0 1 120.0 50.0A70 70 0 0 1 50.0 120.0Z"/></clipPath><clipPath id="cut30"><path d="M50 50L-10.6 85.0A70 70 0 0 1 -10.6 15.0A70 70 0 0 1 50.0 -20.0Z"/></clipPath><clipPath id="cut31"><path d="M50 50L50.0 -20.0A70 70 0 0 1 110.6 15.0A70 70 0 0 1 110.6 85.0Z"/></clipPath><clipPath id="cut32"><path d="M50 50L110.6 85.0A70 70 0 0 1 50.0 120.0A70 70 0 0 1 -10.6 85.0Z"/></clipPath></defs></svg><div id="app"></div>
 <!-- CARDS: every number and text of the game -->
 <script>
@@ -1693,17 +1699,17 @@ const Net = (() => {
   const store={get(k){try{return JSON.parse(localStorage.getItem('gf-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('gf-'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('gf-'+k)}catch{}}};
   const code=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
   const tok=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
-  let peer=null, H=null, conn=null, cb={}, last=null, closing=false, timer=0;
+  let peer=null, H=null, conn=null, cb={}, last=null, closing=false, timer=0, talked={};
   const str=(x,n)=>String(x??'').replace(/\s+/g,' ').trim().slice(0,n);
   const okDeck=d=>Object.hasOwn(DECKS,d)?d:'avenor', okOwn=x=>{ const d=Guild.guest(x.own); return d&&d.gm===x.deck?d:null };
 
   /* ---- host ---- */
   function host(me, saved, solo, bot){
     if(saved?.bot) bot=saved.bot;
-    H={code:saved?.code||code(),seats:saved?.seats||[{name:str(me.name,18)||'Host',deck:okDeck(me.deck),own:okOwn(me),tok:'host'}],st:saved?.st||null,undo:[],conns:{},solo,bot,since:0,held:{},skip:{},steps:0,plan:[],fails:0};
+    H={code:saved?.code||code(),seats:saved?.seats||[{name:str(me.name,18)||'Host',deck:okDeck(me.deck),own:okOwn(me),tok:'host'}],st:saved?.st||null,chat:saved?.chat||[],undo:[],conns:{},solo,bot,since:0,held:{},skip:{},steps:0,plan:[],fails:0};
     if(bot){ if(H.st) return push(); (bot.rivals||[bot]).slice(0,3).forEach(x=>H.seats.push({boss:x.boss,edge:x.edge,level:Bot.LEVELS[x.level]?x.level:undefined,name:x.name||'Computer',deck:okDeck(x.deck),tok:'bot'})); start(); return } // bot: one rival {deck,name,level,boss}, or {level,rivals:[up to three of those]}. A rival without a level plays at bot.level. edge and bot.rules: see newGame
     if(solo){ H.seats[0].name='Side one'; H.seats.push({name:'Side two',deck:Object.keys(DECKS).filter(d=>d!==me.deck)[Math.random()*(Object.keys(DECKS).length-1)|0],tok:'solo'}); start(); return }
-    open(); push() }
+    open(); push(); cb.chat(H.chat,true) }
   function open(){ if(!H||H.solo||H.bot) return;
     cb.status('Opening the room…'); peer=new Peer(PRE+H.code,opt); const mine=peer;
     peer.on('open',()=>{cb.status('');push()});
@@ -1718,10 +1724,16 @@ const Net = (() => {
       if(i<0){ if(H.st) return c.send({t:'no',m:'This game has already started.'}); if(H.seats.length>=4) return c.send({t:'no',m:'This room is full.'});
         i=H.seats.push({name:str(m.name,18)||'Guest',deck:okDeck(m.deck),own:okOwn(m),tok:t})-1 }
       else if(!H.st){ H.seats[i].name=str(m.name,18)||'Guest'; H.seats[i].deck=okDeck(m.deck); H.seats[i].own=okOwn(m) }
-      c.seat=t; H.conns[t]=c; push(); return }
+      c.seat=t; H.conns[t]=c; push(); c.send({t:'chat',l:H.chat,all:1}); return }
     const i=H.seats.findIndex(s=>s.tok===c.seat); if(i<0) return;
     if(m.t==='ping') return c.send({t:'pong'});
+    if(m.t==='chat'){ const e=talk(i,m.m); if(e) c.send({t:'err',m:e}); return }
     if(m.t==='act') run(i,m.a,c) }
+  /* What players write to each other: {i number, p seat, m text}. The host keeps the last 100 and passes them on; screens show them as plain text only. */
+  function talk(i,m){ if(H.solo||H.bot||typeof m!=='string') return; const s=H.seats[i], now=Date.now(), t=[...str(m.slice(0,1000).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' '),1000)].slice(0,200).join(''); if(!t) return;
+    const l=(talked[s.tok]||[]).filter(x=>now-x<6000); if(l.length>=5) return 'Not so fast. Send that again in a moment.'; talked[s.tok]=[...l,now];
+    const x={i:(H.chat.at(-1)?.i||0)+1,p:i,m:t}; H.chat=[...H.chat,x].slice(-100); keepRoom();
+    H.seats.forEach(s=>{ try{ H.conns[s.tok]?.send({t:'chat',l:[x]}) }catch{} }); cb.chat([x]) }
   /* A quick "No answer" would tell the table that you had nothing. So every pass counts after PACE ms at the earliest. */
   const PACE=2000, pace=()=>H.bot?700:PACE; // the computer does not read anything into a quick answer
   function early(i,a){ if(H.solo||H.bot||a?.a!=='pass'||!H.st.stack.length) return false;
@@ -1768,7 +1780,8 @@ const Net = (() => {
     H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:{...Engine.view(H.st,i),...mind(i)}}) }catch{} });
     const me=H.solo?(H.look??H.st?.turn??0):0; cb.lobby({...L,you:me,host:true,solo:H.solo}); if(H.st) cb.state({...Engine.view(H.st,me),...mind(me),did:H.did});
     if(H.bot) return store.set('bot',{bot:H.bot,seats:H.seats,st:H.st,at:Date.now()}), drive();
-    if(!H.solo) store.set('host',{code:H.code,seats:H.seats,st:H.st,at:Date.now()}) }
+    if(!H.solo) keepRoom() }
+  const keepRoom=()=>store.set('host',{code:H.code,seats:H.seats,st:H.st,chat:H.chat,at:Date.now()});
   function start(){ H.st=Engine.newGame(H.seats,store.get('art')||{},H.bot?.rules); H.st.solo=!!H.solo; H.undo=[]; H.plan=[]; H.did=null; H.fails=0; H.steps++; push() }
 
   /* ---- guest ---- */
@@ -1778,7 +1791,7 @@ const Net = (() => {
     const again=()=>{ if(closing||mine!==peer) return; clearTimeout(timer); timer=setTimeout(dial,3000) };
     peer.on('open',()=>{ const c=conn=mine.connect(PRE+last.code,{reliable:true});
       c.on('open',()=>{ok=true;c.last=Date.now();cb.status('');c.send({t:'hi',tok:last.tok,name:last.name,deck:last.deck,own:last.own})});
-      c.on('data',m=>{ if(!m) return; c.last=Date.now(); if(m.t==='lobby'){store.set('last',last);cb.lobby(m)} if(m.t==='state') cb.state(m.v); if(m.t==='err') cb.err(m.m); if(m.t==='no'){closing=true;cb.fail(m.m)} });
+      c.on('data',m=>{ if(!m) return; c.last=Date.now(); if(m.t==='lobby'){store.set('last',last);cb.lobby(m)} if(m.t==='state') cb.state(m.v); if(m.t==='chat'&&Array.isArray(m.l)) cb.chat(m.l,!!m.all); if(m.t==='err') cb.err(m.m); if(m.t==='no'){closing=true;cb.fail(m.m)} });
       c.on('close',()=>{cb.status('Connection lost. Reconnecting…');again()});
       setTimeout(()=>{ if(!ok&&mine===peer&&!closing){cb.status('Still trying to reach the host…');again()} },12000) });
     peer.on('error',e=>{ if(mine!==peer||closing) return;
@@ -1790,6 +1803,7 @@ const Net = (() => {
 
   return {init:c=>cb=c,store,host,join,start,
     act:a=>{ if(H) run(H.solo?(H.look??H.st.turn):0,a); else if(conn?.open) conn.send({t:'act',a}); else cb.err('Not connected right now.') },
+    chat:m=>{ if(H){ const e=talk(0,m); if(e) cb.err(e) } else if(conn?.open) conn.send({t:'chat',m}); else cb.err('Not connected right now.') },
     look:i=>{ if(H?.solo){H.look=i;push()} },
     leave(){ closing=true; clearTimeout(timer); try{peer?.destroy()}catch{} peer=conn=H=last=null },
     seen(){ if(last) last.seen=true } };
@@ -2099,7 +2113,7 @@ function render(){ if(drag?.on){ late=true; return } late=false; const keep={}; 
   const f=document.activeElement, fid=f?.id, fu=f?.dataset?.u, fv=f?.tagName==='INPUT'?f.value:null;
   $.innerHTML=(V?table():L?lobby():B?gallery():M?hall():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me&&!S?ask():'')+hailing()+flash+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
   document.querySelectorAll('[data-k]').forEach(e=>{const k=keep[e.dataset.k]; if(k){e.scrollLeft=k[0];e.scrollTop=k[1]}});
-  if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}); Leaf() }
+  if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}); Leaf(); Talk.sync() }
 function say(t){ toast=t; clearTimeout(toastT); toastT=setTimeout(()=>{toast='';document.querySelector('.toast')?.remove()},3200); render() }
 
 /* gold trim for pages and menus: corner suns, and a rising sun that carries a sign */
@@ -2119,7 +2133,7 @@ function home(){ const b=Net.store.get('bot'), h=Net.store.get('host'), l=Net.st
   <p class="soft" style="text-align:center">Whoever opens the room keeps the page open while you play.</p></main>` }
 function lobby(){ const link=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+L.code:''; return `<main class="start paper">${gate('academy')}<div class="room"><h2>Your guilds gather in room</h2><div class="code f">${E(L.code)}</div><p class="soft">${E(status)||(link?'Send your friends the link, or let them type in this code.':'Your friends open the same file and type in this code.')}</p></div>
   <div>${L.seats.map((s,i)=>`<div class="seat">${PICS[DECKS[s.deck].gm]?pic(DECKS[s.deck].gm,'-card'):`<span class="pic" style="${col({id:DECKS[s.deck].gm})};position:relative;overflow:hidden;flex:none">${art({id:DECKS[s.deck].gm})}</span>`}<b>${E(s.name)}${i===L.you?' (you)':''}</b><span>${E(CARDS[DECKS[s.deck].gm].n.split(/,| the/)[0])}${s.on?'':' · away'}</span></div>`).join('')}</div>
-  <div class="row mid">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${btn('Leave',{x:'leave'})}</div></main>` }
+  <div class="row mid">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${Talk.button('','Chat')}${btn('Leave',{x:'leave'})}</div></main>` }
 
 const listed=l=>l.join(', ').replace(/, (?=[^,]*$)/,' and ');
 /* how many computers you play against, their decks (whatever you leave open is a surprise) and how well they play */
@@ -2376,7 +2390,7 @@ function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl
 function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=waiting();
   const can=c=>mine()&&!V.fight&&c.cost<=me.readyN&&(!D(c).eat||zone('sup',V.me).length>=D(c).eat);
   const top=V.stack[V.stack.length-1];
-  return `<div id="t" class="${n>2?'many p'+n:''}"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
+  return `<div id="t" class="${n>2?'many p'+n:''}"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${Talk.button('sm')}${btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
   <main class="board" data-k="b"><div class="rivals" style="--r:${rv.length}">${rv.map(p=>guild(p)).join('')}</div><div class="duns" style="--n:${V.slots.filter(Boolean).length||1}">${V.slots.map((_,s)=>dungeon(s)).join('')}</div>${guild(V.me)}</main>
   <footer class="foot"><i class="gl"></i>${status?`<div class="note paper">${E(status)}</div>`:''}${me.note&&me.note.i>noteSeen&&me.note.t.replace(LOOT,'').trim()?`<div class="note paper"><span>${E(me.note.t.replace(LOOT,'').trim())}</span>${btn('OK',{x:'note',i:me.note.i},'sm')}</div>`:''}
   ${top?`<div class="stack"><ol reversed>${[...V.stack].reverse().map(i=>`<li>${(t=>{ const c=V.cards[i.u||i.from]; return c&&!c.hid?`<button class="tg" data-a='${E(JSON.stringify({x:'card',u:c.u}))}' aria-label="Read ${E(D(c).n)}">${t}</button>`:t })(thumb(V.cards[i.u||i.from]||i.id&&{id:i.id}))}<span>${E(i.label)}${i.fl&&D(V.cards[i.u])?.k.includes('Flourish')?', Flourish':''}${i.k==='attack'&&i.h==null&&n>2&&V.slots[i.s]?.holder!=null?`, held by ${E(i.k&&V.slots[i.s].holder===V.me?'you':nm(V.slots[i.s].holder))}`:''} <span style="font-weight:500">(${E(nm(i.by))})</span></span>${aims(i)}</li>`).join('')}</ol>${wait?answer(top):`<div class="row"><span>${V.held?'No answer from you. ':''}Waiting for answers…</span></div>`}${V.skip&&!wait?`<div class="row"><span>You are passing for the rest of this turn.</span>${btn('Ask me again',{a:'watch'},'sm')}</div>`:''}</div>`:''}
@@ -2509,7 +2523,7 @@ function finale(){ const w=V.players[V.winner], gm=DECKS[w.deck].gm, c={id:gm}, 
   <div class="stars">${Array.from({length:Math.max(goal(),w.prestige)},(_,i)=>gleam(i<w.prestige,'pop').replace('<path',`<path style="--i:${i}"`)).join('')}</div>
   <div class="score">${order.map(i=>`<div class="${i===V.winner?'top':''}"><b>${E(nm(i))}</b><span>${Object.entries((V.players[i].claimed||[]).reduce((a,id)=>({...a,[id]:(a[id]||0)+1}),{})).map(([id,n])=>E(DUNGEONS[id]?.n||'')+(n>1?` ×${n}`:'')).join(', ')||'No delve'}</span><b class="f">${V.players[i].prestige}</b></div>`).join('')}</div>
   <p class="soft">${E([`${V.round} rounds`,yes&&wins?`your win number ${wins.all} against the computer${wins.deck>1?`, number ${wins.deck} with ${first(gm)}`:''}`:''].filter(Boolean).join(', '))}</p>
-  ${spoil()}${L?.bot?.trial?`<div class="opts duo2">${btn(`Choose ${first(L.bot.trial)}`,{x:'choose',k:L.bot.trial},'go')}${btn('Try another deck',{x:'leave'})}</div>${btn('Look at the table',{x:'close'})}`:`${L?.bot?.camp&&yes?btn(CAMPS[L.bot.camp.k].steps[L.bot.camp.i+1]?'On to the next step':'The end of the road',{x:'onward'},'go'):''}<div class="opts duo2">${L?.bot?btn(yes?'Play again':'Take revenge',{x:'rematch'},L.bot.camp&&yes?'':'go'):''}${btn('Look at the table',{x:'close'})}</div>${btn(L?.bot?.guild?'Back to your guild':'Leave',{x:'leave'})}`}</div></div>` }
+  ${spoil()}${L?.bot?.trial?`<div class="opts duo2">${btn(`Choose ${first(L.bot.trial)}`,{x:'choose',k:L.bot.trial},'go')}${btn('Try another deck',{x:'leave'})}</div>${btn('Look at the table',{x:'close'})}`:`${L?.bot?.camp&&yes?btn(CAMPS[L.bot.camp.k].steps[L.bot.camp.i+1]?'On to the next step':'The end of the road',{x:'onward'},'go'):''}<div class="opts duo2">${L?.bot?btn(yes?'Play again':'Take revenge',{x:'rematch'},L.bot.camp&&yes?'':'go'):''}${btn('Look at the table',{x:'close'})}${Talk.button('','Chat')}</div>${btn(L?.bot?.guild?'Back to your guild':'Leave',{x:'leave'})}`}</div></div>` }
 /* confetti in the colours of the eight practices, drawn over everything. big: a long shower from both sides */
 function confetti(big){ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; document.querySelector('.conf')?.remove();
   const cv=document.createElement('canvas'), W=innerWidth, H=innerHeight, r=Math.min(2,devicePixelRatio||1), g=cv.getContext('2d'), css=getComputedStyle(document.documentElement); cv.className='conf'; cv.width=W*r; cv.height=H*r; document.body.append(cv); g.scale(r,r);
@@ -2650,6 +2664,32 @@ document.addEventListener('keydown',e=>{ if(drag?.on){ if(e.key==='Escape') drop
   if(e.key==='Escape'&&S){S=null;render()} if(e.key==='Enter'&&e.target.id==='code') local({x:'join'});
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||S||e.target.closest?.('input,textarea')||!waiting()) return; const k=e.key.toLowerCase(), c=omens()[+k-1];
   if(k==='n') send({a:'pass'}); else if(k==='v'&&V.vigil?.length) send({x:'vigil'}); else if(k==='t'&&!L?.solo) send({a:'pass',t:1}); else if(c?.fit&&c.cost<=V.players[V.me].readyN) send({x:'way',u:c.u,v:'spring'}); else return; e.preventDefault() });
+/* ---- chat in online rooms ---- The panel and the short preview of a new message live outside #app, so a redrawn table never disturbs what you are typing.
+   Texts come from other people: only ever set them with textContent. */
+const Talk=(()=>{ let l=[], open=false, box=null, pop=null, popT=0, sending='', sendT=0, read=0, room='';
+  const can=()=>!!L&&!L.bot&&!L.solo&&L.seats.length>1, unread=()=>l.filter(x=>x.i>read&&x.p!==L?.you).length, el=(tag,cls,t)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(t!=null) e.textContent=t; return e };
+  const who=p=>p===L.you?'You':L.seats[p]?.name||'Someone', tint=p=>L.seats[p]?col({id:DECKS[L.seats[p].deck].gm}):'';
+  const line=(x,cls)=>{ const e=el('p',cls), b=el('b','',who(x.p)+': '), t=el('span','',x.m); b.style.cssText=tint(x.p); t.dir='auto'; e.append(b,t); return e };
+  const label=()=>{ const n=unread(); return n?`Chat, ${n} new`:'Chat' };
+  const badges=()=>document.querySelectorAll('[data-chat]').forEach(b=>{ b.querySelector('.bdg').textContent=unread()||''; b.setAttribute('aria-label',label()); b.setAttribute('aria-expanded',open) });
+  const hush=()=>{ clearTimeout(popT); pop?.remove(); pop=null };
+  function seen(){ const i=l.at(-1)?.i||0; if(i!==read){ read=i; Net.store.set('read',{code:L.code,i}) } badges() }
+  function fill(){ const m=box.querySelector('.msgs'); m.replaceChildren(...(l.length?l.map(x=>line(x,x.p===L.you?'own':'')):[el('p','soft','Nobody has written yet. Everyone in the room can read what you write here.')])); m.scrollTop=1e6; seen() }
+  function show(){ hush(); if(open||!can()) return; open=true; box=el('section','talk paper'); box.setAttribute('role','dialog'); box.setAttribute('aria-label','Chat');
+    box.innerHTML='<header><h2>Chat</h2><button class="btn sm" type="button">Close</button></header><div class="msgs" role="log" tabindex="0" aria-label="Messages"></div><form><input maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Write a message" aria-label="Write a message"><button class="btn go">Send</button></form>';
+    box.querySelector('header .btn').onclick=()=>hide(true); box.onkeydown=e=>{ if(e.key==='Escape'){ e.stopPropagation(); hide(true) } };
+    box.querySelector('form').onsubmit=e=>{ e.preventDefault(); const f=box.querySelector('input'), t=f.value.trim(); f.focus(); if(!t||sending) return; sending=f.value; clearTimeout(sendT); sendT=setTimeout(()=>sending='',4000); Net.chat(t) }; // the text stays in the field until the room has it
+    document.body.append(box); fill(); fit(); if(matchMedia('(pointer:fine)').matches) box.querySelector('input').focus() }
+  function hide(back){ open=false; sending=''; box?.remove(); box=null; badges(); if(back) document.querySelector('[data-chat]')?.focus({preventScroll:true}) }
+  const fit=()=>box?.style.setProperty('--vh',(window.visualViewport?.height||innerHeight)+'px'); window.visualViewport?.addEventListener('resize',fit); // leaves room for the phone's keyboard
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-chat]')) open?hide():show() });
+  return { button:(cls,t='')=>can()?`<button class="btn chatb ${cls}" data-chat="1" aria-label="${label()}" aria-expanded="${open}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2h-8l-6 5v-5H4a2 2 0 01-2-2V6a2 2 0 012-2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 9h10M7 12.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${t}<i class="bdg">${unread()||''}</i></button>`:'',
+    sync(){ if(!can()){ if(open) hide(); hush(); if(!L){ l=[]; room='' } } },
+    take(n,all){ if(!L) return; if(room!==L.code){ room=L.code; const r=Net.store.get('read'); read=r?.code===room?r.i:0 }
+      n=n.filter(x=>x&&Number.isInteger(x.i)&&typeof x.m==='string').map(x=>({i:x.i,p:x.p,m:x.m.slice(0,400)})); l=(all?n:[...l,...n.filter(x=>x.i>(l.at(-1)?.i||0))]).slice(-100); if(read>(l.at(-1)?.i||0)) read=0;
+      if(sending&&n.some(x=>x.p===L.you&&x.m===sending.replace(/\s+/g,' ').trim())){ const f=box?.querySelector('input'); if(f?.value.startsWith(sending)) f.value=f.value.slice(sending.length); sending='' }
+      if(open) return fill(); badges(); const x=n.filter(x=>x.p!==L.you).at(-1);
+      if(x&&!all&&can()){ hush(); pop=el('button','talkpop paper'); pop.type='button'; pop.setAttribute('aria-live','polite'); pop.append(line(x)); pop.onclick=show; document.body.append(pop); popT=setTimeout(hush,6000) } } } })();
 Net.init({ lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
     // what the computer just did: its cards that moved glow, and a card it used is shown large
     if(L?.bot&&old){ fresh=new Set(v.did?Object.values(v.cards).filter(c=>c.own!==v.me&&['hall','dun','bp','pro','on','sup'].includes(c.z)&&(old.cards[c.u]?.z!==c.z||old.cards[c.u]?.s!==c.s)).map(c=>c.u):[]);
@@ -2660,7 +2700,7 @@ Net.init({ lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state
     else if(old&&!L?.solo&&v.turn===v.me&&old.turn!==v.me&&v.turnNo>old.turnNo) cheer({t:'Your turn',sm:1},1300);
     if(spoils()&&mine()&&v.players[v.me].note.i>lootSeen&&!v.stack.length){ lootSeen=v.players[v.me].note.i; setTimeout(()=>{ if(V&&!S&&!drag&&spoils()&&mine()&&!V.ask&&!V.fight&&!V.stack.length&&V.winner==null) local({x:'loot'}) },news&&old?3000:300) }
     render(); if(!S&&!drag&&waiting()&&v.stack.at(-1).i!==old?.stack.at(-1)?.i) document.querySelector('#t .xh')?.closest('.c').scrollIntoView({block:'center'}) },
-  status(t){status=t;render()}, err(m){say(m)}, fail(m){fail=m;status='';L=V=null;render()} });
+  chat:(l,all)=>Talk.take(l,all), status(t){status=t;render()}, err(m){say(m)}, fail(m){fail=m;status='';L=V=null;render()} });
 route(); }
 </script>
 </body></html>
