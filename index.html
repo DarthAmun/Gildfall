@@ -2749,6 +2749,7 @@ const melt=()=>Object.values(V.cards).filter(x=>x.z==='on'&&x.own===V.me&&!x.hid
 const told=()=>V.players.flatMap((x,p)=>x.deck==='bram'?`<span class="chip info">${p===V.me?'':`${E(nm(p))}: `}${x.war?'War, +1/+1':`Planting, ${zone('sup',p).filter(c=>c.seed).length} of ${WARS} seeds`}</span>`:x.heat?`<span class="chip info">${p===V.me?'The':`${E(nm(p))}’s`} Great Machine: ${x.heat} of 3 heat</span>`:x.guess?`<span class="chip info">The Book: ${p===V.me?'you named':`${E(nm(p))} named`} ${x.guess}</span>`:[]).join('');
 function chips(){ if(V.winner!=null||V.fight||V.ask) return ''; const o=told()?[told()]:[], pl=V.players[V.me], free=!V.stack.length, A=(l,a,id,k='')=>o.push(`<button class="chip ${k}" data-a='${E(JSON.stringify(a))}'>${id?`<span class="th">${view(id)}</span>`:''}${E(l)}</button>`), P=(l,a,c,k='')=>o.push(`<button class="chip ${k}" data-a='${E(JSON.stringify(a))}'>${thumb(c)}${E(l)}</button>`);
   if(V.again&&V.again.p===V.me) P(`Say It Again: 3 damage for ${V.again.n}`,{x:'again'},{id:'again'},'gold');
+  if(V.teams) o.push(`<button class="chip pt0" data-a='{"x":"guild","p":${V.mate}}'>${E(nm(V.mate))}’s hand: ${zone('hand',V.mate).length}</button>`);
   if(!mine()) return o.length?`<div class="chips" data-k="chips">${o.join('')}</div>`:'';
   if(spoils()) A('Take your loot',{x:'loot'},'barrow','gold');
   const lead=Object.values(V.cards).find(c=>c.own===V.me&&!c.hid&&c.org==null&&D(c).t==='Guildmaster');
@@ -2765,7 +2766,6 @@ function chips(){ if(V.winner!=null||V.fight||V.ask) return ''; const o=told()?[
     if(seedy().length>=WARS) P('Go to War',{x:'war'},lead||{id:'bram'},'gold');
     if(lead?.z==='guild'&&lead.cost<=pl.readyN) P(`Play ${named(D(lead))[0]}`,{x:'way',u:lead.u,v:'play'},lead);
     if(pl.packs<pl.packMax&&zone('hand',V.me).length) o.push(`<button class="chip" data-a='{"x":"packing"}'>${pl.packs?`<span class="sprt in">${SPROUT}</span>Plant a seed`:gem()+'Pack a supply'}</button>`) }
-  if(V.teams) o.push(`<button class="chip pt0" data-a='{"x":"guild","p":${V.mate}}'>${E(nm(V.mate))}’s hand: ${zone('hand',V.mate).length}</button>`);
   if(V.watch) o.push(`<span class="chip info">Long Watch: ${V.watch.n} of ${V.watch.need} ready${V.watch.full?', takes two cards':V.watch.n>=V.watch.need?', takes a card at the end of your turn':''}</span>`);
   return o.length?`<div class="chips" data-k="chips">${o.join('')}</div>`:'' }
 /* how far a party is with its trial, where that takes some counting */
