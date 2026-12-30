@@ -11,6 +11,8 @@ Players in a room can write to each other with the chat button, in the lobby and
 
 **Practice** lets you pick any guildmaster and gives you one, two or three opponents on Easy, Medium or Hard. With several, everyone plays for themselves. **Two against two** gives you a partner instead. The computer runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Play both sides**, on the same page, lets you play both sides.
 
+Every step in a match is shown: cards come to the middle, point at their targets, land, fight and tear. **What they did** above your hand lists what your rivals did since your last turn, and a tap shows a step again. Under **More** you choose how fast rivals play (Normal, Fast or Wait for my tap) and turn the sound off.
+
 The start page only says where to go (`home()`). Practice has the address `#practice`, playing with friends `#friends`; both use `setup()` and `picker()` in `index.html`, which list new decks by themselves.
 
 ## Two against two

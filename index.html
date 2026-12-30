@@ -131,8 +131,6 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .gone .c{--w:92px;position:absolute;left:44px;top:0;box-shadow:none;filter:grayscale(.5) brightness(.8)}.gone .two{position:relative;height:150px}.gone .big{position:absolute;left:0;right:0;top:32px;display:grid;place-items:center;font-size:66px;filter:drop-shadow(0 2px 3px #000)}.gone .big .in{height:1em;width:.7em;margin:0}
 .gone .c:first-child{clip-path:polygon(0 0,100% 0,100% 40%,68% 52%,42% 38%,0 56%);transform:translate(-8px,-10px) rotate(-7deg)}.gone .c:nth-child(2){clip-path:polygon(0 60%,42% 42%,68% 56%,100% 44%,100% 100%,0 100%);transform:translate(8px,10px) rotate(6deg)}
 .gone b{display:inline-block;white-space:nowrap;position:relative;left:50%;transform:translateX(-50%);background:#1f182bf0;border:1px solid #d9b05a;border-radius:10px;padding:5px 12px;margin-top:8px}
-.flash{position:fixed;left:50%;top:24%;z-index:7;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;pointer-events:none;font-weight:800;animation:flash 1.8s both}.flash .c{--w:150px;box-shadow:0 8px 30px #000a}.flash b{white-space:nowrap;background:#1f182bf0;border:1px solid #d9b05a;border-radius:10px;padding:5px 12px}
-@keyframes flash{0%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}
 .c.new{animation:new 1.4s ease-out}@keyframes new{0%,60%{box-shadow:0 0 0 3px #f3d27c,0 0 18px 6px #f3d27c}}
 .opts.tri{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}.opts.duo2{grid-template-columns:1fr 1fr}.opts.tri .btn,.opts.duo2 .btn{text-align:center}
 @keyframes gone{0%{opacity:0;transform:scale(1.15)}12%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(18px)}}
@@ -162,6 +160,13 @@ html:has(.leaf){overflow:hidden}.use{margin:0;text-align:center}.flip{display:gr
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.opts .btn{text-align:left}
 details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);font-weight:700}
 .toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--paper);border:1.5px solid #a8741d;color:var(--cink);padding:10px 18px;border-radius:12px;z-index:9;font-weight:700;max-width:92vw;box-shadow:0 6px 20px #0007}
+/* showing what happens, see Show: a layer above the table */
+.show1{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden;contain:strict}.show1 canvas,.s1t{position:absolute;inset:0;width:100%;height:100%}.hush1{opacity:0!important;pointer-events:none}
+.gh1{position:absolute;left:0;top:0;width:140px;height:196px;will-change:transform}.gh1 .c{--w:140px;display:block;margin:0;transform:none!important;filter:none!important;animation:none!important;box-shadow:0 0 0 1px #5a3a0c,0 7px 16px #000a}.gh1 .xh{display:none}
+.wax{position:absolute;border-radius:47% 53% 51% 49%/52% 48% 53% 47%;background:var(--c);box-shadow:inset 0 0 0 2px #0003,inset 0 0 0 6px #0000001f,inset 3px 4px 3px #fff4,1px 3px 4px #000a;display:grid;place-items:center;color:#fff3d8}.wax svg{width:62%}
+.cap1{position:absolute;left:0;right:0;display:grid;justify-items:center;padding:0 8px}.cap1 span{background:var(--paper);color:var(--cink);border:1.5px solid #a8741d;border-radius:10px;box-shadow:0 5px 16px #000b;padding:6px 14px;font-weight:700;font-size:16px;line-height:1.2;text-align:center;text-wrap:balance;max-width:min(520px,100%)}.cap1 b{color:#8a1f10}.cap1 i{display:block;font-style:normal;font-size:14px;color:#5a4426}
+.num1{position:absolute;left:0;top:0;font-size:38px;font-weight:800;line-height:1;color:#fff3d8;-webkit-text-stroke:5px #1a0d08;paint-order:stroke fill;white-space:nowrap}.num1.well{color:#9be8b8}.num1.gold{color:#ffd76a;font-size:30px}
+.didl{display:grid;gap:7px}.didl .btn{display:flex;gap:12px;align-items:center;text-align:left;font-weight:500;line-height:1.25;padding:7px 10px}.didl .btn>span:last-child{flex:1}.bk1{display:grid;place-items:center;font-size:20px;color:#e7c46a;background:#4a120e;box-shadow:0 0 0 1px #5a3a0c,0 0 0 2px #dba94a}.pace{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pace b{grid-column:1/-1;text-align:center}.pace .btn{padding:6px;line-height:1.15}
 .hail{position:fixed;inset:34% 0 auto;text-align:center;z-index:8;background:var(--paper);color:var(--cink);border:solid #dba94a;border-width:5px 0;box-shadow:0 0 0 1px #5a3a0c,0 10px 40px #000a;font-size:18px;font-weight:700;padding:18px;pointer-events:none;animation:hail 2.6s both}.hail .f{font-size:46px;line-height:1;color:#5a1a0e}.hail{--pd:#5a1a0e}.hail .rise{bottom:100%}
 @keyframes hail{0%{transform:scaleY(0)}10%,85%{transform:none;opacity:1}100%{opacity:0}}
 .hits{display:grid;gap:8px}.hit{display:flex;gap:10px;align-items:center;background:#fff8e480;border:1px solid #a8741d80;border-radius:10px;padding:8px 10px;text-align:left;width:100%}button.hit{border:1.5px solid #a8741d}.hit b{flex:1}.hit .kill{color:#a3200c;font-weight:800}
@@ -1987,7 +1992,7 @@ const Net = (() => {
      Each gets its own view like any guest and answers with actions. PAUSE is how long you can look at a step before the next one,
      a bit shorter when several computers take their turns one after the other. */
   const PAUSE={opening:400,unearth:900,war:1900,echo:1900,cool:1300,mask:1500,unmask:1900,play:1900,spring:1900,vigil:1900,levy:1900,encore:1900,fuse:1700,attack:1500,pack:900,hide:900,end:900,to:700}, sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  async function drive(){ const h=H; if(!h?.bot||!h.st||h.busy||h.hold) return; const look=i=>JSON.parse(JSON.stringify(Engine.view(h.st,i))), bots=h.seats.map((_,i)=>i).filter(machine), haste=bots.length>1?.7:1;
+  async function drive(){ const h=H; if(!h?.bot||!h.st||h.busy||h.hold) return; const look=i=>JSON.parse(JSON.stringify(Engine.view(h.st,i))), bots=h.seats.map((_,i)=>i).filter(machine), haste=(bots.length>1?.7:1)*(cb.quick?.()?.5:1);
     let v, seat; for(seat of bots){ v=look(seat); if(Bot.wanted(v)) break; v=null } if(!v||h.bot.lesson&&cb.held?.()) return; h.busy=true; const no=h.steps, now=Date.now();
     try{ const free=v.turn===seat&&!v.stack.length&&!v.fight&&!v.ask; let l;
       if(h.fails) l=[Bot.plain(v,h.fails)];
@@ -1997,13 +2002,15 @@ const Net = (() => {
         while(!(r=g.next()).done) if(Date.now()-t>12){ await sleep(0); if(H!==h||h.steps!==no) break; t=Date.now() }
         l=r.done?r.value:null }
       const wait=v.stack.length?1200*haste-(Date.now()-h.since):(v.fight&&machine(v.fight.a)&&machine(v.fight.d)?1400:(h.rest||900)*haste)-(Date.now()-now);; // they all think about the same card at the same time
-      if(l&&wait>0) await sleep(wait);
+      if(l&&wait>0) await sleep(wait); while(cb.busy?.()&&H===h&&h.steps===no) await sleep(60); // the table still shows the step before, or you are reading a card
       if(H===h&&h.steps===no&&l){ const a=l[0]; if(free||v.fight) h.plan=l.slice(1);
         if(v.fight&&a.a==='order'){ run(seat,a); h.plan=[]; run(seat,{a:'hit'}) } else run(seat,a) } }
     catch(x){ console.error(x); h.fails++; h.plan=[] }
     h.busy=false; if(H===h&&h.fails<9) setTimeout(()=>H===h&&drive(),h.fails*50) }
   const side=()=>H.st?.ask?.k==='opening'?H.st.ask.p:H.look??H.st?.turn??0; // practice alone: whose side you see
   const machine=i=>!!H.bot&&H.seats[i]?.tok==='bot';
+  /* what somebody just did, for the show at every screen. Only things that lie open on the table anyway, so no card somebody took in secret */
+  const deed=(i,a)=>({n:H.steps,a:a.a,p:i,...(['play','spring','encore','echo','hide','unhide','pack','go','home','rest','use','levy','fuse','vigil','cool','mask','unmask','unearth','attack','to','equip','again'].includes(a.a)&&{u:a.u,t:a.t,s:a.s,h:a.h}),...(['play','spring','encore','echo','use','fuse','levy'].includes(a.a)&&{d:a.d})});
   function run(i,a,c){ if(!H.st) return;
     if(a?.a==='watch'){ delete H.skip[i]; clearTimeout(H.held[i]); delete H.held[i]; return push() }
     if(a?.a==='pass'&&a.t) H.skip[i]=H.st.turnNo;
@@ -2011,7 +2018,7 @@ const Net = (() => {
     if(a?.a==='undo'){ if(!H.undo.length) e='Nothing to undo.'; else { const now=JSON.stringify(H.st); H.st=JSON.parse(H.undo.pop()); H.steps++; H.plan=[]; H.did=null; opened(JSON.parse(now)); H.st.log.push({i:++H.st.li+1e6,t:`${H.seats[i].name} takes back the last step.`}) } }
     else { const was=JSON.stringify(H.st); try{ e=Engine.act(H.st,i,a) }catch(x){ console.error(x); e='That did not work.' }
       if(e) H.st=JSON.parse(was); else { if(H.solo&&H.st.turn!==JSON.parse(was).turn) H.look=null; opened(JSON.parse(was)); H.steps++;
-        if(machine(i)){ H.fails=0; H.rest=PAUSE[a.a]||1000; H.did={n:H.steps,a:a.a,u:a.u,p:i,...(['play','spring','encore','echo'].includes(a.a)&&{d:a.d})}; if(i!==H.st.turn&&!['pass','hit','order'].includes(a.a)) H.plan=[] } else { if(H.bot&&!['pass','hit','order','art'].includes(a.a)) H.plan=[]; if(a.a==='opening') H.undo=[]; else H.undo.push(was); if(H.undo.length>25) H.undo.shift() } } }
+        H.did=deed(i,a); if(machine(i)){ H.fails=0; H.rest=PAUSE[a.a]||1000; if(i!==H.st.turn&&!['pass','hit','order'].includes(a.a)) H.plan=[] } else { if(H.bot&&!['pass','hit','order','art'].includes(a.a)) H.plan=[]; if(a.a==='opening') H.undo=[]; else H.undo.push(was); if(H.undo.length>25) H.undo.shift() } } }
     if(e&&machine(i)){ console.warn('computer:',a?.a,e); H.fails++; H.plan=[]; return }
     if(e){ c?c.send({t:'err',m:e}):cb.err(e); if(!c) return } push() }
   /* the test console: only in test mode, and never in a room with other people or in the tutorial */
@@ -2023,7 +2030,7 @@ const Net = (() => {
   /* pairs in a room: only the host decides, before the start. p is the seat of the host's partner, it moves opposite the host. Whoever wrote in the chat keeps their name */
   function pairs(yes,p){ if(!H||H.st||H.bot||H.solo) return; H.pairs=!!yes; if(H.seats[p]&&p>0&&H.seats.length===4&&p!==2){ const o=[...H.seats]; [H.seats[p],H.seats[2]]=[H.seats[2],H.seats[p]]; H.chat=H.chat.map(x=>({...x,p:H.seats.indexOf(o[x.p])})); H.seats.forEach(s=>{ try{ H.conns[s.tok]?.send({t:'chat',l:H.chat,all:1}) }catch{} }); cb.chat(H.chat,true) } push() }
   function push(){ if(!H) return; skipping(); const L=lobby();
-    H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:{...Engine.view(H.st,i),...mind(i)}}) }catch{} });
+    H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:{...Engine.view(H.st,i),...mind(i),did:H.did}}) }catch{} });
     const me=H.solo?side():0; cb.lobby({...L,you:me,host:true,solo:H.solo}); if(H.st) cb.state({...Engine.view(H.st,me),...mind(me),did:H.did});
     if(H.bot){ if(!H.bot.lesson) store.set('bot',{bot:H.bot,seats:H.seats,st:H.st,at:Date.now()}); return drive() } // the tutorial never replaces a match you can continue
     if(!H.solo) keepRoom() }
@@ -2059,7 +2066,7 @@ const Net = (() => {
 <!-- SCREEN -->
 <script>
 { const $=document.getElementById('app'), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let hailT=0, lootSeen=0, drag=null, late=false, noClick=0, wins=null, flash='', flashT=0, didSeen=0, fresh=new Set(), gone='', goneT=0, V=null, L=null, S=null, B=null, reading=false, W='', typed='', status='', toast='', toastT=0, noteSeen=0, bigSeen=0, hail='', fail='';
+let hailT=0, lootSeen=0, drag=null, late=false, noClick=0, wins=null, fresh=new Set(), gone='', goneT=0, V=null, L=null, S=null, B=null, reading=false, W='', typed='', status='', toast='', toastT=0, noteSeen=0, bigSeen=0, hail='', fail='';
 const saved=Net.store.get('me')||{}; let me={name:saved.name||'',deck:DECKS[saved.deck]?saved.deck:STARTERS[0],foes:[1,2,3].includes(saved.foes)?saved.foes:1,pairs:!!saved.pairs,mate:DECKS[saved.mate]?saved.mate:'',rivals:(Array.isArray(saved.rivals)?saved.rivals:[saved.rival]).filter(k=>DECKS[k]).slice(0,3),level:Bot.LEVELS[saved.level]?saved.level:'easy',own:saved.own||''};
 /* your guild (see Guild), and the page of it that is open: M is null or {p:page, id:deck} */
 let g=Net.test?Guild.rich(Net.store.get('guild')):Guild.clean(Net.store.get('guild')), M=null, prize=null;
@@ -2354,9 +2361,8 @@ const siteWrit=id=>{const d=DUNGEONS[id]; return `<div class="writ site ${id}"><
 /* a supply that was just used up, shown for a moment */
 const goneCard=c=>{const h=card({...c,hid:0,z:'x',ex:false},{s:1}).replace(/<span class="gm">.*?<\/svg><\/span>/,'').replace(/<(\/?)button/g,'<$1div').replace(/ data-u="[^"]*"/,''); return `<div class="gone" role="status"><div class="two">${h}${h}<div class="big" style="${col(c)}">${broken}</div></div><b>${E(named(D(c))[0])} is used up</b></div>`};
 
-/* a card the computer just used, shown for a moment */
+/* what somebody does with a card, in words, see Show */
 const DID={cool:'melts down',mask:'plays a card face down:',unmask:'unmasks',play:'plays',spring:'springs a ruse:',vigil:'keeps vigil with',levy:'levies',encore:'sings an encore:',fuse:'fuses',again:'repeats'};
-const flashCard=(c,a,p,at='')=>`<div class="flash" role="status">${card({...c,z:'x',ex:false,e:null}).replace(/<(\/?)button/g,'<$1div').replace(/ data-u="[^"]*"/,'')}<b>${E(nm(p))} ${DID[a]} ${E(named(D(c))[0])}${at&&`<br>Target: ${E(at)}`}</b></div>`;
 
 /* ---- screens ---- */
 /* cards as pictures to choose from. An option has l (what it does, in words), a (the action), and maybe
@@ -2384,9 +2390,9 @@ const thumb=c=>c&&!c.hid?`<span class="th" style="${col(c)}">${art(c)}</span>`:'
 function hailing(){ const h=hail; return !h?'':h.rage?`<div class="hail rage" role="status"><div class="rp">${art({id:h.rage},1)}</div><div class="f">${E(h.t)}</div>${E(h.s)}</div>`:h.ids?.length?`<div class="hail big" role="status"><div class="hs">${h.ids.map(site).join('')}</div><div class="f">${E(h.t)}</div>${E(h.s)}${h.ids.map(id=>`<div class="lt"><b>Loot</b> ${E(DUNGEONS[id].loot)}</div>`).join('')}</div>`:`<div class="hail ${h.sm?'sm':''}" role="status">${rise(DOOR)}<div class="f">${E(h.t)}</div>${E(h.s||'')}</div>` }
 function render(){ if(drag?.on){ late=true; return } late=false; if(!S&&V&&taught()&&V.winner==null&&at1>=course().steps.length) S={k:'lessonDone'}; const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
   const f=document.activeElement, fid=f?.id, fu=f?.dataset?.u, fv=f?.tagName==='INPUT'?f.value:null;
-  $.innerHTML=(V?table():L?lobby():reading?rules():B?gallery():M?hall():W==='practice'?practice():W==='backstage'?Desk.page():W?friends():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me&&!S?ask():'')+hailing()+flash+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
+  $.innerHTML=(V?table():L?lobby():reading?rules():B?gallery():M?hall():W==='practice'?practice():W==='backstage'?Desk.page():W?friends():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S&&!Show.early?fight():'')+(V?.ask&&V.ask.p===V.me&&!S&&!Show.early?ask():'')+hailing()+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
   document.querySelectorAll('[data-k]').forEach(e=>{const k=keep[e.dataset.k]; if(k){e.scrollLeft=k[0];e.scrollTop=k[1]}});
-  if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}); guide(); Leaf(); Talk.sync(); Desk.sync() }
+  if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}); guide(); Leaf(); Talk.sync(); Desk.sync(); Show.sync() }
 function say(t){ toast=t; clearTimeout(toastT); toastT=setTimeout(()=>{toast='';document.querySelector('.toast')?.remove()},3200); render() }
 
 /* gold trim for pages and menus: corner suns, and a rising sun that carries a sign */
@@ -2679,6 +2685,60 @@ const Sound={ ctx:null, off:!!Net.store.get('mute'),
   hiss(from,to,len=.4,vol=.2,at=0){ this.go((x,t)=>{ const b=x.createBuffer(1,x.sampleRate*len|0,x.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const s=x.createBufferSource(), f=x.createBiquadFilter(), v=x.createGain(); s.buffer=b; f.type='bandpass'; f.Q.value=.8; f.frequency.setValueAtTime(from,t+at); f.frequency.exponentialRampToValueAtTime(to,t+at+len); v.gain.setValueAtTime(vol,t+at); v.gain.exponentialRampToValueAtTime(.0001,t+at+len); s.connect(f).connect(v).connect(x.destination); s.start(t+at) }) },
   chord(l,gap,len,vol){ l.forEach((n,i)=>{ this.tone(n,i*gap,len,vol); this.tone(n*2.003,i*gap,len*.7,vol*.35,'sine') }) },
   hit(q){ q==='foil'||q==='both'?(this.tone(82,0,1.2,.22,'sine',55),this.chord([587.3,740,880,1174.7,1480,1760,2349.3],.055,1.6,.06),this.hiss(5200,9000,1.1,.05,.1),q==='both'&&this.chord([293.7,370,440,587.3],.12,2.6,.09)):q==='full'?(this.tone(73,0,1.3,.24,'sine',49),this.chord([293.7,440,587.3,659.3,880],.13,2.4,.09)):q==='Legendary'?(this.tone(65,0,1.4,.3,'sine',40),this.chord([261.6,329.6,392,523.3,659.3,784,1046.5],.09,2.4,.09)):q==='Rare'?this.chord([392,493.9,587.3,784],.07,1.3,.09):q==='Uncommon'?this.chord([523.3,659.3],.08,.6,.07):this.tone(440,0,.16,.05,'sine',520) } };
+/* ---- the sounds of the table ---- wood, paper, metal and coins, made on the spot like the ones above. kit() holds the instruments,
+   VOICE is what each practice adds when a spell hits, HEAR says what a moment sounds like. t: when it starts, in seconds */
+function kit(x){
+  const R=(a,b)=>a+Math.random()*(b-a), master=x.createGain(), comp=x.createDynamicsCompressor();
+  comp.threshold.value=-12; comp.ratio.value=6; comp.attack.value=.002; comp.release.value=.18; master.gain.value=.8; master.connect(comp).connect(x.destination);
+  const noise=x.createBuffer(1,x.sampleRate*3,x.sampleRate); { const d=noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1 }
+  const rooms={}, ROOM={table:[.35,9,.35]}; // seconds, how fast it dies, loudness
+  const room=s=>rooms[s]??=(()=>{ const [len,fall,vol]=ROOM[s], n=x.sampleRate*len|0, b=x.createBuffer(2,n,x.sampleRate); for(let c=0;c<2;c++){ const d=b.getChannelData(c); let lp=0; for(let i=0;i<n;i++){ const q=i/n; lp+=((Math.random()*2-1)-lp)*(.75-.6*q); d[i]=lp*Math.pow(1-q,fall) } } const v=x.createConvolver(), g=x.createGain(); g.gain.value=vol; v.buffer=b; v.connect(g).connect(master); return v })();
+  const plucks={};
+  const k={x,R,master,style:'table',wet:.18,
+    out(vol,pan=0,wet=k.wet){ const g=x.createGain(), p=x.createStereoPanner(), w=x.createGain(); g.gain.value=vol; p.pan.value=pan; w.gain.value=wet; g.connect(p); p.connect(master); p.connect(w).connect(room(k.style)); return g },
+    env(g,t,vol,a,len){ const v=g.gain; v.setValueAtTime(.0001,t); v.exponentialRampToValueAtTime(vol,t+a); v.exponentialRampToValueAtTime(.0001,t+a+len) },
+    tone(t,f,len,vol,{type='sine',to=f,a=.004,pan=0,wet,det=0,glide=len}={}){ const o=x.createOscillator(), g=x.createGain(); o.type=type; o.detune.value=det; o.frequency.setValueAtTime(f,t); if(to!==f) o.frequency.exponentialRampToValueAtTime(to,t+glide); k.env(g,t,vol,a,len); o.connect(g).connect(k.out(1,pan,wet)); o.start(t); o.stop(t+a+len+.05) },
+    hiss(t,len,vol,{type='bandpass',f=1000,to=f,q=.8,a=.004,pan=0,wet,rate=1}={}){ const s=x.createBufferSource(), b=x.createBiquadFilter(), g=x.createGain(); s.buffer=noise; s.loop=true; s.playbackRate.value=rate; b.type=type; b.Q.value=q; b.frequency.setValueAtTime(f,t); if(to!==f) b.frequency.exponentialRampToValueAtTime(to,t+a+len); k.env(g,t,vol,a,len); s.connect(b).connect(g).connect(k.out(1,pan,wet)); s.start(t,R(0,2)); s.stop(t+a+len+.05) },
+    /* a plucked string (Karplus-Strong), kept once made */
+    pluck(t,f,vol,{len=1.8,soft=.5,pan=0,wet}={}){ const id=f.toFixed(1)+soft; const b=plucks[id]??=(()=>{ const n=x.sampleRate*len|0, b=x.createBuffer(1,n,x.sampleRate), d=b.getChannelData(0), p=x.sampleRate/f, N=Math.floor(p-.5), fr=p-.5-N, l=new Float32Array(N+1); let lp=0; for(let i=0;i<=N;i++){ lp+=((Math.random()*2-1)-lp)*(1-soft*.8); l[i]=lp } let j=0, prev=0; const damp=Math.pow(.001,1/(f*len*.9)); for(let i=0;i<n;i++){ const a=l[j], c=l[(j+1)%(N+1)], s=(a*(1-fr)+c*fr); const y=(s+prev)*.5*damp; prev=s; l[j]=y; d[i]=y; j=(j+1)%(N+1) } let m=0; for(const v of d) m=Math.max(m,Math.abs(v)); for(let i=0;i<n;i++) d[i]*=Math.min(1,(n-i)/2000)/m; return b })();
+      const s=x.createBufferSource(); s.buffer=b; s.connect(k.out(vol,pan,wet)); s.start(t) },
+    /* a struck thing: a few tones that do not fit together, each dying at its own speed */
+    struck(t,f,vol,parts,o={}){ parts.forEach(([m,v,l])=>k.tone(t,f*m,l,vol*v,{a:.001,...o})) },
+    bell(t,f,vol,len=1.8,o){ k.struck(t,f,vol,[[1,1,len],[2.0,.45,len*.7],[3.01,.22,len*.4],[4.17,.16,len*.28],[5.43,.08,len*.16]],o) },
+    coin(t,vol=.1,pan=0){ const f=R(3100,3900); k.struck(t,f,vol,[[1,1,.22],[1.52,.8,.3],[2.31,.5,.16]],{pan}); k.struck(t+R(.035,.06),f*1.04,vol*.6,[[1,1,.14],[1.52,.7,.2]],{pan}) },
+    coins(t,n,len,vol=.07){ for(let i=0;i<n;i++) k.coin(t+Math.pow(Math.random(),1.4)*len,vol*R(.4,1),R(-.6,.6)) },
+    wood(t,f=190,vol=.5,pan=0){ k.struck(t,f,vol,[[1,1,.13],[2.57,.5,.07],[4.3,.25,.04]],{pan}); k.hiss(t,.035,vol*.8,{f:1500,q:.6,pan}) },
+    drum(t,f=70,vol=.8,len=.5){ k.tone(t,f*2.4,len,vol,{to:f,glide:.07,a:.002}); k.hiss(t,.05,vol*.35,{type:'lowpass',f:900}) },
+    clang(t,f=900,vol=.12,len=.7,pan=0){ k.struck(t,f,vol,[[1,1,len],[1.47,.9,len*.8],[2.09,.7,len*.9],[2.93,.55,len*.6],[3.87,.4,len*.4],[5.21,.3,len*.25]],{type:'triangle',pan}); k.hiss(t,.05,vol*2.2,{type:'highpass',f:3500,pan}) },
+    paper(t,len,vol=.2,pan=0){ const n=Math.max(3,len*42|0); for(let i=0;i<n;i++) k.hiss(t+i/n*len+R(0,.012),R(.012,.045),vol*R(.25,1),{f:R(2200,6500),q:.7,a:.003,pan}) },
+    crackle(t,len,vol=.2){ for(let i=0,n=len*26|0;i<n;i++) k.hiss(t+R(0,len),R(.004,.018),vol*R(.3,1),{f:R(1200,5200),q:1.5,a:.001,pan:R(-.5,.5)}) },
+    whoosh(t,len,vol,o={}){ k.hiss(t,len*.35,vol,{f:300,to:2600,q:.9,a:len*.65,...o}) },
+    creak(t,len,vol=.12){ let q=t; const e=t+len; while(q<e){ const p=(q-t)/len; k.struck(q,R(480,520)+p*160,vol*(.5+p*.5),[[1,1,.03],[1.9,.6,.02],[3.2,.4,.012]]); q+=R(.018,.03)*(1.25-p*.6) } } };
+  return k }
+
+const VOICE={
+  Obsession:(k,t,b)=>{ k.crackle(t,.7*b,.32); k.hiss(t,.6*b,.16*b,{type:'lowpass',f:900,to:250,a:.05}) },
+  Wisdom:(k,t,b)=>{ k.bell(t,1318.5,.07*b,1.1); k.bell(t+.09,1975.5,.05*b,1.2) },
+  Renewal:(k,t,b)=>{ k.paper(t,.45,.1*b); [440,554.4,659.3].forEach((f,i)=>k.pluck(t+i*.08,f,.22*b,{soft:.7})) },
+  Deceit:(k,t,b)=>{ k.hiss(t,.35,.2*b,{f:3800,to:900,q:3,a:.12,pan:-.5}); k.hiss(t+.13,.35,.16*b,{f:900,to:4200,q:3,a:.12,pan:.5}) },
+  Dominion:(k,t,b)=>{ k.drum(t,82,.5*b,.35); k.drum(t+.15,82,.38*b,.3); k.drum(t+.3,65,.6*b,.5) },
+  Decay:(k,t,b)=>{ for(let i=0;i<7;i++) k.tone(t+i*.075+k.R(0,.03),k.R(130,300),.07,.17*b,{to:k.R(380,620),a:.01}); k.tone(t,98,.8,.16*b,{type:'triangle',to:61,a:.05}) },
+  Inspiration:(k,t,b)=>[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>k.pluck(t+i*.045,f,.2*b,{soft:.2})),
+  Loyalty:(k,t,b)=>{ k.clang(t,520,.06*b,.9); k.pluck(t,146.8,.35*b,{soft:.6}); k.pluck(t+.02,220,.28*b,{soft:.6}) } };
+const pitch=n=>440*Math.pow(2,(n-69)/12);
+const HEAR={
+  show:(k,t)=>{ k.paper(t,.2,.14); k.wood(t+.3,260,.18) },
+  set:(k,t)=>{ k.wood(t,170,.4); k.hiss(t,.05,.2,{f:2400}) },
+  land:(k,t)=>{ k.wood(t,118,.95); k.hiss(t,.09,.42,{f:2400,q:.5}); k.tone(t,74,.16,.5,{to:52}); k.paper(t+.05,.09,.07) },
+  hit:(k,t,p)=>{ k.wood(t,96,1); k.tone(t,62,.2,.55); k.hiss(t,.13,.3,{type:'lowpass',f:700}); VOICE[p]?.(k,t+.07,1) },
+  hurt:(k,t)=>{ k.wood(t,120,.7); k.paper(t,.1,.12) },
+  fight:(k,t)=>{ k.paper(t,.12,.1); k.whoosh(t+.12,.33,.09); const h=t+.45; k.clang(h,860,.12,.65,-.15); k.clang(h+.012,1130,.08,.5,.15); k.wood(h,105,.85); k.wood(h+.11,170,.25,.3) },
+  destroy:(k,t)=>{ const h=t+.12; k.hiss(h,.32,.34,{f:1700,to:4600,q:.6,a:.05}); k.paper(h,.42,.36); k.wood(h+.5,150,.3,-.3); k.wood(h+.58,130,.26,.3) },
+  delve:(k,t)=>{ k.creak(t,.42,.16); const h=t+.45; k.wood(h,82,.9); k.tone(h,55,.3,.5); k.coins(h+.1,22,.9,.09) },
+  star:(k,t)=>{ k.wood(t,240,.42); k.coin(t,.13) },
+  turn:(k,t)=>{ k.wood(t,240,.5); k.wood(t+.16,240,.4); k.paper(t+.24,.22,.12) },
+  victory:(k,t)=>{ const h=t+.1; [0,.13,.26,.52].forEach(d=>k.drum(h+d,88,.6,.3)); [[.52,50],[.52,57],[.58,62],[.64,66],[.7,69],[.76,74],[1.16,67],[1.22,71],[1.28,74],[1.34,79],[1.72,62],[1.78,69],[1.84,74],[1.9,78],[1.96,81]].forEach(([d,n])=>k.pluck(h+d,pitch(n),.34,{soft:.35})); k.drum(h+1.72,70,.7,.5); k.coins(h+1.8,34,1.8,.08) } };
+Sound.play=(m,p)=>Sound.go((x,t)=>{ if(x.state==='running') HEAR[m]((Sound.kit??=kit(x)),t,p) });
 const SHINE={foil:'#ffd35c',full:'#8fd0ff',both:'#fff0a8'}; // the light of a special card
 /* the light rays behind it all: painted at half size, they are soft anyway. turn: seconds for a whole turn right now, 0 rests */
 function beams(cv,hue,turn){ const c=cv.getContext('2d'), calm=matchMedia('(prefers-reduced-motion:reduce)').matches; let a=0, last=0, W=0, H=0;
@@ -2737,7 +2797,7 @@ function guild(p,whole){ const pl=V.players[p], m=p===V.me, sup=zone('sup',p), l
   const soon=V.slots.reduce((a,s)=>a+(s?.met&&(V.teams?pal(s.holder,p)&&s.due!=null:s.holder===p)?DUNGEONS[s.id].pr+s.full+s.solo+s.hale:0),0);
   const mate=!m&&ours(p), act=m&&mine()&&!V.fight&&!V.ask&&V.winner==null, ready=c=>act&&c.own===V.me&&c.p===V.me&&c.z==='hall'&&!c.ex&&cre(c), tapped=sup.length-pl.readyN;
   const waits=m&&gr.length&&(V.encore?.length||V.rise?.some(u=>V.cards[u].cost<=pl.readyN)||V.levy?.length||spoils());
-  return `<section class="guild ${pl.boss?'bossy':''} ${m?'mine':''} ${mate?'mate':''} ${V.turn===p?'turn':''}"><div class="gh">${many()&&!m&&!whole?`<button class="gid" data-a='{"x":"guild","p":${p}}' aria-label="${E(pl.name)}’s guild">${badge(p)}<h3>${E(pl.name)}</h3>${mate?'<i class="ptn">Partner</i>':''}</button>`:`${badge(p)}<h3>${E(pl.name)}</h3>`}${pl.boss?`<button class="btn sm hot" data-a='{"x":"dare","k":"${pl.boss}"}'>Boss</button>`:''}<span class="lab">${m?'':`<span>Hand ${pl.handN}</span><span class="dk">Deck ${pl.deckN}</span>`}<button class="btn sm gv ${waits?'glow':''}" data-a='{"x":"grave","p":${p}}'>Grave ${gr.length}</button>${m?`<button class="btn sm" data-a='{"x":"deck"}'>Deck ${pl.deckN}</button>`:`<button class="btn sm sup1" data-a='{"x":"sups","p":${p}}' aria-label="Supplies: ${pl.readyN} of ${sup.length} ready">${gem()}${pl.readyN}/${sup.length}</button>`}</span><span class="pr"><span class="wide stars">${Array.from({length:goal()},(_,i)=>gleam(i<pl.prestige,i>=pl.prestige&&i<pl.prestige+soon?'soon':'')).join('')}</span><span>${pl.prestige}/${goal()}<span class="wide"> prestige</span></span>${soon?`<span class="sn" aria-label="${soon} prestige on your next turn">+${soon}</span>`:''}</span></div>
+  return `<section data-p="${p}" class="guild ${pl.boss?'bossy':''} ${m?'mine':''} ${mate?'mate':''} ${V.turn===p?'turn':''}"><div class="gh">${many()&&!m&&!whole?`<button class="gid" data-a='{"x":"guild","p":${p}}' aria-label="${E(pl.name)}’s guild">${badge(p)}<h3>${E(pl.name)}</h3>${mate?'<i class="ptn">Partner</i>':''}</button>`:`${badge(p)}<h3>${E(pl.name)}</h3>`}${pl.boss?`<button class="btn sm hot" data-a='{"x":"dare","k":"${pl.boss}"}'>Boss</button>`:''}<span class="lab">${m?'':`<span>Hand ${pl.handN}</span><span class="dk">Deck ${pl.deckN}</span>`}<button class="btn sm gv ${waits?'glow':''}" data-a='{"x":"grave","p":${p}}'>Grave ${gr.length}</button>${m?`<button class="btn sm" data-a='{"x":"deck"}'>Deck ${pl.deckN}</button>`:`<button class="btn sm sup1" data-a='{"x":"sups","p":${p}}' aria-label="Supplies: ${pl.readyN} of ${sup.length} ready">${gem()}${pl.readyN}/${sup.length}</button>`}</span><span class="pr"><span class="wide stars">${Array.from({length:goal()},(_,i)=>gleam(i<pl.prestige,i>=pl.prestige&&i<pl.prestige+soon?'soon':'')).join('')}</span><span>${pl.prestige}/${goal()}<span class="wide"> prestige</span></span>${soon?`<span class="sn" aria-label="${soon} prestige on your next turn">+${soon}</span>`:''}</span></div>
   <div class="gb"><div class="zr fan" ${m?'data-drop="hall"':mate?'':`data-drop="raid:${p}"`} data-k="h${p}" style="--n:${1+hall.length+bp.length+pro.length}">${lead?spot(lead,act&&(lead.z==='guild'?lead.cost<=pl.readyN&&!V.stack.length:ready(lead))):''}${[...hall,...bp].map(c=>card(c,{foe:c.own!==p&&!pal(c.own,p),can:ready(c)})).join('')}${pro.map((c,i)=>card(c,{peek:(m||mate)&&!c.seen}).replace('class="c ',`class="${i?'':'pro1 '}c `)).join('')}${m?`<span class="slot" data-drop="pro">Hide a ruse</span>`:''}</div>
   ${m?`<div class="sp" data-drop="sup"><span class="lab">Supplies<b>${pl.readyN} of ${sup.length}</b>ready</span><div class="zr fan" data-k="s${p}" style="--n:${sup.length+tapped*.5}">${sup.map(c=>card(c,{s:1})).join('')}</div></div>`:''}</div></section>` }
 const gleam=(on,k='')=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path class="${k}" d="M10 .8Q10.8 9.2 19.2 10 10.8 10.8 10 19.2 9.2 10.8 .8 10 9.2 9.2 10 .8Z" fill="${on?'#f3d27c':'none'}" stroke="#d9b05a" stroke-opacity="${on?1:.55}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
@@ -2747,7 +2807,7 @@ const WARS=Engine._.SEEDS, seedy=()=>V.players[V.me].war?[]:zone('sup',V.me).fil
 const melt=()=>Object.values(V.cards).filter(x=>x.z==='on'&&x.own===V.me&&!x.hid&&D(x).s==='Gear'); // gear Fenna can throw into her machine
 /* everything special you can do right now, always in sight above the hand */
 const told=()=>V.players.flatMap((x,p)=>x.deck==='bram'?`<span class="chip info">${p===V.me?'':`${E(nm(p))}: `}${x.war?'War, +1/+1':`Planting, ${zone('sup',p).filter(c=>c.seed).length} of ${WARS} seeds`}</span>`:x.heat?`<span class="chip info">${p===V.me?'The':`${E(nm(p))}’s`} Great Machine: ${x.heat} of 3 heat</span>`:x.guess?`<span class="chip info">The Book: ${p===V.me?'you named':`${E(nm(p))} named`} ${x.guess}</span>`:[]).join('');
-function chips(){ if(V.winner!=null||V.fight||V.ask) return ''; const o=told()?[told()]:[], pl=V.players[V.me], free=!V.stack.length, A=(l,a,id,k='')=>o.push(`<button class="chip ${k}" data-a='${E(JSON.stringify(a))}'>${id?`<span class="th">${view(id)}</span>`:''}${E(l)}</button>`), P=(l,a,c,k='')=>o.push(`<button class="chip ${k}" data-a='${E(JSON.stringify(a))}'>${thumb(c)}${E(l)}</button>`);
+function chips(){ if(V.winner!=null||V.fight||V.ask) return ''; const o=[...Show.acts.length&&!taught()?[`<button class="chip" data-a='{"x":"did"}'>What they did: ${Show.acts.length}</button>`]:[],...told()?[told()]:[]], pl=V.players[V.me], free=!V.stack.length, A=(l,a,id,k='')=>o.push(`<button class="chip ${k}" data-a='${E(JSON.stringify(a))}'>${id?`<span class="th">${view(id)}</span>`:''}${E(l)}</button>`), P=(l,a,c,k='')=>o.push(`<button class="chip ${k}" data-a='${E(JSON.stringify(a))}'>${thumb(c)}${E(l)}</button>`);
   if(V.again&&V.again.p===V.me) P(`Say It Again: 3 damage for ${V.again.n}`,{x:'again'},{id:'again'},'gold');
   if(V.teams) o.push(`<button class="chip pt0" data-a='{"x":"guild","p":${V.mate}}'>${E(nm(V.mate))}’s hand: ${zone('hand',V.mate).length}</button>`);
   if(!mine()) return o.length?`<div class="chips" data-k="chips">${o.join('')}</div>`:'';
@@ -2911,11 +2971,12 @@ function sheet(){
   if(S.k==='guild') return wrap(`${guild(S.p,1)}${V.teams&&S.p===V.mate?`<div><span class="lab">Your partner’s hand</span><div class="zr" style="flex-wrap:wrap">${zone('hand',S.p).map(c=>card(c)).join('')||'<p class="soft">It is empty.</p>'}</div></div>`:''}${btn('Close',{x:'close'})}`,'gsheet');
   if(S.k==='sups') return wrap(`<h2>${E(nm(S.p))}’s supplies</h2><div class="zr" style="flex-wrap:wrap">${zone('sup',S.p).map(c=>card(c,{s:1})).join('')||'<p class="soft">No supplies yet.</p>'}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='log') return paper(`<h2>What happened</h2><div class="log">${[...V.log].reverse().map(l=>`<p>${E(l.t)}</p>`).join('')}</div>${btn('Close',{x:'close'})}`);
+  if(S.k==='did') return paper(`<h2>What they did</h2><p style="margin:0;text-align:center">Since your last turn. Tap a step to see it again.</p><div class="didl">${Show.acts.map((x,i)=>`<button class="btn" data-a='{"x":"redo","i":${i}}'>${x.g?`<span class="th">${view(x.g)}</span>`:x.c&&!x.c.hid?thumb(x.c):`<span class="th bk1">${icon(/packs/.test(x.l[0])?'seed':/ruse/.test(x.l[0])?'mask':'full')}</span>`}<span>${x.t}${x.t&&x.l.length?'<br>':''}${x.l.slice(0,6).map(E).join(' ')}</span></button>`).join('')}</div>${btn('Close',{x:'close'},'go')}`);
   if(S.k==='grave') return wrap(`<h2>${E(nm(S.p))}’s graveyard</h2><div class="zr" style="flex-wrap:wrap">${zone('grave',S.p).sort((a,b)=>useful(b)-useful(a)).map(c=>card(c,{can:useful(c)})).join('')||'<p class="soft">Nothing here yet.</p>'}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='deck'&&pays()) return paper(`<h2>Your deck</h2><p style="margin:0;text-align:center">${V.players[V.me].deckN} cards left. You draw 2 at the start of your turn.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='deck') return paper(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='dun'){ if(!V.slots[S.s]) return ''; return wrap(`${siteWrit(V.slots[S.s].id)}${btn('Close',{x:'close'})}`) }
-  if(S.k==='more') return paper(`<h2>${L?.bot?.camp?E(CAMPS[L.bot.camp.k].steps[L.bot.camp.i].n):L?.bot?.lesson?'Tutorial':L?.bot?`Computer, ${E(Bot.LEVELS[L.bot.level].n)}`:`Room ${E(L?.code||'')}`}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('Rules',{x:'rules'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
+  if(S.k==='more') return paper(`<h2>${L?.bot?.camp?E(CAMPS[L.bot.camp.k].steps[L.bot.camp.i].n):L?.bot?.lesson?'Tutorial':L?.bot?`Computer, ${E(Bot.LEVELS[L.bot.level].n)}`:`Room ${E(L?.code||'')}`}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('Rules',{x:'rules'})}${btn(Sound.off?'Sound is off':'Sound is on',{x:'mute'})}${btn('Leave the table',{x:'leave'})}</div>${L?.bot&&!L.bot.lesson?`<div class="pace"><b>How fast rivals play</b>${Object.entries(Show.PACES).map(([k,l])=>btn(l,{x:'pace',k},k===Show.pace?'go':'')).join('')}</div>`:''}${btn('Close',{x:'close'})}`);
   if(S.k==='rules') return ruleSheet();
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
   if(c.hid) return paper(`<h2>${c.z==='pro'?'A hidden ruse':c.z==='grave'?'A shallow grave':c.seed?'A face-down seed':'A face-down supply'}</h2><p class="soft" style="margin:0">It belongs to ${E(nm(c.own))}.${c.z==='pro'?' They can spring it when its trigger comes true.':c.z==='grave'?' Only they may look at it.':''}</p><div class="opts">${o.map(x=>btn(...x)).join('')}</div>${btn('Close',{x:'close'})}`);
@@ -2953,7 +3014,7 @@ function confetti(big){ if(matchMedia('(prefers-reduced-motion:reduce)').matches
     if((bits.length||t-t0<4600&&big)&&cv.isConnected) requestAnimationFrame(tick); else cv.remove() };
   requestAnimationFrame(tick) }
 /* once per game, known by the winner's own guildmaster card */
-function finish(old){ S={k:'over'}; if(old) earn(); if(!won()) return; if(old) confetti(true);
+function finish(old){ S={k:'over'}; if(old) earn(); if(!won()) return; if(old){ confetti(true); Sound.play('victory') }
   if(taught()) mark1(); else if(L?.bot){ const id=Object.values(V.cards).find(c=>c.own===V.me&&!c.hid&&c.org==null&&D(c).t==='Guildmaster')?.u, k=V.players[V.me].deck, w=Net.store.get('wins')||{all:0,decks:{}}; if(old&&w.last!==id){ w.all++; w.decks[k]=(w.decks[k]||0)+1; w.last=id; Net.store.set('wins',w) } wins=w.last===id?{all:w.all,deck:w.decks[k]||0}:null } }
 const at=f=>f.h!=null?`in ${nm(f.h)}’s hall`:'at '+dn(f.s);
 const swift=c=>D(c).k.includes(FIRST)||V.turnNo!=null&&c.van===V.turnNo;
@@ -2985,14 +3046,179 @@ function ask(){ const q=V.ask;
   if(q.k==='back') return paper(`<h2>Pay 1 to return?</h2><p style="margin:0">You complete a delve at ${E(dn(q.s))}. A creature with Return 1 can go to your hall exhausted, with its gear, fused cards and wounds, instead of retiring. You have ${V.players[V.me].readyN} ready ${V.players[V.me].readyN===1?'supply':'supplies'}.</p>${tiles(q.who.map(u=>({c:u,l:`Pay 1: ${named(D(V.cards[u]))[0]} returns`,s:`Pay 1, with ${on(u).map(x=>D(x).n).join(', ')}`,a:{a:'back',u}})))}<div class="opts">${btn(q.who.length>1?'Let them retire':'Let it retire',{a:'back'})}</div>`);
   return paper(`<h2>Pay ${V.ask.n}?</h2><p style="margin:0">${E(V.ask.src||'Empty Hands')} cancels ${E(V.ask.label)} unless you pay ${V.ask.n}.</p><div class="opts">${btn(`Pay ${V.ask.n}`,{a:'askpay',y:1},'go')}${btn('Let it be cancelled',{a:'askpay',y:0})}</div>`) }
 
+/* ---- showing what happens ---- the look of a real table (Amon's pick, 2026-12-30): cards are things, they slide, land, tear and get wax seals.
+   Every new state of the table comes in through take(). Nothing just changes: first the old table shows what happens (a card comes to the middle,
+   a line to its target, the hit), then the new table is drawn and the cards land on it. All of it lives in a layer of its own above #app, moves with
+   transform and opacity only, and reads nothing but the two views, so new cards need no code here. What you do yourself is shown, too, only faster;
+   a card you dropped somewhere does not fly in, it only lands. */
+const Show=(()=>{
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, PACES={normal:'Normal',fast:'Fast',tap:'Wait for my tap'}, TAU=Math.PI*2;
+  let box=null, cv, g, S1=1, parts=[], draws=[], drawing=false, last=0; // the layer and what is painted on it
+  let queue=[], on=false, early=false, no=0, cut=null, held=null, quiet=new Set(), seenDid=0, dropped=null, redoing=false; // what is going on
+  let next=null; // what you asked for while the table was still showing the step before
+  let acts=[], cur=null; // what the others did since your last turn
+  let pace=PACES[Net.store.get('pace')]?Net.store.get('pace'):'normal';
+  const R=(a,b)=>a+Math.random()*(b-a), pick=l=>l[Math.random()*l.length|0], mix=(a,b,q)=>a+(b-a)*q, out=q=>1-(1-q)**3;
+
+  /* -- painting -- */
+  function layer(){ if(box?.isConnected) return; box=document.createElement('div'); box.className='show1'; box.setAttribute('aria-hidden','true'); box.innerHTML='<div class="s1c"></div><canvas></canvas><div class="s1t"></div>'; document.body.append(box); cv=box.querySelector('canvas'); g=cv.getContext('2d') }
+  const wake=()=>{ if(drawing) return; drawing=true; const d=Math.min(1.5,devicePixelRatio||1); if(cv.width!==(innerWidth*d|0)||cv.height!==(innerHeight*d|0)){ cv.width=innerWidth*d; cv.height=innerHeight*d } S1=d; last=performance.now(); requestAnimationFrame(tick) };
+  const soft={}, puff=c=>soft[c]??=(()=>{ const s=document.createElement('canvas'); s.width=s.height=48; const q=s.getContext('2d'), r=q.createRadialGradient(24,24,0,24,24,24); r.addColorStop(0,c); r.addColorStop(.3,c+'a0'); r.addColorStop(1,c+'00'); q.fillStyle=r; q.fillRect(0,0,48,48); return s })();
+  const BIT={ dust(p,z){ g.globalAlpha*=.4; g.drawImage(puff(p.c),p.x-z,p.y-z,z*2,z*2) },
+    scrap(p,z){ g.save(); g.translate(p.x,p.y); g.rotate(p.a); g.scale(1,Math.cos(p.t*7+p.s)); g.fillStyle=p.c; g.beginPath(); g.moveTo(-z,-z*.6); g.lineTo(z*.8,-z*.8); g.lineTo(z,z*.5); g.lineTo(-z*.6,z*.7); g.fill(); g.restore() },
+    spark(p,z){ g.strokeStyle=p.c; g.lineWidth=z; g.lineCap='round'; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(p.x-p.vx*.045,p.y-p.vy*.045); g.stroke() },
+    coin(p,z){ const w=Math.cos(p.t*9+p.a), e=(k,h,c)=>{ g.fillStyle=c; g.beginPath(); g.ellipse(0,0,k,h,0,0,TAU); g.fill() }; g.save(); g.translate(p.x,p.y); g.rotate(.3); e(Math.abs(w)*z+1.2,z+1,'#7a4e10'); e(Math.abs(w)*z+.4,z,w>0?'#f6cf6a':'#d9a23c'); g.restore() } };
+  function tick(t0){ const dt=Math.max(0,Math.min(.04,(t0-last)/1000)); last=t0; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.setTransform(S1,0,0,S1,0,0);
+    for(const d of draws){ d.t+=dt; const q=Math.min(1,d.t/d.len); g.save(); try{ d.f(q,d.t) }catch(x){ console.error(x); d.t=d.len } g.restore() } draws=draws.filter(d=>d.t<d.len);
+    for(const p of parts){ p.t+=dt; const f=Math.pow(p.d,dt*60); p.vx*=f; p.vy=p.vy*f+p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.a+=p.s*dt; if(p.floor&&p.y>p.floor&&p.vy>0){ p.y=p.floor; p.vy*=-.42; p.vx*=.6 } const q=p.t/p.l; if(q>=1) continue; g.globalAlpha=q<.7?1:(1-q)/.3; BIT[p.k](p,mix(p.z,p.e??p.z*.4,q)) }
+    g.globalAlpha=1; parts=parts.filter(p=>p.t<p.l); if(parts.length||draws.length) requestAnimationFrame(tick); else { drawing=false; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height) } }
+  const add=o=>{ if(calm) return; parts.push({vx:0,vy:0,g:0,d:.96,z:4,a:R(0,TAU),s:R(-6,6),t:0,l:.8,...o}); wake() }, draw=(len,f)=>{ draws.push({t:0,len,f}); wake() };
+  const DUST=()=>({k:'dust',c:pick(['#cbb48a','#a08a68']),z:R(5,10),e:R(14,24),d:.9,l:R(.4,.8)}), SCRAP=()=>({k:'scrap',c:pick(['#ecdcb8','#d8c08c','#f8edd2']),z:R(2,4.5),e:2,g:240,l:R(.7,1.3)}), SPARK=()=>({k:'spark',c:pick(['#ffe9b0','#ffffff','#f0b04a']),z:R(1,2.4),g:260,d:.94,l:R(.25,.6)});
+  const burst=(x,y,n,v,o)=>{ for(let i=0;i<n;i++){ const a=R(0,TAU), s=v*Math.sqrt(R(.05,1)); add({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,...o()}) } };
+  const rimmed=(p,n,v)=>{ const w=p.w, h=p.h; for(let i=0;i<n;i++){ const u=R(0,2*(w+h)), [px,py,nx,ny]=u<w?[u,0,0,-1]:u<w+h?[w,u-w,1,0]:u<2*w+h?[u-w-h,h,0,1]:[0,u-2*w-h,-1,0], s=R(.2,1)*v; add({x:p.x-w/2+px,y:p.y-h/2+py,vx:nx*s+R(-.25,.25)*v,vy:ny*s+R(-.25,.25)*v,...DUST()}) } };
+  const coins=(p,n)=>burst(p.x,p.y,n,1,()=>({k:'coin',z:R(4,5.5),e:4,g:620,d:.995,l:R(1.1,1.7),floor:p.y+p.h/2+R(14,40),vx:R(-170,170),vy:R(-330,-120)}));
+  /* a line from the card in the middle to what it is aimed at, and a frame around that */
+  const aim=(a,b,len)=>draw(len,(q,t)=>{ const n=out(Math.min(1,t/.3)), dx=b.x-a.x, dy=b.y-a.y, m=Math.hypot(dx,dy)||1, from=Math.min(m*.45,Math.abs(dy)>Math.abs(dx)?a.h/2:a.w/2), to=Math.max(from,m-b.h/2-5), X=k=>a.x+dx/m*mix(from,to,k), Y=k=>a.y+dy/m*mix(from,to,k); g.lineCap=g.lineJoin='round'; g.globalAlpha=q>.88?(1-q)/.12:1;
+    for(const [w,c] of [[7,'#2a1208'],[3.6,'#e8503a']]){ g.lineWidth=w; g.strokeStyle=c; g.beginPath(); g.moveTo(X(0),Y(0)); g.lineTo(X(n),Y(n)); if(n>.9){ const s=11, h=Math.atan2(dy,dx); for(const k of [.5,-.5]){ g.moveTo(X(1),Y(1)); g.lineTo(X(1)-Math.cos(h+k)*s,Y(1)-Math.sin(h+k)*s) } } g.stroke(); if(n>.9){ g.beginPath(); g.roundRect(b.x-b.w/2-4,b.y-b.h/2-4,b.w+8,b.h+8,8); g.stroke() } } });
+  /* sealing wax in the colour of the practice, with its sign pressed in */
+  function seal(k,p){ const e=document.createElement('div'), z=Math.max(38,Math.min(60,p.w*.66)), css=getComputedStyle(document.documentElement).getPropertyValue('--'+k)||'#cf3f55'; e.className='wax'; e.style.cssText=`left:${p.x-z/2}px;top:${p.y-z/2}px;width:${z}px;height:${z}px;--c:${css}`; e.innerHTML=SIGIL[k]?`<svg viewBox="0 0 100 100">${SIGIL[k]}</svg>`:''; layer(); box.querySelector('.s1c').append(e);
+    e.animate(calm?[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.7},{opacity:0}]:[{transform:'scale(1.7)',opacity:0},{transform:'none',opacity:1,offset:.07},{transform:'none',opacity:1,offset:.7},{transform:'none',opacity:0}],{duration:1150,fill:'both'}).onfinish=()=>e.remove() }
+  function num(p,t,cls=''){ layer(); const b=document.createElement('b'); b.className='num1 '+cls; b.textContent=t; b.style.left=p.x+'px'; b.style.top=p.y+'px'; box.querySelector('.s1t').append(b); b.animate(calm?[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.8},{opacity:0}]:[{transform:'translate(-50%,-50%) scale(2.2)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1,offset:.14},{transform:'translate(-50%,-80%)',opacity:1,offset:.75},{transform:'translate(-50%,-120%)',opacity:0}],{duration:1300,fill:'both'}).onfinish=()=>b.remove() }
+
+  /* -- where things are -- */
+  const q=s=>document.querySelector(s), el=u=>q(`#t [data-u="${CSS.escape(u)}"]`);
+  const spot1=(e,see)=>{ if(!e) return null; const b=e.closest('.board'); if(see&&b){ const r=e.getBoundingClientRect(), B=b.getBoundingClientRect(); if(r.top<B.top-4||r.bottom>B.bottom+4) e.scrollIntoView({block:'center',inline:'nearest'}) } const r=e.getBoundingClientRect(); return r.width?{x:r.left+r.width/2,y:r.top+r.height/2,w:e.offsetWidth,h:e.offsetHeight}:null };
+  const GUILD=p=>`.board .guild[data-p="${p}"]`, BACK={hand:p=>p===V.me?'.hand':GUILD(p)+' .lab',grave:p=>GUILD(p)+' .gv',sup:p=>p===V.me?'.mine .sp':GUILD(p)+' .sup1',deck:p=>GUILD(p)+(p===V.me?' [data-a*=\'"deck"\']':' .lab'),on:null};
+  const pile=(z,p)=>{ const r=spot1(q(BACK[z]?.(p)||GUILD(p)+' .gh')||q(GUILD(p)+' .gh')); return r&&{x:r.x,y:r.y,w:26,h:36} };
+  const where=(v,u,see)=>{ const c=v.cards[u]; if(!c) return null; return spot1(el(u),see)||(c.z==='stack'?spot1(q('.stack .th')):c.z==='on'?where(v,c.on,see):c.z==='dun'?spot1(q(`.dun[data-s="${c.s}"]`),see):pile(c.z,c.p??c.own)) };
+  const dun=s=>spot1(q(`.dun[data-s="${s}"] .side`)||q(`.dun[data-s="${s}"]`),true);
+  const mid=()=>{ const b=q('.board')?.getBoundingClientRect()||{left:0,top:0,width:innerWidth,height:innerHeight}, w=big(); return {x:b.left+b.width/2,y:b.top+Math.min(b.height*.46,Math.max(w*.8,b.height*.42)),w,h:w*1.4} }, big=()=>Math.round(Math.max(112,Math.min(170,innerHeight*.17)));
+
+  /* -- a card as a thing on the table -- */
+  const W0=140, H0=196, put1=(p,o={})=>`translate(${p.x-W0/2+(o.dx||0)}px,${p.y-H0/2+(o.dy||0)}px) rotate(${o.a||0}deg) scale(${p.w/W0*(o.s||1)})`;
+  function ghost(c,p){ layer(); const e=document.createElement('div'); e.className='gh1'; e.innerHTML=still(c.hid?{u:'',hid:1,z:'x',own:c.own}:{...c,u:'',z:'x',ex:false,ct:0}); e.style.transform=put1(p); box.querySelector('.s1c').append(e); return {e,p,c} }
+  const move=(k,to,sec,o={})=>{ const from=k.p; k.p=to; if(calm) sec=.01; const f=[{transform:put1(from,o.from),opacity:1}]; if(o.lift) f.push({transform:put1({...to,x:mix(from.x,to.x,.86),y:mix(from.y,to.y,.86)},{dy:-8,a:3,s:o.lift}),opacity:1,offset:.74,easing:'ease-in'}); f.push({transform:put1(to,o.to),opacity:o.fade?0:1}); const a=k.e.animate(f,{duration:sec*1000,easing:o.e||'cubic-bezier(.3,.7,.3,1)',fill:'both'}); return pause(sec,a) };
+  const drop1=k=>{ k?.e.remove(); if(held===k) held=null };
+  /* the two halves of a torn card */
+  function tear(c,p){ const Z=[[100,18],[78,36],[70,30],[50,56],[38,50],[20,78],[0,80]], A=[[0,0],[100,0],...Z], B=[...Z,[0,100],[100,100]]; for(const [l,r] of [[A,-1],[B,1]]){ const k=ghost(c,p); k.e.style.clipPath=`polygon(${l.map(a=>a[0]+'% '+a[1]+'%').join()})`; const f=calm?[{opacity:1},{opacity:0}]:[{transform:put1(p),opacity:1},{transform:put1(p,{dx:r*14,dy:-5,a:r*7}),opacity:1,offset:.28,easing:'ease-in'},{transform:put1(p,{dx:r*34,dy:110,a:r*42}),opacity:0}]; k.e.animate(f,{duration:950,fill:'both'}).onfinish=()=>k.e.remove() }
+    for(const [x,y] of Z) burst(p.x+(x/100-.5)*p.w,p.y+(y/100-.5)*p.h,4,70,SCRAP) }
+  function cap(t){ layer(); const b=box.querySelector('.s1t'), old=b.querySelector('.cap1'); if(!t) return old?.remove(); const e=old||document.createElement('div'); e.className='cap1'; e.innerHTML=`<span>${t}</span>`; const f=q('.foot')?.getBoundingClientRect(); e.style.bottom=innerHeight-(f?.top??innerHeight-120)-34+'px'; if(!old) b.append(e) }
+
+  /* -- waiting. A tap goes on at once -- */
+  const pause=(sec,anim)=>new Promise((yes,nope)=>{ const id=no, t=setTimeout(done,sec*1000); function done(){ clearTimeout(t); if(cut===hurry) cut=null; id===no?yes():nope(GONE) } function hurry(){ try{ anim?.finish() }catch{} done() } cut=hurry });
+  const GONE={gone:1}, gate=()=>new Promise((yes,nope)=>{ const id=no; cut=()=>{ cut=null; id===no?yes():nope(GONE) } });
+  const quick=()=>pace==='fast'||queue.length>2, hold=(own,s)=>pause(own?.12:quick()?.35:s??.95*(V.players.length>2?.8:1));
+
+  /* -- what is new between two views -- */
+  const sideOf=(v,p)=>v===V?ours(p):p===v.me||Engine._.pal(v,p,v.me);
+  const upTo=v=>v.log.findLast(l=>l.i<1e6)?.i??0, lines=(old,v)=>v.log.filter(l=>l.i>upTo(old)&&l.i<1e6).map(l=>l.t).filter(t=>!/ happens\.$|’s turn\.$|^A fight starts/.test(t));
+  const named1=c=>named(D(c))[0], live=c=>!!c&&inPlay(c), OF=(v,c)=>c.own===v.me?'your ':v.teams||v.players.length>2?v.players[c.own].name+'’s ':'their ';
+  const SOLO=['cool','mask','unmask','vigil'];
+  function plan(old,v){ const did=v.did, by=did?.a==='pass'?old.stack.at(-1)?.by??did.p:did?.a==='hit'||did?.a==='order'?old.fight?.a??did.p:did?.a==='end'?v.turn:did?.p, own=by===v.me, s={old,v,did,by,own,cards:[],hits:[],log:lines(old,v)}, was=new Set(old.stack.map(x=>x.i)), now=new Set(v.stack.map(x=>x.i));
+    // a card or ability that was just used: on the stack now, or it has already happened
+    const it=v.stack.findLast(x=>!was.has(x.i)&&['card','ab','attack'].includes(x.k)&&x.by===by); let use=null;
+    if(it) use={u:it.u||it.from,id:it.id,d:it.d||{},label:it.label,k:it.k,s:it.s,h:it.h,by:it.by,i:it.i,stays:true};
+    else if(['play','spring','encore','echo','use','fuse','levy',...SOLO].includes(did?.a)&&did.u) use={u:did.u,d:did.a==='fuse'?{u:did.t}:did.d||{},k:SOLO.includes(did.a)?'solo':['use','fuse','levy'].includes(did.a)?'ab':'card',by,i:null};
+    else if(did?.a==='attack') use={k:'attack',s:did.s,h:did.h,by,d:{},i:null};
+    if(use&&use.k!=='attack'){ const c=v.cards[use.u]; if(!c||c.hid) use=null; else use.c=c } s.use=use;
+    // what has happened now: things that left the stack
+    s.done=old.stack.filter(x=>!now.has(x.i)&&['card','ab'].includes(x.k)).map(x=>({u:x.u||x.from,d:x.d||{},k:x.k,by:x.by,i:x.i,label:x.label,c:v.cards[x.u||x.from]||old.cards[x.u||x.from]})); if(use&&!use.stays&&use.k!=='attack') s.done.push(use);
+    s.off=new Set(s.done.filter(x=>v.log.some(l=>l.i>upTo(old)&&l.t===`${x.label||x.c&&D(x.c).n} is cancelled.`)));
+    s.fought=old.fight&&s.log.some(t=>/^Fight /.test(t))?old.fight:null;
+    // cards that went somewhere
+    const spot=c=>!c?'':c.z==='on'?'on'+c.on:c.z==='dun'?'dun'+c.s+c.l:c.z+(c.p??c.own);
+    for(const u of new Set([...Object.keys(old.cards),...Object.keys(v.cards)])){ const a=old.cards[u], b=v.cards[u]; if(!a&&!b||spot(a)===spot(b)) continue; const c=b||a; if(!a&&b.hid&&b.z==='sup'&&b.p!==v.me&&v.players[b.p].handN>=old.players[b.p].handN&&did?.a!=='pack'){ s.cards.push({u,a,b,from:'deck'}); continue }
+      if(b?.z==='stack'||a?.z==='on'&&!b) continue; if(!a&&b.z==='hand'&&b.own!==v.me) continue; s.cards.push({u,a,b,from:a?null:b.z==='hand'?'deck':'hand'}) }
+    for(const u in v.cards){ const a=old.cards[u], b=v.cards[u]; if(!live(a)||!live(b)||!a.e||!b.e) continue; const hurt=(b.dmg||0)-(a.dmg||0), m=b.e.m-a.e.m, w=b.e.w-a.e.w; if(hurt>0) s.hits.push({u,t:'−'+hurt}); else if(hurt<0&&a.z===b.z) s.hits.push({u,t:'+'+-hurt,cls:'well'}); if((m||w)&&a.z===b.z&&a.s===b.s) s.hits.push({u,late:1,t:`${m<0?'−':'+'}${Math.abs(m)}/${w<0?'−':'+'}${Math.abs(w)}`,cls:m<0||w<0?'':'gold'}) }
+    s.fame=v.players.map((x,i)=>x.prestige-old.players[i].prestige);
+    return s }
+  /* the words for it */
+  function words(s){ const u=s.use, v=s.v, who=s.by!=null?`<b>${E(v.players[s.by].name)}</b>`:'';
+    if(u?.k==='attack') return `${who} attacks ${u.h!=null?u.h===u.by?'in their own hall':`in ${E(v.players[u.h].name)}’s hall`:E(DUNGEONS[v.slots[u.s]?.id]?.n||'a dungeon')}`;
+    if(u?.c){ const t=[u.d.u,u.d.t].map(x=>s.old.cards[x]).filter(x=>x&&(live(x)||x.z==='on'||x.z==='bp')).map(x=>x.hid?'a hidden card':OF(v,x)+named1(x)), a=s.did?.a, verb=DID[a]||(a==='use'?'uses':'plays'); return `${who} ${verb} <b>${E(named1(u.c))}</b>${t.length?` on ${E(t.join(' and '))}`:''}` }
+    return '' }
+  const told1=s=>{ const n=s.v.players[s.by]?.name, l=s.log.filter(t=>!(s.use?.k==='attack'&&/ attacks /.test(t))); return l.slice(0,3).map(E).join('<br>') };
+
+  /* -- step one: on the old table -- */
+  async function before(s){ const {old,v,own}=s, mine1=own, flat=dropped&&s.did?.u===dropped.u?dropped:null; let txt=mine1?'':words(s); s.txt=txt; dropped=null; s.flat=flat;
+    q('#app .veil')?.remove(); // a fight or a question that is already answered
+    const u=s.use;
+    if(u?.k==='attack'){ if(!mine1) cap(txt); const to=u.h!=null?spot1(q(GUILD(u.h)),true):dun(u.s); Sound.play('show'); if(to){ const a=Object.values(old.cards).filter(c=>live(c)&&c.own===u.by&&(u.h!=null?c.z==='hall'&&c.p===u.h:c.z==='dun'&&c.s===u.s)).map(c=>where(old,c.u)).filter(Boolean); draw(own?.6:quick()?.9:1.5,(k,t)=>{ g.globalAlpha=k>.85?(1-k)/.15:1; for(const [w,c] of [[7,'#2a1208'],[3.6,'#e8503a']]) for(const p of [to,...a]){ g.lineWidth=w; g.strokeStyle=c; g.beginPath(); g.roundRect(p.x-p.w/2-4,p.y-p.h/2-4,p.w+8,p.h+8,9); g.stroke() } }) } await hold(own); if(!own) await tapped() }
+    else if(u){ const from=flat?{x:flat.x,y:flat.y,w:flat.w,h:flat.w*1.4}:where(old,u.u,own)||pile('hand',u.by), M=mid(); if(from){ if(held) drop1(held); const c=u.c.z==='stack'||live(u.c)||D(u.c).t!=='Creature'?u.c:s.old.cards[u.u]||u.c; const k=held=ghost(c.hid?u.c:c,from); k.i=u.i; k.u=u.u; hush(u.u); if(!flat){ if(!own) cap(txt); Sound.play('show'); await move(k,M,own?.26:.42,{to:{a:0},from:{a:own?0:-6}}) }
+        const goals=[...new Set([u.d.u,u.d.t])].filter(x=>s.old.cards[x]&&x!==u.u).map(x=>where(old,x,true)).filter(Boolean); if(!flat) goals.forEach(p=>aim(k.p,p,own?.5:quick()?.8:1.5));
+        if(!flat){ await hold(own); if(!own) await tapped() } } }
+    // the things that happen now
+    const dead=new Set(s.cards.filter(x=>live(x.a)&&(!x.b||x.b.z==='grave')).map(x=>x.u)), struck=new Set();
+    for(const x of s.done){ if(!x.c) continue; let k=held&&held.u===x.u?held:null; const t=D(x.c).t==='Spell'||x.k==='ab'||x.k==='solo', goals=[...new Set([x.d.u,x.d.t])].filter(y=>y!==x.u&&live(old.cards[y])), off=s.off.has(x);
+      if(!k&&(off||t&&goals.length)&&x.k!=='solo'){ const th=spot1(q('.stack .th'))||pile('hand',x.by); if(th){ k=held=ghost(x.c,{...th,w:44,h:62}); k.u=x.u; hush(x.u); await move(k,mid(),.24) } }
+      if(off){ if(k){ if(!own||x.by!==v.me) cap(E(`${x.label||D(x.c).n} is cancelled`)); Sound.play('destroy'); await pause(.12); tear(k.c,k.p); drop1(k); await pause(quick()?.5:.9) } continue }
+      if(!t||!goals.length) continue; if(k&&!s.own) cap(told1(s)||txt);
+      for(const y of goals){ const p=where(old,y,true); if(!p) continue; struck.add(y); if(k) await move(k,{x:p.x,y:p.y,w:p.w*.92,h:p.h*.92},.3,{e:'ease-in',to:{a:-5}}); Sound.play('hit',D(x.c).p.split(' ')[0]); rimmed(p,12,60); burst(p.x,p.y,12,120,SCRAP); seal(D(x.c).p.split(' ')[0],p); jolt(y); const h=s.hits.find(h=>h.u===y&&!h.late)||dead.has(y)&&hurtBy(s,old.cards[y]); if(h) num(p,h.t,h.cls); else for(const l of s.hits.filter(h=>h.u===y&&h.late)){ num(p,l.t,l.cls); l.done=1 } if(h) h.done=1; await pause(quick()?.3:.55) }
+      if(k) fadeAway(k,x) }
+    if(s.fought) await clash1(s,s.fought,dead,struck);
+    const rest=s.hits.filter(h=>!h.done&&!h.late); if(rest.length&&!s.fought){ if(!own) cap(told1(s)); rest.forEach(h=>{ const p=where(old,h.u); h.done=1; if(p){ num(p,h.t,h.cls); jolt(h.u); if(!h.cls) burst(p.x,p.y,8,90,SCRAP) } }); if(rest.some(h=>!h.cls)) Sound.play('hurt'); await pause(.45) }
+    if(dead.size){ if(!own||s.fought) cap(told1(s)); let n=0; Sound.play('destroy'); await pause(.12); for(const y of dead){ const p=where(old,y,!n); if(p){ hush(y); tear(old.cards[y],p) } n++ } await pause(quick()?.5:.85) }
+    for(let p=0;p<s.fame.length;p++) if(s.fame[p]>0){ const m=/ completes a delve at (.+?) for /.exec(s.log.join('\n'))?.[1], at=old.slots.findIndex(x=>x&&DUNGEONS[x.id].n===m); const d=at>=0&&dun(at); if(d){ s.star={p,d,n:s.fame[p]}; Sound.play('delve'); await pause(.45); coins(d,30); rimmed(d,20,80); await pause(.4) } } }
+  const hurtBy=(s,c)=>{ const m=s.log.map(t=>/^(.+) takes (\d+) damage\.$/.exec(t)).find(m=>m&&m[1]===D(c).n); return m?{t:'−'+m[2]}:null };
+  const jolt=u=>{ if(!calm) el(u)?.animate([{translate:'0 0'},{translate:`${R(-4,4)}px 5px`,offset:.25},{translate:'0 0'}],300) };
+  const fadeAway=(k,x)=>{ const p=x.k==='ab'||x.k==='solo'?null:pile('grave',x.c.own); if(held===k) held=null; const f=p?[{transform:put1(k.p,{a:-5}),opacity:1},{transform:put1(p),opacity:0}]:[{opacity:1},{opacity:0}]; k.e.animate(f,{duration:380,easing:'ease-in',fill:'forwards'}).onfinish=()=>k.e.remove() };
+  /* a fight: both sides go for each other */
+  async function clash1(s,f,dead,struck){ const old=s.old, team=p=>Object.values(old.cards).filter(c=>live(c)&&Engine._.pal(old,c.own,p)&&(f.h!=null?c.z==='hall'&&c.p===f.h:c.z==='dun'&&c.s===f.s)), side=[f.a,f.d].map(team), P=side.map((l,i)=>l.map((c,j)=>({c,p:where(old,c.u,!i&&!j)})).filter(x=>x.p)); if(!P[0].length||!P[1].length) return;
+    cap(E(s.log.find(t=>/^Fight /.test(t)))); const C=P.map(l=>({x:l.reduce((a,b)=>a+b.p.x,0)/l.length,y:l.reduce((a,b)=>a+b.p.y,0)/l.length})), ks=P.flatMap((l,i)=>l.map(({c,p})=>{ hush(c.u); el(c.u)?.classList.add('hush1'); const k=ghost(c,p), r=i?.16:.5, to={x:(C[1-i].x-C[i].x)*r,y:(C[1-i].y-C[i].y)*r}, turn=i?-4:9; if(!calm) k.e.animate([{transform:put1(p)},{transform:put1(p,{dx:-to.x*.16,dy:-to.y*.16,a:-turn*.6,s:1.06}),offset:.34,easing:'ease-in'},{transform:put1(p,{dx:to.x,dy:to.y,a:turn,s:1.08}),offset:.5,easing:'ease-out'},{transform:put1(p)}],{duration:900,fill:'both'}); return {k,u:c.u,p} }));
+    Sound.play('fight'); await pause(.45); const x=mix(C[0].x,C[1].x,.55), y=mix(C[0].y,C[1].y,.55); burst(x,y,22,210,SPARK); burst(x,y,12,130,SCRAP); burst(x,y,8,70,DUST); [...f.A.out,...f.D.out].forEach(h=>{ const p=ks.find(k=>k.u===h.u)?.p; if(p&&h.g) num(p,'−'+h.g) }); s.hits.forEach(h=>{ if(!h.late) h.done=1 }); await pause(quick()?.5:.8);
+    ks.forEach(({k,u})=>{ k.e.remove(); if(!dead.has(u)){ quiet.delete(u); el(u)?.classList.remove('hush1') } }) }
+
+  /* -- step two: on the new table -- */
+  async function after(s){ const {old,v,own}=s; if(late||V!==v) return tidy(); const goes=[]; let n=0, thud=false;
+    const waits=waiting(); if(held&&(waits||!v.stack.some(x=>(x.u||x.from)===held.u)&&!s.cards.some(x=>x.u===held.u))){ const k=held, t=spot1(q('.stack .th')); held=null; k.e.animate([{transform:put1(k.p),opacity:1},{transform:put1(t?{...t,w:40,h:56}:k.p),opacity:0}],{duration:260,fill:'forwards'}).onfinish=()=>k.e.remove() }
+    if(waits||!v.stack.length&&!s.cards.length&&!s.hits.length) cap('');
+    for(const x of s.cards){ if(!x.b&&live(x.a)&&x.a){ const p0=s.rects?.[x.u], to=pile('hand',x.a.own); if(p0&&to){ const k=ghost(x.a,p0); goes.push(move(k,to,.4,{fade:1}).then(()=>k.e.remove())) } continue }
+      const b=x.b; if(!b||b.z==='stack'||b.z==='deck'||x.a?.z!=='stack'&&b.z==='grave'&&live(x.a)) continue; if(b.z==='grave'&&(!x.a||x.a.z==='stack'||['on','sup','pro','hand'].includes(x.a.z))&&held?.u!==x.u) continue; if(n>9) break;
+      const e=el(x.u), to=where(v,x.u,!own||b.z!=='hand'), k0=held?.u===x.u?held:null, p0=k0?.p||(s.flat?.u===x.u?{x:s.flat.x,y:s.flat.y,w:s.flat.w,h:s.flat.w*1.4}:s.rects?.[x.u]||pile(x.from||x.a?.z||'hand',x.a?.p??x.a?.own??b.p??b.own)); if(!to||!p0) continue;
+      const k=k0||ghost(b,p0); if(held===k) held=null; hush(x.u); const home=!!e, wait=n++*(b.z==='hand'?.09:.07), land=['hall','dun','bp','on','pro','sup'].includes(b.z), slam=!!k0||s.flat?.u===x.u;
+      goes.push((async()=>{ if(wait) await new Promise(r=>setTimeout(r,wait*1000)); await move(k,to,slam&&!k0?.2:slam?.38:.42,{lift:land?1.18:0,fade:!home,e:'ease-in-out'}); quiet.delete(x.u); el(x.u)?.classList.remove('hush1'); k.e.remove(); if(land){ rimmed(to,slam?26:12,slam?95:50); if(slam) thud=true; Sound.play(slam?'land':'set') } })()) }
+    if(!own&&s.cards.length&&!s.txt) cap(told1(s)); else if(!own&&!s.use&&s.log.length&&!waits) cap(told1(s));
+    if(s.star){ const e=q(GUILD(s.star.p)+' .pr'), to=spot1(e,true); if(to) for(let i=0;i<Math.min(6,s.star.n);i++) setTimeout(()=>{ draw(.45,k=>{ const z=k*k*(3-2*k), x=mix(s.star.d.x,to.x,z)+Math.sin(Math.PI*z)*36, y=mix(s.star.d.y,to.y,z); g.translate(x,y); g.rotate(k*7); for(const [o,c] of [[15,'#5a3a0c'],[12.5,'#f3c65c']]){ g.fillStyle=c; g.beginPath(); for(let j=0;j<8;j++){ const a=j*Math.PI/4, r=j%2?o*.24:o; g.lineTo(Math.sin(a)*r,-Math.cos(a)*r) } g.fill() } }); setTimeout(()=>{ Sound.play('star'); burst(to.x,to.y,6,60,DUST) },calm?0:430) },i*170) }
+    await Promise.all(goes); if(thud&&!calm) document.querySelectorAll('.board .c').forEach(e=>{ if(Math.random()<.5) e.animate([{translate:'0 0'},{translate:'0 1.5px'},{translate:'0 0'}],120) });
+    const l=s.hits.filter(h=>!h.done); l.forEach(h=>{ const p=where(v,h.u); if(p) num(p,h.t,h.cls) }); if(l.length&&!own) await pause(quick()?.3:.6);
+    const seen=!own&&(n||l.length||s.star||!s.use&&s.log.length); if(seen&&!s.use){ await hold(false,.7); if(!waits) await tapped() }
+    else if(seen) await pause(quick()?.15:.45);
+    tidy(); if(!held) cap('') }
+  const tapped=async()=>{ if(pace!=='tap'||!redoing&&!L?.bot||L?.bot?.lesson) return; const c=box.querySelector('.cap1 span'); if(c&&!c.querySelector('i')) c.insertAdjacentHTML('beforeend','<i>Tap to go on</i>'); await gate(); c?.querySelector('i')?.remove() };
+  const hush=u=>{ quiet.add(u); el(u)?.classList.add('hush1') }, tidy=()=>{ quiet.clear(); document.querySelectorAll('.hush1').forEach(e=>e.classList.remove('hush1')) };
+
+  /* -- one state after the other -- */
+  const worth=(old,v)=>!!old&&!document.hidden&&!S&&!drag?.on&&v.did&&v.did.n!==seenDid&&old.me===v.me&&v.turnNo>=old.turnNo&&v.did.a!=='opening'&&!!q('#t');
+  function note1(s){ if(redoing||s.by==null) return; if(s.old.turn===s.v.me&&s.v.turn!==s.v.me) { acts=[]; cur=null }
+    const l=s.log.filter(t=>!/^.* draws \d? ?cards?\.$/.test(t)), done=s.done.some(x=>x.i&&cur?.i===x.i); let w=s.own?'':words(s);
+    if(w){ cur={t:w,l:[],c:s.use.c||null,g:s.use.k==='attack'?s.v.slots[s.use.s]?.id:null,i:s.use.i,p:s.by,steps:[]}; acts.push(cur) }
+    else if(!(done||cur&&s.old.fight)){ if(s.own||!l.length&&!s.cards.length) return; if(!l.length) return; const c=s.cards.map(x=>x.b).find(c=>c&&!c.hid)||s.cards.map(x=>x.b).find(Boolean)||s.v.cards[s.did?.u]; cur={t:'',l:[],c,g:null,i:null,p:s.by,steps:[]}; acts.push(cur) }
+    if(!cur) return; cur.l.push(...(s.use?l.filter(t=>!(/ (attacks|plays|springs|uses) /.test(t)&&t.startsWith(s.v.players[s.by]?.name))):l)); if(cur.steps.length<8) cur.steps.push([s.old,s.v]); if(acts.length>60) acts.shift() }
+  async function loop(){ if(on) return; on=true; const id=no;
+    while(queue.length&&id===no){ const v=queue.shift(), old=V; let s=null; try{ if(old&&v.did&&v.did.n!==seenDid&&old.me===v.me&&v.turnNo>=old.turnNo&&v.did.a!=='opening'){ s=plan(old,v); note1(s) } }catch(x){ console.error(x); s=null }
+      if(!s||!worth(old,v)){ seenDid=v.did?.n||0; drop1(held); tidy(); if(box) cap(''); apply(v); continue }
+      seenDid=v.did.n; try{ early=true; await before(s); s.rects={}; for(const x of s.cards) if(x.a){ const p=where(old,x.u); if(p) s.rects[x.u]=p } early=false; if(V===old) apply(v); await after(s) }
+      catch(x){ if(x!==GONE) console.error(x); if(id!==no) return; early=false; tidy(); if(V===old) apply(v) } }
+    if(id===no){ on=false; const f=next; next=null; f?.() } }
+  function clear(){ no++; const c=cut; cut=null; c?.(); queue=[]; on=early=redoing=false; held=null; dropped=next=null; acts=[]; cur=null; seenDid=0; parts=[]; draws=[]; quiet.clear(); box?.remove(); box=null }
+  let apply=()=>{};
+  /* see a step again: the table goes back to it, and then to where it was */
+  async function redo(i){ const a=acts[i]; if(!a||on||!V) return; const real=V, id=no; S=null; redoing=on=true; try{ for(const [old,v] of a.steps){ if(queue.length) break; V=old; render(); const s=plan(old,v); early=true; await before(s); s.rects={}; for(const x of s.cards) if(x.a){ const p=where(old,x.u); if(p) s.rects[x.u]=p } early=false; V=v; render(); await after(s) } }catch(x){ if(x!==GONE) console.error(x) }
+    if(id!==no) return; drop1(held); cap(''); tidy(); early=redoing=on=false; V=real; S=queue.length?null:{k:'did'}; render(); if(queue.length) loop() }
+  document.addEventListener('pointerdown',e=>{ if(cut&&on&&!e.target.closest?.('.veil,.bar,.talk')) cut() },true);
+  return { take(v,f){ apply=f; queue.push(structuredClone(v)); /* the host's view shares its log and stack with the running match */ loop() }, clear, redo, sync(){ for(const u of quiet) el(u)?.classList.add('hush1') },
+    get busy(){ return on||queue.length>0 }, get early(){ return early }, get acts(){ return acts }, skip(){ cut?.() }, later(f){ next=f; cut?.() },
+    drop(u,x,y){ const w=el(u)?.offsetWidth||70; dropped={u,x,y:y-w*.45,w:w*1.1} },
+    get pace(){ return pace }, set pace(k){ pace=PACES[k]?k:'normal'; Net.store.set('pace',pace); if(pace!=='tap') cut?.() }, PACES } })();
+
 /* ---- input ---- */
-const anew=()=>{ V=S=null; noteSeen=bigSeen=didSeen=lootSeen=0; hail=flash=''; wins=null; document.querySelector('.conf')?.remove(); fresh.clear() }; // a new game counts its messages from the start again
+const anew=()=>{ V=S=null; noteSeen=bigSeen=lootSeen=0; hail=''; Show.clear(); wins=null; document.querySelector('.conf')?.remove(); fresh.clear() }; // a new game counts its messages from the start again
 const bearers=()=>Object.values(V.cards).filter(x=>inPlay(x)&&ours(x.own));
 let fin={k:''}; // Grand Finale: what you chose so far
 let op=[]; // the opening hand: the cards you want to put back
 let gz={k:'',l:[]}; // Stargaze: the cards you want to keep on top, in order
 let was=null; // the menu that was open before
-const send=a=>{ if(!a.x&&early(a)) return; was=S; S=null; if(a.x) return local(a); render(); Net.act(a) };
+const send=a=>{ if(!a.x&&Show.early) return V.turn===V.me&&a.a!=='pass'?Show.later(()=>send(a)):Show.skip(); if(!a.x&&early(a)) return; was=S; S=null; if(a.x) return local(a); render(); Net.act(a) };
 const follow=()=>{ while(lesson()&&!lesson().next&&lesson().done?.(V)) at1++; // on to the first step that is not finished yet
   if(taught()&&V.winner==null&&at1>=course().steps.length&&S?.k!=='lessonDone'){ mark1(); S={k:'lessonDone'}; confetti(false) } };
 function local(a){ const c=V?.cards[a.u]; fail='';
@@ -3015,7 +3241,7 @@ function local(a){ const c=V?.cards[a.u]; fail='';
     loot(){ S={k:'pick',loot:1,end:a.end,title:a.end?'You still have loot':'Your loot: who returns to your hand?',o:zone('grave',V.me).filter(cre).map(x=>({c:x.u,l:`Return ${D(x).n}`,a:{a:'to',u:x.u,z:'hand'}}))};render() },
     end(){ spoils()?local({x:'loot',end:1}):send({a:'end'}) },
     packing(){ S={k:'pick',title:V.players[V.me].packs?'Plant which card as a seed?':'Pack which card as a supply?',o:zone('hand',V.me).map(x=>({c:x.u,l:`Pack ${D(x).n}`,a:{a:'pack',u:x.u}}))};render() }, look(){S=null;Net.look(a.p)}, note(){noteSeen=a.i;render()},
-    grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, help(){local({x:'rules'})}, rules(){ if(V||L) S={k:'rules'},render(); else{ const n=document.getElementById('name'); if(n) me.name=n.value; visit('#rules'); scrollTo(0,0) } if(a.k) toSection(a.k) },
+    grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, did(){S={k:'did'};render()}, redo(){Show.redo(a.i)}, pace(){Show.pace=a.k;S=was;render()}, mute(){Sound.off=!Sound.off;Net.store.set('mute',Sound.off);Sound.play('set');S=was;render()}, help(){local({x:'rules'})}, rules(){ if(V||L) S={k:'rules'},render(); else{ const n=document.getElementById('name'); if(n) me.name=n.value; visit('#rules'); scrollTo(0,0) } if(a.k) toSection(a.k) },
     section(){ if(V||L) S={k:'rules'}; else history.replaceState(history.state,'','#rules/'+a.k); toSection(a.k) },
     way(){ const n=c.id==='burn'?0:D(c).eat||0, got=a.eat||[]; if(got.length<n) return choose(`Use up which supply? ${got.length+1} of ${n}`,zone('sup',V.me).filter(x=>!got.includes(x.u)).map(x=>({l:`${D(x).n}${x.ex?' (tapped)':''}`,c:x.u,s:x.ex?'Tapped':'Ready',a:{...a,eat:[...got,x.u]}})),'You have too few supplies.');
       const whose=x=>({l:`${D(x).n} · ${x.own===V.me?'yours':nm(x.own)}`,c:x.u,s:x.own===V.me?'Yours':nm(x.own)});
@@ -3066,7 +3292,7 @@ function over(){ const d=drag; d.ghost.style.transform=`translate(${Math.max(64,
 function drop(done){ const d=drag; if(!d) return; drag=null; clearTimeout(d.t); if(!d.on) return; clearInterval(d.roll); d.ghost.remove(); document.body.classList.remove('dragging'); document.querySelectorAll('.lanes').forEach(x=>x.remove()); document.querySelectorAll('.drop,.lifted').forEach(x=>x.classList.remove('drop','over','lifted')); noClick=Date.now()+150;
   if(late||!done) render(); if(!done) return; const c=V?.cards[d.u]; if(!c) return;
   if(!d.moved){ S={k:'card',u:d.u}; return render() } // held without moving: read it
-  const to=d.k&&drops(c).get(d.k); if(to) send(to.a); else if(d.k) say('That is no longer possible.'); else if(d.moved&&(!d.map.size||['hand','guild','deck'].includes(c.z)&&c.cost>V.players[V.me].readyN&&d.py<document.querySelector('.foot').offsetTop)) say(why(c)) }
+  const to=d.k&&drops(c).get(d.k); if(to){ Show.drop(d.u,d.px,Math.max(140,d.py)); send(to.a) } else if(d.k) say('That is no longer possible.'); else if(d.moved&&(!d.map.size||['hand','guild','deck'].includes(c.z)&&c.cost>V.players[V.me].readyN&&d.py<document.querySelector('.foot').offsetTop)) say(why(c)) }
 document.addEventListener('pointerdown',e=>{ if(drag?.on) return; if(drag) drop(false); if(!V||S||V.ask||V.fight||e.button||!e.isPrimary) return; const el=e.target.closest?.('#t [data-u]'), c=el&&V.cards[el.dataset.u]; if(!c||c.hid||c.own!==V.me||V.winner!=null) return;
   drag={u:c.u,el,id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,touch:e.pointerType!=='mouse',hand:c.z==='hand'||c.z==='deck'}; if(drag.touch) drag.t=setTimeout(lift,HOLD) });
 document.addEventListener('pointermove',e=>{ const d=drag; if(!d||e.pointerId!==d.id) return; if(!d.touch&&!e.buttons) return drop(false); d.px=e.clientX; d.py=e.clientY; const x=d.px-d.x, y=d.py-d.y, far=Math.hypot(x,y); if(far>8) d.moved=true;
@@ -3077,7 +3303,7 @@ document.addEventListener('dragstart',e=>{ if(e.target.closest?.('#t')) e.preven
 document.addEventListener('click',e=>{ if(Date.now()<noClick){ noClick=0; e.stopPropagation(); e.preventDefault() } },true);
 document.addEventListener('click',e=>{ const lk=e.target.closest('[data-look]'); if(lk){ const {look,id}=lk.dataset; if(!id) sample=look; else { if(look) g.show[id]=look; else delete g.show[id]; keep() } render(); return document.querySelector(`[data-look="${look}"]`)?.focus({preventScroll:true}) }
   if(e.target.closest('[data-turn]')){ turned=!turned; document.querySelector('.duo').classList.toggle('tu',turned); document.querySelector('.trn').textContent=TURN(); return }
-  const h=e.target.closest('[data-hit]'); if(h){ const f=V.fight, r=V.me===f.d?f.D:f.A; return Net.act({a:'order',o:[h.dataset.hit,...r.out.map(x=>x.u).filter(u=>u!==h.dataset.hit)]}) }
+  const h=e.target.closest('[data-hit]'); if(h){ const f=V.fight, r=V.me===f.d?f.D:f.A; if(Show.early) return; return Net.act({a:'order',o:[h.dataset.hit,...r.out.map(x=>x.u).filter(u=>u!==h.dataset.hit)]}) }
   const b=e.target.closest('[data-a]'); if(b) return send(JSON.parse(b.dataset.a)); const d=e.target.closest('[data-deck]'); if(d){me.deck=d.dataset.deck;me.own=d.dataset.own||'';Net.store.set('me',me);return render()}
   const c=e.target.closest('[data-u]'); if(c){ if(!V) return visit('#gallery/'+c.dataset.u); S={k:'card',u:c.dataset.u};return render()} if(e.target.dataset?.close){ if(looking()) return back(); S=null;render()} });
 let touch=null; // in the gallery a swipe turns to the next card
@@ -3145,16 +3371,16 @@ const Desk=(()=>{ let box=null, who=0, find='', to='hand', look=false;
   document.addEventListener('click',e=>{ if(e.target.closest('[data-desk]')) show() });
   return { page, turn, wipe, button:()=>Net.bench()?`<button class="btn sm ${Net.bench().hold?'hot':''}" data-desk="1">${Net.bench().hold?'Paused':'Test'}</button>`:'',
     sync(){ if(box) V&&Net.bench()?fill():shut(); let p=document.querySelector('.testing'); if(!Net.test||V){ p?.remove(); return } if(!p){ p=document.createElement('a'); p.className='testing'; p.href='#backstage'; p.textContent='Test mode'; document.body.append(p) } } } })();
-Net.init({ held:()=>taught()&&(!lesson()||!!lesson().next), lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
-    // what the computer just did: its cards that moved glow, and a card it used is shown large
+Net.init({ held:()=>taught()&&(!lesson()||!!lesson().next), quick:()=>Show.pace==='fast'&&!taught(), busy:()=>Show.busy||!!S&&!taught()&&V?.winner==null, lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ Show.take(v,v=>{ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
+    // the cards that a computer just moved glow for a moment
     if(L?.bot&&old){ fresh=new Set(v.did?Object.values(v.cards).filter(c=>c.own!==v.me&&['hall','dun','bp','pro','on','sup'].includes(c.z)&&(old.cards[c.u]?.z!==c.z||old.cards[c.u]?.s!==c.s)).map(c=>c.u):[]);
-      if(v.did&&v.did.n!==didSeen){ didSeen=v.did.n; const rep=v.did.a==='again', c=rep?bare('again'):v.cards[v.did.u], hit=(rep?[v.did.u]:[v.did.d?.u,v.did.d?.t]).map(u=>old.cards[u]).filter(x=>x&&inPlay(x)); if(DID[v.did.a]&&c&&!c.hid){ flash=flashCard(c,v.did.a,v.did.p??1,hit.map(x=>`${x.own===v.me?'your ':v.teams?nm(x.own)+'’s ':''}${named(D(x))[0]}`).join(' and ')); clearTimeout(flashT); flashT=setTimeout(()=>{flash='';document.querySelector('.flash')?.remove()},1800) } } }
+    }
     const cheer=(h,ms)=>{ hail=h; clearTimeout(hailT); hailT=setTimeout(()=>{hail='';document.querySelector('.hail')?.remove()},ms) }, news=v.big&&v.big.i>bigSeen; if(news) bigSeen=v.big.i;
     if(v.winner!=null){ if(!old||old.winner==null){ hail=''; finish(old) } }
     else if(news&&old){ cheer(v.big,3600); if(ours(v.big.p)) confetti(false) }
-    else if(old&&!L?.solo&&v.turn===v.me&&old.turn!==v.me&&v.turnNo>old.turnNo) cheer({t:'Your turn',sm:1},1300);
+    else if(old&&!L?.solo&&v.turn===v.me&&old.turn!==v.me&&v.turnNo>old.turnNo) { cheer({t:'Your turn',sm:1},1300); Sound.play('turn') }
     if(spoils()&&mine()&&v.players[v.me].note.i>lootSeen&&!v.stack.length){ lootSeen=v.players[v.me].note.i; setTimeout(()=>{ if(V&&!S&&!drag&&spoils()&&mine()&&!V.ask&&!V.fight&&!V.stack.length&&V.winner==null) local({x:'loot'}) },news&&old?3000:300) }
-    follow(); render(); if(!S&&!drag&&waiting()&&v.stack.at(-1).i!==old?.stack.at(-1)?.i) document.querySelector('#t .xh')?.closest('.c').scrollIntoView({block:'center'}) },
+    follow(); render(); if(!S&&!drag&&waiting()&&v.stack.at(-1).i!==old?.stack.at(-1)?.i) document.querySelector('#t .xh')?.closest('.c').scrollIntoView({block:'center'}) }) },
   chat:(l,all)=>Talk.take(l,all), status(t){status=t;render()}, err(m){say(m)}, fail(m){fail=m;status='';L=V=null;render()} });
 route(); }
 </script>
