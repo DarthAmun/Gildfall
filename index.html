@@ -1691,21 +1691,22 @@ const Guild = (() => {
     if(x.back) g.cores+=x.back; else if(isGm(id)) g.gms.push(id); else g.cards[id]=x.n; if(look){ x.look=look; g.looks[id]=LOOKS.filter(k=>k===look||g.looks[id]?.includes(k)); g.show[id]=look } return x }
   /* kind: 'mixed' or a deck, whose guildmaster's principles the pack holds. A pack prefers cards you can still use a copy of. */
   const inPack=(kind,id)=>kind==='mixed'||(isGm(id)?CARDS[id].p===CARDS[kind].p:fits(kind,id)===1);
-  function open(g,kind,rnd=Math.random){ const ids=[], pick=l=>l[rnd()*l.length|0], from=(q,no)=>{ const all=Object.keys(CARDS).filter(id=>inPack(kind,id)&&!no.includes(id)), of=all.filter(id=>CARDS[id].q===q); return {all,of} }, need=l=>{ const m=l.filter(id=>has(g,id)<most(id)); return m.length?m:l };
+  function open(g,kind,rnd=Math.random,want={}){ const ids=[], pick=l=>l[rnd()*l.length|0], from=(q,no)=>{ const all=Object.keys(CARDS).filter(id=>inPack(kind,id)&&!no.includes(id)), of=all.filter(id=>q==='Guildmaster'?isGm(id):CARDS[id].q===q); return {all,of} }, need=l=>{ const m=l.filter(id=>has(g,id)<most(id)); return m.length?m:l };
     for(const s of SLOTS){ let r=rnd(), q=Object.keys(s).at(-1); for(const k in s) if((r-=s[k])<0){ q=k; break }
-      const {all,of}=from(q,ids), id=pick(of.length?need(of):all); if(id) ids.push(id) }
-    const sp=special(g,kind,ids,rnd,pick,from,need), got=ids.map(id=>gain(g,id,id===sp?.id?sp.look:''));
+      if(want.last&&s===SLOTS.at(-1)) q=want.last; // want: {last, look}, what the last card and the special card must be. Only the test mode asks for that
+      const {all,of:every}=from(q,ids), of=want.look&&q!=='Guildmaster'?every.filter(id=>!isGm(id)):every, id=pick(of.length?need(of):all); if(id) ids.push(id) }
+    const sp=special(g,kind,ids,rnd,pick,from,need,want.look), got=ids.map(id=>gain(g,id,id===sp?.id?sp.look:''));
     if(sp) got.push(...got.splice(got.findIndex(x=>x.look),1)); // the special card comes last
     g.packs++; return got }
   /* does this pack hold a special card? It takes the place of a card of the same rarity. ids may change: a card that can't have the look makes room for one that can */
-  function special(g,kind,ids,rnd,pick,from,need){ const w=id=>isGm(id)?0:CARDS[id].q==='Legendary'?LEGEND:1, sum=ids.reduce((a,id)=>a+w(id),0), due=k=>g.dry[k]>=SURE[k]-1;
-    const both=due('both'), foil=rnd()<SPECIAL.foil*sum/5||due('foil')||both, full=rnd()<SPECIAL.full*sum/5||due('full')||both, look=foil&&full?'both':foil?'foil':full?'full':'';
-    for(const k of LOOKS) g.dry[k]=Math.min(SURE[k]-1,g.dry[k]+1); if(!look||!sum) return null;
+  function special(g,kind,ids,rnd,pick,from,need,sure){ const w=id=>isGm(id)?0:CARDS[id].q==='Legendary'?LEGEND:1, sum=ids.reduce((a,id)=>a+w(id),0), due=k=>g.dry[k]>=SURE[k]-1;
+    const both=due('both'), foil=rnd()<SPECIAL.foil*sum/5||due('foil')||both, full=rnd()<SPECIAL.full*sum/5||due('full')||both, look=sure||(foil&&full?'both':foil?'foil':full?'full':'');
+    for(const k of LOOKS) g.dry[k]=Math.min(SURE[k]-1,g.dry[k]+1); if(!look||!sum) return null; if(sure&&canLook(ids.at(-1))&&!hasLook(g,ids.at(-1),look)) return {id:ids.at(-1),look};
     const left=[...ids]; while(left.some(w)){ let r=rnd()*left.reduce((a,id)=>a+w(id),0), old=left.find(id=>(r-=w(id))<0)||left.findLast(w), can=id=>canLook(id)&&!hasLook(g,id,look), id=can(old)?old:pick(need(from(CARDS[old].q,ids).of.filter(can)));
       if(id){ ids[ids.indexOf(old)]=id; for(const k of look==='both'?LOOKS:[look]) g.dry[k]=0; return {id,look} } left.splice(left.indexOf(old),1) }
     return null } // you have them all
   const price=(g,kind)=>g.free.includes(kind)?0:kind==='mixed'?PRICE.mixed:PRICE.guild;
-  function buy(g,kind){ const c=price(g,kind); if(c>g.cores) return null; if(c) g.cores-=c; else g.free.splice(g.free.indexOf(kind),1); return open(g,kind) }
+  function buy(g,kind,want){ const c=price(g,kind); if(c>g.cores) return null; if(c) g.cores-=c; else g.free.splice(g.free.indexOf(kind),1); return open(g,kind,undefined,want) }
   /* after a match. key: the match, so that it pays only once */
   function pay(g,{key,won,prestige,rival,level,camp}){ // camp: {k,i}, the campaign and step this match was
     if(g.paid===key) return null; g.paid=key; g[won?'won':'lost']++;
@@ -2454,8 +2455,12 @@ function bench(d){ const c=Guild.code(d.gm), n=Guild.sum(d.list), al=Guild.allie
 const KINDS=()=>['mixed',...Object.keys(CAMPS)], packName=k=>k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
 const packLook=k=>k==='mixed'?'--pc:#b3541e;--pd:#3a1408;--pl:#ffd9a3':col({id:k});
 const foil=k=>`<div class="foil" style="${packLook(k)}">${pic(k==='mixed'?'fair':k)}<span class="sg2">${k==='mixed'?CORE:CARDS[k].p.split(' + ').map(sign).join('')}</span></div>`;
-function shop(){ const pc=x=>Math.round(x*100), last=Guild.SLOTS.at(-1);
-  return `<p>Five cards in every pack: three common, one uncommon, and one that is at least uncommon. A pack prefers cards you don’t have ${Guild.MAX} copies of yet. If there are none left, you get cores instead.</p>
+/* in test mode packs go into a collection of their own that starts with one deck, because a guild that owns everything never finds anything */
+const newPacks=()=>({...Guild.found('tove'),cores:99999}); let packG=Net.test?{...(Guild.clean(Net.store.get('packs'))||newPacks()),cores:99999}:null, want={last:'',look:''}; const buyer=()=>packG||g;
+function tester(){ const row=(k,l)=>`<div class="row">${l.map(([v,t])=>btn(t,{x:'packwant',k,v},'sm '+(want[k]===v?'go':''),`id="want-${k}-${v}" aria-pressed="${want[k]===v}"`)).join('')}</div>`, all=Object.keys(CARDS);
+  return `<div class="paper odds"><h2>Pack tester</h2><p>These packs fill a separate test collection: ${packG.packs} opened, ${all.filter(id=>Guild.has(packG,id)).length} of ${all.length} cards found. They change nothing else.</p><b>The last card is</b>${row('last',[['','By luck'],['Uncommon','Uncommon'],['Rare','Rare'],['Legendary','Legendary'],['Guildmaster','A guildmaster']])}<b>Special card</b>${row('look',[['','By luck'],...Guild.LOOKS.map(k=>[k,LOOK[k]])])}<div class="row">${btn('Start again with a new collection',{x:'packreset'},'sm')}</div></div>` }
+function shop(){ const g=buyer(), pc=x=>Math.round(x*100), last=Guild.SLOTS.at(-1);
+  return `${packG?tester():''}<p>Five cards in every pack: three common, one uncommon, and one that is at least uncommon. A pack prefers cards you don’t have ${Guild.MAX} copies of yet. If there are none left, you get cores instead.</p>
   <div class="tiles five">${KINDS().map(k=>{ const p=Guild.price(g,k), f=g.free.filter(x=>x===k).length; return `<div class="deck" style="${packLook(k)}">${foil(k)}<b class="f">${E(packName(k))}</b><span class="soft">${k==='mixed'?'Cards of all eight principles':`Only ${CARDS[k].p.replace('+','and')}`}</span><div class="row">${p?`<button class="btn go" data-a='${E(JSON.stringify({x:'buy',k}))}' ${g.cores<p?'disabled':''}>Open for ${cores(p)}</button>`:btn(f>1?`Open for free (${f})`:'Open for free',{x:'buy',k},'hot')}</div>${p&&g.cores<p?`<span class="soft">${p-g.cores} cores to go</span>`:''}</div>` }).join('')}</div>
   <p class="soft">The last card is rare in ${pc(last.Rare)} and legendary in ${pc(last.Legendary)} of 100 packs. Cores only come from playing. They are not for sale.</p><div class="paper odds"><h2>Special cards</h2><p>One of the five cards can be special. It is only a different look, and it comes last. All your copies of the card can wear it, and you choose which look you play with.</p><ul>${Guild.LOOKS.map(k=>{ const n=Guild.SURE[k]-g.dry[k], one=k==='both'?1/(Guild.SPECIAL.foil*Guild.SPECIAL.full):1/Guild.SPECIAL[k]; return `<li><b>${LOOK[k]}</b><span>by luck 1 in ${Math.round(one)} packs</span><span>${n<2?'<b>for sure in your next pack</b>':`at the latest in ${n} packs`}</span></li>` }).join('')}</ul><p>If the pack holds a legendary card, that one is ${Guild.LEGEND===2?'twice':Guild.LEGEND+' times'} as likely to be special. Guildmasters always have foil.</p></div>` }
 
@@ -2490,7 +2495,8 @@ function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h
       const n=k+a.n; if(n>0) d.list[a.id]=n; else delete d.list[a.id]; save() },
     bring(){ if(d.dungeons.includes(a.id)) d.dungeons=d.dungeons.filter(x=>x!==a.id); else if(d.dungeons.length>=Guild.SITES) return say(`You bring ${Guild.SITES} dungeons. Take one out first.`); else d.dungeons.push(a.id); save() },
     fill(){ Guild.fill(g,d); if(Guild.sum(d.list)<Guild.SIZE) say('You don’t own enough fitting cards yet.'); save() }, empty(){ d.list={}; save() },
-    buy(){ const got=Guild.buy(g,a.k); if(!got) return say('You need more cores.'); save(); unpack(a.k,got) },
+    packwant(){ want[a.k]=a.v; render() }, packreset(){ packG=newPacks(); Net.store.set('packs',packG); render() },
+    buy(){ if(packG){ packG.cores=99999; const got=Guild.buy(packG,a.k,want); Net.store.set('packs',packG); render(); return unpack(a.k,got) } const got=Guild.buy(g,a.k); if(!got) return say('You need more cores.'); save(); unpack(a.k,got) },
     backup(){ S={k:'backup'}; render() }, bcopy(){ navigator.clipboard?.writeText(document.getElementById('bk').value).then(()=>say('Copied.'),()=>say('Copying did not work. Select the text yourself.')) },
     bload(){ let x=null; try{ x=Guild.clean(JSON.parse(decodeURIComponent(escape(atob(document.getElementById('bk').value.trim()))))) }catch{} if(!x) return say('This text is not a saved guild.'); g=x; save(); say('Your guild is loaded.') },
     restart(){ if(!a.yes){ S={k:'backup',sure:1}; return render() } g=null; Net.store.del('guild'); Net.store.del('tried'); if(Net.test){ g=Guild.rich(); keep() } me.own=''; Net.store.set('me',me); to('#my-guild') } } }
@@ -2546,7 +2552,7 @@ function unpack(kind,got){ unshow?.(); const calm=matchMedia('(prefers-reduced-m
     const [x,y]=mid(p), top=y-p.offsetHeight*.34; p.classList.add('rip'); flare(); sparks(x,top,110,GLOW[best],13); sparks(x,y,50,'#f3d27c',8); buzz(70); Sound.hiss(2600,700,.35,.3); Sound.hit(best==='Common'?'Uncommon':best==='Legendary'?'Rare':best); await wait(430); if(!alive) return;
     const d=$q('.deal'); d.hidden=false; $q('.hint').textContent='Turn them over'; d.querySelectorAll('.fl').forEach((f,i)=>{ const [a,b]=mid(f); f.style.setProperty('--dx',x-a+'px'); f.style.setProperty('--dy',y-b+'px'); Sound.hiss(1500,500,.16,.1,i*.11) }); d.classList.add('fly'); await wait(1050); if(!alive) return; p.hidden=true; phase=2;
     d.classList.add('rest'); ends(); $q('.fl button').focus({preventScroll:true}) }
-  function ends(){ const e=$q('.ends'), done=up.every(Boolean), p=Guild.price(g,kind); e.hidden=false; e.innerHTML=!done?`<button class="btn" data-s="all">Turn all over</button>`:`${g.cores>=p?`<button class="btn go" data-s="more">${p?`Open another for ${cores(p)}`:'Open another for free'}</button>`:''}<button class="btn" data-s="shut">Done</button>`; if(done) $q('.hint').textContent='' }
+  function ends(){ const e=$q('.ends'), done=up.every(Boolean), p=Guild.price(buyer(),kind); e.hidden=false; e.innerHTML=!done?`<button class="btn" data-s="all">Turn all over</button>`:`${buyer().cores>=p?`<button class="btn go" data-s="more">${p?`Open another for ${cores(p)}`:'Open another for free'}</button>`:''}<button class="btn" data-s="shut">Done</button>`; if(done) $q('.hint').textContent='' }
   /* the whole stage for one card. big: with fanfare, else just to read it */
   const grand=(x,big)=>new Promise(res=>{ const c=own(x), gm=CARDS[x.id].t==='Guildmaster', o=$q('.grand'); o.className='grand'+(big?' big':''); o.style.setProperty('--hue',glow(x)); o.innerHTML=`<canvas class="rays"></canvas><div class="gr" data-s="next">${big?`<h2>${gm?'A guildmaster joins you!':x.look?(q(x)==='Legendary'?'Legendary ':'')+(q(x)==='Legendary'?LOOK[x.look].toLowerCase():LOOK[x.look])+'!':'Legendary!'}</h2>`:''}${gm?`<div class="duo">${front(c)}</div>`:writ(c)}${big?`<p class="f">${E(named(CARDS[x.id])[0])}</p>`:how(c)}<button class="btn ${big?'go':''}" data-s="next">${big?'Wonderful':'Back'}</button></div>`; o.hidden=false; if(big) beams(o.querySelector('.rays'),glow(x),()=>18); Leaf();
     onGrand=()=>{ onGrand=null; o.hidden=true; o.innerHTML=''; res() }; o.querySelector('button.btn').focus({preventScroll:true}); if(big){ flare(); Sound.hit(x.look||'Legendary'); buzz([80,50,160]); confetti(true); sparks(innerWidth/2,innerHeight*.45,170,glow(x),17) } });
@@ -2691,6 +2697,7 @@ function drops(c){ const m=new Map(), pl=V.players[V.me], top=V.stack.at(-1), fr
   if(c.z==='pro'&&free) A('hand','Take it back',{a:'unhide',u:c.u});
   return m }
 function why(c){ const pl=V.players[V.me]; return !mine()?'You can move cards on your own turn.':V.stack.length?'Wait until the open card or ability has happened.':c.u===V.owl?.u&&!V.owl.ok?'You already played your top card this turn.':['hand','guild','deck'].includes(c.z)?c.cost>pl.readyN?`It costs ${c.cost}, and you have ${pl.readyN} ready ${pl.readyN===1?'supply':'supplies'}.`:'It has no target right now.':c.ex?'It is exhausted. It can act again from your next turn on.':'It can’t go anywhere right now.' }
+const pays=()=>!!L?.bot?.guild; // a match that pays cores: the free tools would be a way to cheat there
 function options(c){ const o=[], d=c.hid?null:D(c), my=c.own===V.me, t=mine(), A=(l,a,k)=>o.push([l,a,k]), top=V.stack[V.stack.length-1];
   if(c.hid) return [o,[]];
   // guildmaster abilities work whether or not the guildmaster is in play
@@ -2720,8 +2727,9 @@ function options(c){ const o=[], d=c.hid?null:D(c), my=c.own===V.me, t=mine(), A
   if(my&&d.s==='Ritual'&&c.z==='dun'){T('+1 progress',{a:'prog',u:c.u,n:1});T('−1 progress',{a:'prog',u:c.u,n:-1})}
   if(my&&c.z==='on'&&d.s==='Gear') A('Give to another creature',{x:'equip',u:c.u});
   if(my&&['bp','pro','on','dun'].includes(c.z)&&!cre(c)) T('To the graveyard',{a:'to',u:c.u,z:'grave'});
-  if(my&&c.z==='grave'){ A('To hand',{a:'to',u:c.u,z:'hand'}); if(cre(c)) A('To the hall',{a:'to',u:c.u,z:'hall'}); T('Top of deck',{a:'to',u:c.u,z:'top'});T('Into supplies',{a:'to',u:c.u,z:'sup'}) }
-  return [o,taught()?[]:tools] }
+  if(pays()){ if(my&&c.z==='hand'&&t&&zone('hand',V.me).length>7) A('Discard',{a:'to',u:c.u,z:'grave'}); if(my&&c.z==='grave'&&t&&cre(c)&&spoils()) A('To hand',{a:'to',u:c.u,z:'hand'}) }
+  else if(my&&c.z==='grave'){ A('To hand',{a:'to',u:c.u,z:'hand'}); if(cre(c)) A('To the hall',{a:'to',u:c.u,z:'hall'}); T('Top of deck',{a:'to',u:c.u,z:'top'});T('Into supplies',{a:'to',u:c.u,z:'sup'}) }
+  return [o,taught()||pays()?[]:tools] }
 const paper=h=>wrap(corners+h.replace('</h2>','</h2>'+RULE),'paper');
 const wrap=(h,k='')=>`<div class="veil" data-close="1"><div class="sheet ${k}" role="dialog" aria-modal="true" data-k="sheet">${h}</div></div>`;
 const useful=c=>mine()&&!!(V.rise?.includes(c.u)||V.encore?.includes(c.u)||V.levy?.includes(c.u)||(c.own===V.me&&cre(c)&&spoils())); // a card in a graveyard that you can use now
@@ -2734,6 +2742,7 @@ function sheet(){
   if(S.k==='sups') return wrap(`<h2>${E(nm(S.p))}’s supplies</h2><div class="zr" style="flex-wrap:wrap">${zone('sup',S.p).map(c=>card(c,{s:1})).join('')||'<p class="soft">No supplies yet.</p>'}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='log') return paper(`<h2>What happened</h2><div class="log">${[...V.log].reverse().map(l=>`<p>${E(l.t)}</p>`).join('')}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='grave') return wrap(`<h2>${E(nm(S.p))}’s graveyard</h2><div class="zr" style="flex-wrap:wrap">${zone('grave',S.p).sort((a,b)=>useful(b)-useful(a)).map(c=>card(c,{can:useful(c)})).join('')||'<p class="soft">Nothing here yet.</p>'}</div>${btn('Close',{x:'close'})}`);
+  if(S.k==='deck'&&pays()) return paper(`<h2>Your deck</h2><p style="margin:0;text-align:center">${V.players[V.me].deckN} cards left. You draw 2 at the start of your turn.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='deck') return paper(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='dun'){ if(!V.slots[S.s]) return ''; return wrap(`${siteWrit(V.slots[S.s].id)}${btn('Close',{x:'close'})}`) }
   if(S.k==='more') return paper(`<h2>${L?.bot?.camp?E(CAMPS[L.bot.camp.k].steps[L.bot.camp.i].n):L?.bot?.lesson?'Tutorial':L?.bot?`Computer, ${E(Bot.LEVELS[L.bot.level].n)}`:`Room ${E(L?.code||'')}`}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('Rules',{x:'rules'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
@@ -2941,7 +2950,7 @@ const Desk=(()=>{ let box=null, who=0, find='', to='hand', look=false;
   const turn=on=>{ if(on){ try{ const m=localStorage.getItem('gf-me'); localStorage.setItem('gf-test','1'); if(m&&!localStorage.getItem('gf-test-me')) localStorage.setItem('gf-test-me',JSON.stringify({...JSON.parse(m),own:''})) }catch{} } else try{ localStorage.removeItem('gf-test') }catch{} location.reload() };
   const wipe=()=>{ try{ Object.keys(localStorage).filter(k=>k.startsWith('gf-test-')).forEach(k=>localStorage.removeItem(k)) }catch{} location.reload() };
   const page=()=>`<main class="start setup paper"><header>${btn('Back',{x:'go2',h:''},'sm')}<h1>Backstage</h1></header>${Net.test?`<p><b>Test mode is on in this browser.</b> You own every card, dungeon and guildmaster, and every campaign step is open. Your real guild and your real matches are kept apart and come back when you turn this off.</p>
-    <div class="row">${btn('Build decks',{x:'go2',h:'#my-guild/decks'},'go')}${btn('Practice',{x:'go2',h:'#practice'},'go')}${btn('Campaigns',{x:'go2',h:'#my-guild'})}</div><p>Your test decks are also in Practice, under “Your own decks”. In a match against the computer or when you play both sides, “Test” at the top opens the console. Rooms with friends have no console.</p>
+    <div class="row">${btn('Build decks',{x:'go2',h:'#my-guild/decks'},'go')}${btn('Practice',{x:'go2',h:'#practice'},'go')}${btn('Open packs',{x:'go2',h:'#my-guild/packs'},'go')}${btn('Campaigns',{x:'go2',h:'#my-guild'})}</div><p>Your test decks are also in Practice, under “Your own decks”. In a match against the computer or when you play both sides, “Test” at the top opens the console. Rooms with friends have no console. Packs go into a collection of their own, and you can choose what is in them.</p>
     <div class="row">${btn('Turn test mode off',{x:'testmode',on:0},'hot')}${btn('Delete my test decks and start fresh',{x:'testclean'})}</div>`:`<p>Test mode gives you a second guild that owns everything, and a console for matches against the computer. Your real guild stays as it is.</p><div class="row">${btn('Turn test mode on',{x:'testmode',on:1},'go')}</div>`}</main>`;
   const names=l=>l.length?l.map(c=>E(CARDS[c.real||c.id].n)).join(', '):'nothing', ids=Object.keys(CARDS).filter(id=>CARDS[id].t!=='Guildmaster').sort((x,y)=>CARDS[x].n.localeCompare(CARDS[y].n));
   const hits=()=>{ const q=find.trim().toLowerCase(), l=ids.filter(id=>`${CARDS[id].n} ${CARDS[id].p} ${CARDS[id].t} ${CARDS[id].s}`.toLowerCase().includes(q)); return l.map(id=>b(`${CARDS[id].n} (${CARDS[id].c})`,{give:id})).join('')||'<p class="soft">No card fits.</p>' };
