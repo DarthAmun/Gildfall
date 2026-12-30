@@ -25,7 +25,7 @@ The solo game: try the four starter decks, keep one, win monster cores against t
 
 Whoever beats a rival guild once can face its guildmaster in a **boss battle**. A boss bends the rules and joins your guild when you win. Their texts are in `BOSSES`, what they do is in `BOSS`.
 
-Prices, rewards, pack contents and the rules for building a deck are at the top of `Guild` in `index.html`.
+Prices, rewards, pack contents and the rules for building a deck are at the top of `Guild` in `index.html`. **What’s inside** on the Packs page shows the exact chance of every card for the player's collection. `Guild.odds()` works it out, so change it together with `open()` and `special()`.
 
 ## Working on it
 
