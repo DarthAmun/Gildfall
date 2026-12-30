@@ -11,6 +11,10 @@ Players in a room can write to each other with the chat button, in the lobby and
 
 **Play the computer** gives you one, two or three opponents on Easy, Medium or Hard. With several, everyone plays for themselves. The computer runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Practice alone**, in the same menu, lets you play both sides.
 
+## Tutorial
+
+**Play the tutorial** is a real match with a fixed deal, in which Tove explains every step. Its texts, the deal and Nix's moves are in `Lesson` in `index.html`. It counts on the values of the cards it uses, so play it again after changing one of them.
+
 ## Your guild
 
 The solo game: try the four starter decks, keep one, win monster cores against the computer, open packs, collect cards and build your own decks. You can bring those decks to a room, too. The guild is saved in the browser, and **Cards**, **Back up your guild** gives you a text to move it to another device.
