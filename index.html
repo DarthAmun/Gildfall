@@ -730,8 +730,7 @@ const Engine = (() => {
     st.players.forEach((_,p)=>draw(st,p,5));
     st.turn=Math.random()*players.length|0;
     st.first=st.turn;
-    say(st,`${name(st,st.turn)} starts and draws 1 card.`);
-    draw(st,st.turn,1);
+    st.ask={k:'opening',p:0,wait:st.players.map((_,p)=>p)}; // everyone decides at the same time, view() makes the question theirs
     return st;
   }
   function add(st,id,p,z){ const u=rid(); st.cards[u]={u,id,own:p,p,z,o:st.o++,ex:false,dmg:0,tm:0,mm:0,mw:0,prog:0}; } // ct: +1/+1 counters
@@ -1206,6 +1205,11 @@ const Engine = (() => {
     name(st,p,a){ const q=st.ask; if(q?.k!=='name'||q.p!==p||!['Creature','Spell','Relic'].includes(a.t)) return 'Choose a card type.'; Object.assign(st.players[p],{guess:a.t,guessN:q.n}); say(st,`${name(st,p)} opens The Book and names: ${a.t}.`); st.ask=null; nextTurn(st); sweep(st); settle(st) },
     grow(st,p,a,c){ const q=st.ask; if(q?.k!=='grow'||q.p!==p||!c||c.own!==p||c.z!=='grave') return 'Choose a card from your graveyard.';
       sprouts(st,p,c); if(--q.n<1) resume(st,q) },
+    // The opening hand: once, put any number of cards back and draw as many. l: the cards. They are shuffled in only after the new ones are drawn
+    opening(st,p,a){ const q=st.ask; if(q?.k!=='opening'||!q.wait.includes(p)) return 'Your opening hand is settled.'; const l=[...new Set(Array.isArray(a.l)?a.l:[])].map(u=>zone(st,'hand',p).find(c=>c.u===u)); if(l.some(c=>!c)) return 'Choose cards from your hand.';
+      if(l.length){ draw(st,p,l.length); l.forEach(c=>put(st,c,'deck')); shuffle(zone(st,'deck',p)).forEach(c=>c.o=st.o++) }
+      say(st,l.length?`${name(st,p)} puts ${l.length} card${l.length>1?'s':''} back and draws ${l.length>1?'as many':'a new one'}.`:`${name(st,p)} keeps the opening hand.`);
+      q.wait=q.wait.filter(x=>x!==p); q.p=q.wait[0]; if(!q.wait.length){ st.ask=null; say(st,`${name(st,st.turn)} starts and draws 1 card.`); draw(st,st.turn,1) } },
     pack(st,p,a,c){ const pl=st.players[p]; if(p!==st.turn) return NEED_TURN; if(!c||c.z!=='hand'||c.own!==p) return; if(pl.packs>=packMax(pl)) return 'You already packed a supply this turn.'; pl.packs++; put(st,c,'sup'); if(pl.packs>1) c.seed=true; say(st,`${name(st,p)} ${c.seed?'plants a seed':'packs a supply'}.`) },
     // Bram goes to war. a.eat: the seeds
     war(st,p,a){ const pl=st.players[p], l=[...new Set(Array.isArray(a.eat)?a.eat:[])].map(u=>st.cards[u]); if(p!==st.turn) return NEED_TURN; if(st.stack.length) return BUSY; if(pl.deck!=='bram'||pl.war) return 'You are already at war.';
@@ -1340,14 +1344,14 @@ const Engine = (() => {
   const AFTER=['mask','unmask','unearth','war','cool','play','hide','unhide','pack','rest','use','levy','encore','fuse','help','raid','home','attack'];
   function act(st,p,a){ if(!st||!a||!Object.hasOwn(acts,a.a)||!st.players[p]) return 'Unknown action.';
     if(st.winner!=null&&a.a!=='art') return 'The game is over.';
-    if((st.fight||st.ask)&&!['unmask','order','hit','askpay','save','back','take','offer','dig','grow','gaze','name','finale','bless','raise','echo','may','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
+    if((st.fight||st.ask)&&!['unmask','order','hit','askpay','save','back','take','offer','dig','grow','gaze','name','finale','bless','raise','echo','may','opening','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
     const top=st.stack[st.stack.length-1]; if(top&&top.by===p&&AFTER.includes(a.a)) return `${top.label} has not happened yet. ${st.solo?'Press “No answers, go on” first.':'Wait for your rivals first.'}`;
     const e=acts[a.a](st,p,a,typeof a.u==='string'&&Object.hasOwn(st.cards,a.u)?st.cards[a.u]:undefined); if(!e){ sweep(st); if(clash(st)) settle(st); offer(st) } return e }
 
   function view(st,p){
     const v={...st,cards:{},me:p};
     v.players=st.players.map((x,i)=>({...x,deckN:zone(st,'deck',i).length,handN:zone(st,'hand',i).length,readyN:ready(st,i).length,proMax:limit(st,i),fuse:fuseCost(st,i),hide:hideCost(st,i),packMax:packMax(x),note:i===p?x.note:undefined}));
-    const owl=owls(st,p)?zone(st,'deck',p)[0]:null, peek=[...st.ask?.p===p&&st.ask.top||[],...owl?[owl.u]:[]]; if(owl) v.owl={u:owl.u,ok:p===st.turn&&canOwl(st,p,owl)}; if(st.ask?.top&&st.ask.p!==p) v.ask={k:st.ask.k,p:st.ask.p};
+    const owl=owls(st,p)?zone(st,'deck',p)[0]:null, peek=[...st.ask?.p===p&&st.ask.top||[],...owl?[owl.u]:[]]; if(owl) v.owl={u:owl.u,ok:p===st.turn&&canOwl(st,p,owl)}; if(st.ask?.k==='opening') v.ask={...st.ask,p:st.ask.wait.includes(p)?p:st.ask.wait[0]}; if(st.ask?.top&&st.ask.p!==p) v.ask={k:st.ask.k,p:st.ask.p};
     for(const c of all(st)){ if(c.z==='deck'&&!peek.includes(c.u)) continue;
       const see=c.own===p||c.seen?.includes(p)||!['hand','sup','pro'].includes(c.z)&&!(c.z==='grave'&&veiled(st,p,c));
       if(!see&&c.z==='hand') continue;
@@ -1510,12 +1514,14 @@ const Bot = (() => {
   /* ---- playing on in an imagined game ---- */
   const act=Engine.act;
   const run=(st,p,mv)=>mv.every(a=>!act(st,p,a));
+  const HEAVY=4; // what costs this much goes back from the opening hand
   /* the small duties: questions and fights that somebody has to settle */
   function duty(st,p){ const f=st.fight, q=st.ask;
     if(f){ if(f.a!==p&&f.d!==p||f.ok[p]) return null; const l=unmaskable(st,p,f.h!=null?guests(st,f.h):party(st,f.s,p)); if(!l.length) return {a:'hit'};
       const b=clone(st); act(b,p,{a:'hit'}); flow(b); let top=score(b,p)+.05, best={a:'hit'}; // Pell: is it better to show a face first?
       for(const c of l){ const n=clone(st), a={a:'unmask',u:c.u}; if(act(n,p,a)) continue; flow(n); const v=score(n,p); if(v>top){ top=v; best=a } } return best }
     if(!q||q.p!==p) return null;
+    if(q.k==='opening') return {a:'opening',l:zone(st,'hand',p).filter(c=>D(c).c>=HEAVY).map(c=>c.u)};
     if(q.k==='save') return {a:'save',u:party(st,q.s,p).filter(c=>!q.keep.includes(c.u)).sort((a,b)=>worthy(st,b)-worthy(st,a))[0]?.u};
     if(q.k==='back') return {a:'back',u:q.who.map(u=>st.cards[u]).sort((a,b)=>worthy(st,b)-worthy(st,a))[0]?.u};
     if(q.k==='look'){ const bp=zone(st,'bp',p), sup=zone(st,'sup',p).length, build=c=>D(c).s==='Blueprint'&&!crowded(st,p), v=c=>build(c)?bp.some(k=>k.id===c.id)?20:30:D(c).c>sup+2?-D(c).c:D(c).c;
@@ -1721,7 +1727,7 @@ const Lesson = (() => {
   function deal(st){ const cs=Object.values(st.cards); let o=1;
     ORDER.forEach((top,p)=>{ const l=cs.filter(c=>c.own===p&&['deck','hand'].includes(c.z)), first=top.map(id=>l.splice(l.findIndex(c=>c.id===id),1)[0]);
       [...first,...l].forEach((c,i)=>{ c.z=i<(p?5:6)?'hand':'deck'; c.o=o++ }) });
-    st.o=o; st.slots=[{id:'court',by:0,holder:null},{id:'workshop',by:1,holder:null}]; st.turn=st.first=0; st.log=[]; st.li=0; return st }
+    st.o=o; st.slots=[{id:'court',by:0,holder:null},{id:'workshop',by:1,holder:null}]; st.turn=st.first=0; st.log=[]; st.li=0; st.ask=null; return st }
   const mine=(v,id,z)=>Object.values(v.cards).find(c=>c.id===id&&c.own===v.me&&(!z||c.z===z));
   /* Nix's next action in turn 2, 4, 6 and 8 */
   function rival(v){ if(v.fight) return {a:'hit'}; if(v.stack.length) return {a:'pass'}; const n=v.turnNo, has=(id,z)=>{ const c=mine(v,id,z); return c&&!(z==='hall'&&c.ex)?c:null }, go=(id,s)=>({a:'go',u:has(id,'hall').u,s,l:'f'});
@@ -1846,7 +1852,7 @@ const Net = (() => {
   /* ---- the computer's seats, one to three ----
      Each gets its own view like any guest and answers with actions. PAUSE is how long you can look at a step before the next one,
      a bit shorter when several computers take their turns one after the other. */
-  const PAUSE={unearth:900,war:1900,echo:1900,cool:1300,mask:1500,unmask:1900,play:1900,spring:1900,vigil:1900,levy:1900,encore:1900,fuse:1700,attack:1500,pack:900,hide:900,end:900,to:700}, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const PAUSE={opening:400,unearth:900,war:1900,echo:1900,cool:1300,mask:1500,unmask:1900,play:1900,spring:1900,vigil:1900,levy:1900,encore:1900,fuse:1700,attack:1500,pack:900,hide:900,end:900,to:700}, sleep=ms=>new Promise(r=>setTimeout(r,ms));
   async function drive(){ const h=H; if(!h?.bot||!h.st||h.busy) return; const look=i=>JSON.parse(JSON.stringify(Engine.view(h.st,i))), bots=h.seats.map((_,i)=>i).filter(machine), haste=bots.length>1?.7:1;
     let v, seat; for(seat of bots){ v=look(seat); if(Bot.wanted(v)) break; v=null } if(!v||h.bot.lesson&&cb.held?.()) return; h.busy=true; const no=h.steps, now=Date.now();
     try{ const free=v.turn===seat&&!v.stack.length&&!v.fight&&!v.ask; let l;
@@ -1862,6 +1868,7 @@ const Net = (() => {
         if(v.fight&&a.a==='order'){ run(seat,a); h.plan=[]; run(seat,{a:'hit'}) } else run(seat,a) } }
     catch(x){ console.error(x); h.fails++; h.plan=[] }
     h.busy=false; if(H===h&&h.fails<9) setTimeout(()=>H===h&&drive(),h.fails*50) }
+  const side=()=>H.st?.ask?.k==='opening'?H.st.ask.p:H.look??H.st?.turn??0; // practice alone: whose side you see
   const machine=i=>!!H.bot&&H.seats[i]?.tok==='bot';
   function run(i,a,c){ if(!H.st) return;
     if(a?.a==='watch'){ delete H.skip[i]; clearTimeout(H.held[i]); delete H.held[i]; return push() }
@@ -1870,13 +1877,13 @@ const Net = (() => {
     if(a?.a==='undo'){ if(!H.undo.length) e='Nothing to undo.'; else { const now=JSON.stringify(H.st); H.st=JSON.parse(H.undo.pop()); H.steps++; H.plan=[]; H.did=null; opened(JSON.parse(now)); H.st.log.push({i:++H.st.li+1e6,t:`${H.seats[i].name} takes back the last step.`}) } }
     else { const was=JSON.stringify(H.st); try{ e=Engine.act(H.st,i,a) }catch(x){ console.error(x); e='That did not work.' }
       if(e) H.st=JSON.parse(was); else { if(H.solo&&H.st.turn!==JSON.parse(was).turn) H.look=null; opened(JSON.parse(was)); H.steps++;
-        if(machine(i)){ H.fails=0; H.rest=PAUSE[a.a]||1000; H.did={n:H.steps,a:a.a,u:a.u,p:i,...(['play','spring','encore','echo'].includes(a.a)&&{d:a.d})}; if(i!==H.st.turn&&!['pass','hit','order'].includes(a.a)) H.plan=[] } else { if(H.bot&&!['pass','hit','order','art'].includes(a.a)) H.plan=[]; H.undo.push(was); if(H.undo.length>25) H.undo.shift() } } }
+        if(machine(i)){ H.fails=0; H.rest=PAUSE[a.a]||1000; H.did={n:H.steps,a:a.a,u:a.u,p:i,...(['play','spring','encore','echo'].includes(a.a)&&{d:a.d})}; if(i!==H.st.turn&&!['pass','hit','order'].includes(a.a)) H.plan=[] } else { if(H.bot&&!['pass','hit','order','art'].includes(a.a)) H.plan=[]; if(a.a==='opening') H.undo=[]; else H.undo.push(was); if(H.undo.length>25) H.undo.shift() } } }
     if(e&&machine(i)){ console.warn('computer:',a?.a,e); H.fails++; H.plan=[]; return }
     if(e){ c?c.send({t:'err',m:e}):cb.err(e); if(!c) return } push() }
   function lobby(){ return {t:'lobby',code:H.code,seats:H.seats.map(s=>({name:s.name,deck:s.deck,on:s.tok==='host'||!!H.conns[s.tok]})),bot:H.bot} }
   function push(){ if(!H) return; skipping(); const L=lobby();
     H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:{...Engine.view(H.st,i),...mind(i)}}) }catch{} });
-    const me=H.solo?(H.look??H.st?.turn??0):0; cb.lobby({...L,you:me,host:true,solo:H.solo}); if(H.st) cb.state({...Engine.view(H.st,me),...mind(me),did:H.did});
+    const me=H.solo?side():0; cb.lobby({...L,you:me,host:true,solo:H.solo}); if(H.st) cb.state({...Engine.view(H.st,me),...mind(me),did:H.did});
     if(H.bot){ if(!H.bot.lesson) store.set('bot',{bot:H.bot,seats:H.seats,st:H.st,at:Date.now()}); return drive() } // the tutorial never replaces a match you can continue
     if(!H.solo) keepRoom() }
   const keepRoom=()=>store.set('host',{code:H.code,seats:H.seats,st:H.st,chat:H.chat,at:Date.now()});
@@ -1900,7 +1907,7 @@ const Net = (() => {
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&last&&!closing&&!H&&!conn?.open){last.seen=true;dial()} });
 
   return {init:c=>cb=c,store,host,join,start,
-    act:a=>{ if(H) run(H.solo?(H.look??H.st.turn):0,a); else if(conn?.open) conn.send({t:'act',a}); else cb.err('Not connected right now.') },
+    act:a=>{ if(H) run(H.solo?side():0,a); else if(conn?.open) conn.send({t:'act',a}); else cb.err('Not connected right now.') },
     chat:m=>{ if(H){ const e=talk(0,m); if(e) cb.err(e) } else if(conn?.open) conn.send({t:'chat',m}); else cb.err('Not connected right now.') },
     look:i=>{ if(H?.solo){H.look=i;push()} },
     go:()=>drive(), // the tutorial's rival waits while you read
@@ -1919,7 +1926,7 @@ const keep=()=>Net.store.set('guild',g), mydeck=id=>g?.decks.find(d=>d.id===id),
 const D=c=>CARDS[c.id], cre=c=>c&&!c.hid&&['Creature','Guildmaster'].includes(D(c).t), inPlay=c=>cre(c)&&['hall','dun'].includes(c.z);
 const zone=(z,p)=>Object.values(V?.cards||{}).filter(c=>c.z===z&&(p==null||c.p===p)).sort((a,b)=>a.o-b.o);
 const party=(s,p)=>zone('dun').filter(c=>c.s===s&&cre(c)&&(p==null||c.own===p));
-const on=u=>zone('on').filter(c=>c.on===u), nm=p=>V.players[p].name, mine=()=>V.turn===V.me, goal=()=>V?.goal||GOAL;
+const on=u=>zone('on').filter(c=>c.on===u), nm=p=>V.players[p].name, mine=()=>V.turn===V.me&&!opening(), opening=()=>V.ask?.k==='opening', goal=()=>V?.goal||GOAL;
 /* a card's path colours: middle, dark, light */
 const col=c=>{const p=D(c).p.split(' ')[0]; return `--pc:var(--${p});--pd:var(--${p}-d);--pl:var(--${p}-l)`};
 
@@ -2290,7 +2297,7 @@ const SECTIONS=[
 ['cards','Reading a card',()=>`<div class="rfig">${face({id:'shield'})}<ul><li><b>The bright gem</b> is the cost: how many supplies you tap to play the card.</li><li><b>The number on the left</b> is might, the damage a creature deals.</li><li><b>The number on the right</b> is will, the damage it takes to kill it.</li><li><b>Below the name</b> are the card type, its race and its home world. The colour and sign show its principle.</li><li><b>Bold words</b> such as Guard are keywords. Small signs say when something happens. Tap any card in the game to read what its signs and keywords mean.</li></ul></div>
  <div class="rfig">${face({id:'blade'})}<ul><li><b>Ruse</b> means you may hide this card first and play it later for the price behind the word, even on a rival’s turn. See Ruses.</li><li><b>A dark, broken gem</b> is a second price: how many supplies you use up. They go to your graveyard.</li></ul></div>
  <p>“This” is the card itself. “Here” is the dungeon or hall it is in. “Allies” are your other creatures, and your “party” is your creatures at one dungeon. “Your top card” is the top card of your deck. When a card says “you may”, you can say no.</p>`],
-['setup','Setup',()=>`<ul><li>Each guild has a guildmaster, a deck of ${Guild.SIZE} cards and ${Guild.SITES} dungeons.</li><li>Your guildmaster starts face up beside your deck.</li><li>Each guild draws one of its own dungeons at random. These lie open for the whole match, one for each guild, and anyone can go to any of them.</li><li>Everyone draws 5 cards. A random guild starts, and draws only 1 card on its first turn.</li></ul>`],
+['setup','Setup',()=>`<ul><li>Each guild has a guildmaster, a deck of ${Guild.SIZE} cards and ${Guild.SITES} dungeons.</li><li>Your guildmaster starts face up beside your deck.</li><li>Each guild draws one of its own dungeons at random. These lie open for the whole match, one for each guild, and anyone can go to any of them.</li><li>Everyone draws 5 cards. Once, you may put any number of them back and draw as many new ones. After that, the old ones are shuffled into your deck.</li><li>A random guild starts, and draws only 1 card on its first turn.</li></ul>`],
 ['turn','Your turn',()=>`<ol><li><b>Ready.</b> All your cards ready.</li><li><b>Delve.</b> You complete a delve at every dungeon where you meet the trial.</li><li><b>Draw</b> 2 cards.</li><li><b>Act.</b> In any order and as often as you like: play cards, move your creatures, attack and hide cards. Once per turn you may also pack a supply.</li><li><b>End.</b> You may keep 7 cards in your hand. Discard the rest before you end your turn.</li></ol>
  <p>The first three steps happen by themselves. Delves come before you draw, so an empty hand still counts for the Mage Academy.</p>`],
 ['supplies','Supplies and costs',()=>`<p>Supplies pay for everything. Once per turn, you may <b>pack</b> any card from your hand as a supply. It goes face down, arrives ready and has no colour, so every card can pay for every other card.</p>
@@ -2592,9 +2599,9 @@ const learned=()=>!!Net.store.get('learned');
 function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=waiting();
   const can=c=>mine()&&!V.fight&&c.cost<=me.readyN&&(!D(c).eat||zone('sup',V.me).length>=D(c).eat);
   const top=V.stack[V.stack.length-1];
-  return `<div id="t" class="${n>2?'many p'+n:''}"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${Talk.button('sm')}${taught()?'':btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
+  return `<div id="t" class="${n>2?'many p'+n:''}"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':opening()?'Opening hands':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${Talk.button('sm')}${taught()?'':btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
   <main class="board" data-k="b"><div class="rivals" style="--r:${rv.length}">${rv.map(p=>guild(p)).join('')}</div><div class="duns" style="--n:${V.slots.filter(Boolean).length||1}">${V.slots.map((_,s)=>dungeon(s)).join('')}</div>${guild(V.me)}</main>
-  <footer class="foot"><i class="gl"></i>${V.ask||V.fight?'':coach()}${status?`<div class="note paper">${E(status)}</div>`:''}${me.note&&me.note.i>noteSeen&&me.note.t.replace(LOOT,'').trim()?`<div class="note paper"><span>${E(me.note.t.replace(LOOT,'').trim())}</span>${btn('OK',{x:'note',i:me.note.i},'sm')}</div>`:''}
+  <footer class="foot"><i class="gl"></i>${V.ask||V.fight?'':coach()}${opening()&&V.ask.p!==V.me?`<div class="note paper">Your hand is ready. Waiting for ${E(listed(V.ask.wait.map(nm)))}.</div>`:''}${status?`<div class="note paper">${E(status)}</div>`:''}${me.note&&me.note.i>noteSeen&&me.note.t.replace(LOOT,'').trim()?`<div class="note paper"><span>${E(me.note.t.replace(LOOT,'').trim())}</span>${btn('OK',{x:'note',i:me.note.i},'sm')}</div>`:''}
   ${top?`<div class="stack"><ol reversed>${[...V.stack].reverse().map(i=>`<li>${(t=>{ const c=V.cards[i.u||i.from]; return c&&!c.hid?`<button class="tg" data-a='${E(JSON.stringify({x:'card',u:c.u}))}' aria-label="Read ${E(D(c).n)}">${t}</button>`:t })(thumb(V.cards[i.u||i.from]||i.id&&{id:i.id}))}<span>${E(i.label)}${i.fl&&D(V.cards[i.u])?.k.includes('Flourish')?', Flourish':''}${i.k==='attack'&&i.h==null&&n>2&&V.slots[i.s]?.holder!=null?`, held by ${E(i.k&&V.slots[i.s].holder===V.me?'you':nm(V.slots[i.s].holder))}`:''} <span style="font-weight:500">(${E(nm(i.by))})</span></span>${aims(i)}</li>`).join('')}</ol>${wait?answer(top):`<div class="row"><span>${V.held?'No answer from you. ':''}Waiting for answers…</span></div>`}${V.skip&&!wait?`<div class="row"><span>You are passing for the rest of this turn.</span>${btn('Ask me again',{a:'watch'},'sm')}</div>`:''}</div>`:''}
   <div class="act"><button class="msg" data-a='{"x":"log"}' aria-label="What happened">${E(V.log[V.log.length-1]?.t||'')}</button>${V.winner!=null?btn('Result',{x:'over'},'go')+btn('Leave',{x:'leave'}):mine()&&!top?btn('End turn',{x:'end'},'go'):''}${chips()}</div>
   <div class="hand" data-drop="hand"><div class="zr" data-k="hand">${V.owl?`<div class="otop">${card(V.cards[V.owl.u],{can:V.owl.ok&&can(V.cards[V.owl.u])})}<span class="lab">Top of your deck</span></div>`:''}${zone('hand',V.me).map(c=>card(c,{can:can(c)})).join('')||'<span class="soft" style="align-self:center">Your hand is empty.</span>'}</div></div></footer></div>` }
@@ -2750,6 +2757,8 @@ function fight(){ const f=V.fight, vs=(f.h!=null?zone('hall',f.h):zone('dun').fi
   return `<div class="veil"><div class="sheet paper" role="dialog" aria-modal="true" data-k="fight">${corners}<h2>Fight ${E(at(f))}</h2>${RULE}${van}<div><b>You deal ${r.n} to ${E(nm(foe))}</b>${!done&&r.out.length>1?'<div class="soft">Tap a creature to finish it first.</div>':''}</div>${list(r,!done&&r.out.length>1)}<div><b>${E(nm(foe))} deals ${o.n} to you</b></div>${list(o)}${done?`<p class="soft" style="margin:0">Waiting for ${E(nm(foe))}.</p>${L?.solo?btn(`Decide for ${nm(foe)}`,{x:'look',p:foe},'go'):''}`:`${Object.entries(V.unmask||{}).map(([u,n])=>btn(`Unmask ${CARDS[V.cards[u].real].n}: ${n?`tap ${n}`:'free'}`,{a:'unmask',u},'go')).join('')}${btn('Deal damage',{a:'hit'},'hot')}`}</div></div>` }
 const crammed=()=>zone('bp',V.me).length>=3+2*Object.values(V.cards).filter(c=>c.id==='innkeeper'&&c.own===V.me&&inPlay(c)).length; // no room for another blueprint
 function ask(){ const q=V.ask;
+  if(q.k==='opening'){ const l=op.filter(u=>V.cards[u]?.z==='hand'), h=zone('hand',V.me), n=l.length;
+    return paper(`<h2>Your opening hand</h2><p style="margin:0">Tap the cards you want to put back. You draw as many new ones, and then the old ones are shuffled into your deck. You can do this only once.</p>${tiles(h.map(c=>({c:c.u,l:D(c).n,s:l.includes(c.u)?'Goes back':'Stays',k:l.includes(c.u)?'gold':'',a:{x:'op',u:c.u}})))}<p class="soft" style="margin:0">${V.turn===V.me?L?.solo?`${E(nm(V.me))} starts.`:'You start.':`${E(nm(V.turn))} starts.`} The dungeons are ${E(listed(V.slots.map(s=>DUNGEONS[s.id].n)))}.</p><div class="opts">${btn(n?`Put back ${n} card${n>1?'s':''}`:'Keep this hand',{a:'opening',l},'go')}</div>`) }
   if(q.k==='may'){ const pl=V.players[V.me], s=zone('sup',V.me).length, N=n=>q.w==='draw'?`Draw ${n>1?`${n} cards`:'1 card'}`:q.w==='sup'?`Turn your top ${n>1?`${n} cards into supplies`:'card into a supply'}`:`Seed ${n}`;
     return paper(`<h2>${E(q.src[0].toUpperCase()+q.src.slice(1))}</h2><p style="margin:0">You may ${E(N(q.n)[0].toLowerCase()+N(q.n).slice(1))}. ${q.w==='seed'?'Creatures among them become exhausted supplies, the rest stay in your graveyard. ':''}You have <b>${zone('hand',V.me).length}</b> in hand, <b>${s}</b> ${s===1?'supply':'supplies'} and <b>${pl.deckN}</b> left in your deck.</p><div class="opts">${Array.from({length:q.n},(_,i)=>btn(N(q.n-i),{a:'may',n:q.n-i},i?'':'go')).join('')}${btn('No, thanks',{a:'may',n:0})}</div>`) }
   if(q.k==='raise') return paper(`<h2>Mason of the Long Wall</h2><p style="margin:0">Build which blueprint for free?</p>${tiles(zone('hand',V.me).filter(c=>D(c).s==='Blueprint').map(c=>({c:c.u,l:`Build ${D(c).n}`,s:'Build for free',a:{a:'raise',u:c.u}})))}<div class="opts">${btn('Build nothing',{a:'raise'})}</div>`);
@@ -2774,6 +2783,7 @@ function ask(){ const q=V.ask;
 const anew=()=>{ V=S=null; noteSeen=bigSeen=didSeen=lootSeen=0; hail=flash=''; wins=null; document.querySelector('.conf')?.remove(); fresh.clear() }; // a new game counts its messages from the start again
 const bearers=()=>Object.values(V.cards).filter(x=>inPlay(x)&&x.own===V.me);
 let fin={k:''}; // Grand Finale: what you chose so far
+let op=[]; // the opening hand: the cards you want to put back
 let gz={k:'',l:[]}; // Stargaze: the cards you want to keep on top, in order
 let was=null; // the menu that was open before
 const send=a=>{ if(!a.x&&early(a)) return; was=S; S=null; if(a.x) return local(a); render(); Net.act(a) };
@@ -2790,6 +2800,7 @@ function local(a){ const c=V?.cards[a.u]; fail='';
     copy(){navigator.clipboard?.writeText(a.v).then(()=>say('Link copied.'),()=>say(a.v))},
     fin(){ fin={...fin,[a.f]:a.f!=='to'&&fin[a.f]===a.v?undefined:a.v}; render() },
     none(){ say('You can’t put that into play right now.') },
+    op(){ op=op.includes(a.u)?op.filter(u=>u!==a.u):[...op,a.u]; render() },
     gz(){ const k=V.ask?.top?.join(); if(!k) return; const l=gz.k===k?gz.l:[]; gz={k,l:l.includes(a.u)?l.filter(u=>u!==a.u):[...l,a.u]}; render() },
     close(){S=null;render()}, guild(){S={k:'guild',p:a.p};render()}, over(){S={k:'over'};render()}, sups(){S={k:'sups',p:a.p};render()}, card(){S={k:'card',u:a.u};render()}, read(){S={k:'read',u:a.u,go:a.go,back:was};render()}, unread(){S=was?.back||null;render()},
     loot(){ S={k:'pick',loot:1,end:a.end,title:a.end?'You still have loot':'Your loot: who returns to your hand?',o:zone('grave',V.me).filter(cre).map(x=>({c:x.u,l:`Return ${D(x).n}`,a:{a:'to',u:x.u,z:'hand'}}))};render() },
