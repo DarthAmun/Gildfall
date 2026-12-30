@@ -15,7 +15,7 @@ The start page only says where to go (`home()`). Practice has the address `#prac
 
 ## Tutorial
 
-**Play the tutorial** is a real match with a fixed deal, in which Tove explains every step. Its texts, the deal and Nix's moves are in `Lesson` in `index.html`. It counts on the values of the cards it uses, so play it again after changing one of them.
+The tutorial has four lessons, in which Tove explains every step: a first match, fights, card types and loot, keywords and ruses. They run on the real rules with a fixed deal. **New here?** on the start page starts the first one, **Tutorial** lists them all. Texts, deals and the rivals' moves are in `Lesson` in `index.html`. The lessons count on the values of the cards they use, so play them again after changing one of them.
 
 **Rules** on the start page and under More in a match explains the whole game. Its address is `#rules`, or `#rules/fights` for one section. The text is in `SECTIONS` in `index.html`; change it together with the rules.
 
