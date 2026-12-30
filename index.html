@@ -32,7 +32,6 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .gate .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gate::after{content:'';position:absolute;top:9px;left:calc(var(--cr) + 8px);right:calc(var(--cr) + 8px);height:3px;background:radial-gradient(circle,var(--gold) 1.2px,#0000 1.6px) 50%/9px 3px}
 .start h1{text-align:center;font-size:clamp(60px,15vw,96px);line-height:.8;margin:2px 0 0}.start .sub{text-align:center;margin:-8px 0 0;font-weight:500;color:var(--soft)}
 .start .ru{height:14px}
-.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
 .deck{position:relative;overflow:hidden;border:0;padding:0 0 14px;border-radius:14px;background:var(--paper);color:var(--cink);display:grid;align-content:start;gap:3px;text-align:center;box-shadow:0 0 0 1px #5a3a0c,0 3px 8px #0005;--r:210px}
 .deck>span,.deck>b{padding:0 16px}.deck .ar{height:170px;margin-bottom:8px;padding:0}.deck b.f{font-size:27px;line-height:.95;color:var(--pd)}.deck b.f::first-letter{font-size:1.4em;color:var(--pc)}
 .deck .pa{display:flex;justify-content:center;align-items:center;gap:5px;font-weight:700;color:var(--pd)}
@@ -255,7 +254,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .duo .bk .bx{background:radial-gradient(ellipse 64% 58% at 50% 42%,#ecdcb8f2 60%,#ecdcb800)}
 .trn{justify-self:center;min-width:180px}
 /* your guild: collection, decks, packs */
-.mid2{text-align:center;font-size:36px!important}.call{position:relative;overflow:hidden;border-radius:14px;color:#f8efdc;background:var(--deep);box-shadow:0 0 0 1px #5a3a0c,0 0 0 4px #dba94a,0 0 0 5px #5a3a0c,0 4px 14px #0007;display:grid;gap:9px;justify-items:center;text-align:center;padding:26px 18px 20px;--cr:64px}.call .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32}.call>:not(.pic,.o){position:relative}.start .call h2{color:#f3d27c;font-size:42px}.start .call h2::first-letter{color:#ff9a7d}.call p{max-width:560px;font-size:17px;line-height:1.35}.call .btn{min-height:50px;padding:8px 26px;font-size:18px}
+.call{position:relative;overflow:hidden;border-radius:14px;color:#f8efdc;background:var(--deep);box-shadow:0 0 0 1px #5a3a0c,0 0 0 4px #dba94a,0 0 0 5px #5a3a0c,0 4px 14px #0007;display:grid;gap:9px;justify-items:center;text-align:center;padding:26px 18px 20px;--cr:64px}.call .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32}.call>:not(.pic,.o){position:relative}.start .call h2{color:#f3d27c;font-size:42px}.start .call h2::first-letter{color:#ff9a7d}.call p{max-width:560px;font-size:17px;line-height:1.35}.call .btn{min-height:50px;padding:8px 26px;font-size:18px}
 .core{width:1.25em;height:1.25em;vertical-align:-.28em;margin-right:.25em}.cores{font-weight:800;white-space:nowrap}.purse{font-size:21px;margin-left:auto;padding:4px 14px;border-radius:20px;border:1px solid #d9b05a99;background:var(--deep)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tabs .btn{padding:8px 4px;text-align:center;justify-content:center;position:relative}.tabs .dotn{position:absolute;right:6px;top:-7px;min-width:22px;border-radius:11px;background:#96280f;border:1px solid var(--gold);color:#fff;font-size:13px;line-height:20px;padding:0 5px}
 .book h2.pl{border:0;padding:0}.book p{margin:0}.book .paper h2,.book .deck h3{color:var(--pd)}
@@ -334,6 +333,19 @@ html:has(.show){overflow:hidden;scrollbar-gutter:auto!important}
 @media(min-width:860px){.rbp{grid-template-columns:200px minmax(0,1fr);gap:18px 36px;padding:0 32px 64px}.rbp .rtop{grid-column:1/-1;margin:0 -32px;padding:12px 32px}.rbp .toc{display:none}.rbp .tocs{position:sticky;top:84px;align-self:start;display:grid;gap:2px}.rbp section{scroll-margin-top:84px}.rbp .defs{grid-template-columns:1fr 1fr}}.tocs{display:none}
 .tocs .btn{border:0!important;background:none!important;text-align:left;min-height:36px;padding:4px 10px}.tocs .btn:hover{background:#fff8e480!important}
 @media print{.rtop .btn,.toc,.tocs{display:none!important}}
+.home{gap:16px}.home .gate{height:clamp(150px,24dvh,300px)}.home h1{margin-top:0}.doors{display:grid;gap:14px}
+.door{position:relative;overflow:hidden;display:grid;align-items:end;min-height:124px;padding:0;border:0;border-radius:14px;text-align:left;background:var(--deep);color:#f8efdc;box-shadow:0 0 0 1px #5a3a0c,0 0 0 3px #dba94a,0 0 0 4px #5a3a0c,0 4px 12px #0006}.door.first{box-shadow:0 0 0 1px #5a3a0c,0 0 0 5px #dba94a,0 0 0 6px #5a3a0c,0 4px 14px #0008}
+.door .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dx{position:relative;display:grid;gap:3px;padding:44px 16px 12px;font-size:16px;line-height:1.25;font-weight:500;background:linear-gradient(#0000,#120c1bd9 42%,#120c1bf2)}.dx b.f{font-size:32px;line-height:.95;color:#f3d27c}.dx b.f::first-letter{font-size:1.3em;color:#ff9a7d}.dx .core{vertical-align:-4px}
+@media(hover:hover){.door:hover{filter:brightness(1.1)}.gmt:hover .ar{filter:brightness(1.12)}}
+.setup{gap:14px}.setup header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding-top:14px}.setup header .btn{justify-self:start}.setup h1{font-size:clamp(30px,8.7vw,60px);line-height:1;margin:0}.setup .sub{margin:-4px 0 0}
+.two,.houses,.side2,.two section{display:grid;gap:18px;align-content:start;min-width:0}.houses{gap:14px}.two section{gap:8px}.two h2{font-size:25px}
+.gms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.gmt{position:relative;overflow:hidden;border:0;padding:0 0 6px;border-radius:10px;background:var(--paper);color:var(--pd);display:grid;gap:3px;text-align:center;box-shadow:0 0 0 1px #5a3a0c,0 2px 6px #0004}.gmt .ar{height:clamp(66px,19vw,112px)}.gmt b.f{font-size:clamp(18px,5vw,25px);line-height:1;white-space:nowrap}.gmt b.f::first-letter{color:var(--pc);font-size:1.25em}.gmt .pa{display:flex;justify-content:center;gap:4px}.gmt .gl{height:3px}
+.gmt[aria-pressed=true]{box-shadow:0 0 0 1px #5a3a0c,0 0 0 4px #dba94a,0 0 0 5px #5a3a0c,0 3px 10px #0007}
+.pickd .ar{height:150px}.pickd .row{padding-top:4px}.faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.faces>:first-child{grid-column:1/-1}.faces .btn{padding:4px 7px;min-height:44px;line-height:1.1}.faces .fc{display:flex;align-items:center;gap:8px;text-align:left}.join input{min-width:0}.join .btn{min-height:46px}
+.gobar{position:sticky;bottom:0;z-index:2;display:flex;gap:10px;margin:0 -18px -32px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -1px 0 #a8741d,0 -6px 12px #5a3a0c26}.gobar .go{flex:1;min-height:50px;font-size:18px}
+@media(max-width:699px){.home{gap:14px}.home h1{font-size:68px}.doors{gap:12px}.door{min-height:108px}.door .pic{left:36%;width:64%}.dx{align-self:stretch;align-content:center;padding:10px 34% 10px 14px;font-size:15.5px;background:linear-gradient(90deg,#17111f 38%,#17111fd0 56%,#0000 84%)}.dx b.f{font-size:29px;white-space:nowrap}}
+@media(min-width:700px){.doors{grid-template-columns:1fr 1fr;gap:18px}.door{min-height:min(186px,21dvh)}.door.wide{grid-column:1/-1}}
+@media(min-width:860px){.start.setup{max-width:1080px;overflow:clip}.two{grid-template-columns:minmax(0,1fr) 370px;gap:32px}.gobar{margin:0 -36px -36px;padding:12px 36px;justify-content:flex-end}.gobar .go{flex:0 0 370px;order:2}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="30" spreadMethod="reflect"><stop offset="0" stop-color="#f8e3a1"/><stop offset=".3" stop-color="#c08a2c"/><stop offset=".6" stop-color="#f3d27c"/><stop offset="1" stop-color="#a8741d"/></linearGradient><clipPath id="shW"><path d="M-19 7.6L0 -12.5L19 7.6Z"/></clipPath><clipPath id="shC"><circle r="9.8"/></clipPath><clipPath id="shD"><path d="M0 -13.4L13.4 0L0 13.4L-13.4 0Z"/></clipPath><clipPath id="shS"><circle r="8.8"/></clipPath><linearGradient id="parch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2cf9f"/><stop offset=".3" stop-color="#f3e7c9"/><stop offset=".75" stop-color="#ecdcb8"/><stop offset="1" stop-color="#d3bb85"/></linearGradient><clipPath id="cut20"><path d="M50 50L50.0 120.0A70 70 0 0 1 -20.0 50.0A70 70 0 0 1 50.0 -20.0Z"/></clipPath><clipPath id="cut21"><path d="M50 50L50.0 -20.0A70 70 0 0 1 120.0 50.0A70 70 0 0 1 50.0 120.0Z"/></clipPath><clipPath id="cut30"><path d="M50 50L-10.6 85.0A70 70 0 0 1 -10.6 15.0A70 70 0 0 1 50.0 -20.0Z"/></clipPath><clipPath id="cut31"><path d="M50 50L50.0 -20.0A70 70 0 0 1 110.6 15.0A70 70 0 0 1 110.6 85.0Z"/></clipPath><clipPath id="cut32"><path d="M50 50L110.6 85.0A70 70 0 0 1 50.0 120.0A70 70 0 0 1 -10.6 85.0Z"/></clipPath></defs></svg><div id="app"></div>
 <!-- CARDS: every number and text of the game -->
 <script>
@@ -1899,7 +1911,7 @@ const Net = (() => {
 <!-- SCREEN -->
 <script>
 { const $=document.getElementById('app'), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let hailT=0, lootSeen=0, drag=null, late=false, noClick=0, wins=null, flash='', flashT=0, didSeen=0, fresh=new Set(), gone='', goneT=0, V=null, L=null, S=null, B=null, reading=false, status='', toast='', toastT=0, noteSeen=0, bigSeen=0, hail='', fail='';
+let hailT=0, lootSeen=0, drag=null, late=false, noClick=0, wins=null, flash='', flashT=0, didSeen=0, fresh=new Set(), gone='', goneT=0, V=null, L=null, S=null, B=null, reading=false, W='', typed='', status='', toast='', toastT=0, noteSeen=0, bigSeen=0, hail='', fail='';
 const saved=Net.store.get('me')||{}; let me={name:saved.name||'',deck:DECKS[saved.deck]?saved.deck:STARTERS[0],foes:[1,2,3].includes(saved.foes)?saved.foes:1,rivals:(Array.isArray(saved.rivals)?saved.rivals:[saved.rival]).filter(k=>DECKS[k]).slice(0,3),level:Bot.LEVELS[saved.level]?saved.level:'easy',own:saved.own||''};
 /* your guild (see Guild), and the page of it that is open: M is null or {p:page, id:deck} */
 let g=Guild.clean(Net.store.get('guild')), M=null, prize=null;
@@ -2198,7 +2210,7 @@ const thumb=c=>c&&!c.hid?`<span class="th" style="${col(c)}">${art(c)}</span>`:'
 function hailing(){ const h=hail; return !h?'':h.rage?`<div class="hail rage" role="status"><div class="rp">${art({id:h.rage},1)}</div><div class="f">${E(h.t)}</div>${E(h.s)}</div>`:h.ids?.length?`<div class="hail big" role="status"><div class="hs">${h.ids.map(site).join('')}</div><div class="f">${E(h.t)}</div>${E(h.s)}${h.ids.map(id=>`<div class="lt"><b>Loot</b> ${E(DUNGEONS[id].loot)}</div>`).join('')}</div>`:`<div class="hail ${h.sm?'sm':''}" role="status">${rise(DOOR)}<div class="f">${E(h.t)}</div>${E(h.s||'')}</div>` }
 function render(){ if(drag?.on){ late=true; return } late=false; const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
   const f=document.activeElement, fid=f?.id, fu=f?.dataset?.u, fv=f?.tagName==='INPUT'?f.value:null;
-  $.innerHTML=(V?table():L?lobby():reading?rules():B?gallery():M?hall():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me&&!S?ask():'')+hailing()+flash+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
+  $.innerHTML=(V?table():L?lobby():reading?rules():B?gallery():M?hall():W==='practice'?practice():W?friends():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me&&!S?ask():'')+hailing()+flash+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
   document.querySelectorAll('[data-k]').forEach(e=>{const k=keep[e.dataset.k]; if(k){e.scrollLeft=k[0];e.scrollTop=k[1]}});
   if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}); guide(); Leaf(); Talk.sync() }
 function say(t){ toast=t; clearTimeout(toastT); toastT=setTimeout(()=>{toast='';document.querySelector('.toast')?.remove()},3200); render() }
@@ -2208,28 +2220,44 @@ const corner=`<svg class="o cr" viewBox="0 0 18 18" aria-hidden="true"><path fil
 const rise=k=>orn('rise',140,35,sun(70,35,18)+fan(70,35,21.6,25,-172,-8,16,.6,.7)+`<g transform="translate(20 10)">${skyline}</g>${SIGIL[k]?`<g transform="translate(61 17) scale(.17)" style="color:#f0cf7c">${SIGIL[k]}</g>`:`<path transform="translate(61.6 18) scale(.7)" fill="${G}" fill-rule="evenodd" d="${k}"/>`}`);
 const DOOR='M3 23V11a9 9 0 0118 0v12h-4V12a5 5 0 00-10 0v11zM10 23v-7l2-3 2 3v7z';
 const gate=id=>`<header class="gate peaks">${pic(id)}${corners}${rise(DOOR)}<span class="gl"></span></header>`;
-function home(){ const b=Net.store.get('bot'), h=Net.store.get('host'), l=Net.store.get('last'), code=(location.hash.slice(1).match(/^[A-Za-z0-9]{5}$/)||[''])[0].toUpperCase();
-  return `<main class="start paper">${gate('peaks')}<h1>Guildfall</h1><p class="sub">A card game for 2 to 4 players</p>${RULE}
-  <div class="row mid">${learned()||g?btn('Tutorial',{x:'learn'}):''}${btn('Rules',{x:'rules'})}</div>
-  ${fail?`<p class="note paper">${E(fail)}</p>`:''}${status?`<p class="soft" role="status">${E(status)}</p>`:''}
-  ${learn()}${invite()}<label>Your name<input id="name" maxlength="18" autocomplete="nickname" value="${E(me.name)}"></label>
-  <h2 class="mid2">Quick match</h2><p class="sub" style="margin:-12px 0 0">Play with friends or try a deck, without a collection.</p>
-  <div class="decks">${Object.entries(DECKS).map(([k,d])=>`<button class="deck" style="${col({id:d.gm})}" data-deck="${k}" aria-pressed="${me.deck===k&&!me.own}"><span class="ar">${art({id:d.gm},1)}${rise(CARDS[d.gm].p.split(' ')[0])}<span class="gl"></span></span>${me.deck===k&&!me.own?'<span class="on">Chosen</span>':''}<b class="f">${E(CARDS[d.gm].n)}</b><span class="pa">${CARDS[d.gm].p.split(' + ').map(sign).join('')}${E(CARDS[d.gm].p)}</span><span class="soft">${E(d.how)}</span></button>`).join('')}</div>${playable().length?`<div class="row mid" role="group" aria-label="Your own decks"><b>Or your own deck:</b>${playable().map(d=>`<button class="btn ${me.own===d.id?'go':''}" data-deck="${d.gm}" data-own="${d.id}" aria-pressed="${me.own===d.id}">${E(d.n)}</button>`).join('')}</div>`:''}
-  <div class="row mid">${btn('Card gallery',{x:'gallery'})}</div>
-  <div class="row"><label class="grow">Room code<input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" value="${E(code)}"></label>${btn('Join room',{x:'join'},code?'go':'','style="align-self:end;min-height:46px"')}</div>
-  <div class="row mid">${btn('Open a new room',{x:'host'},code?'':'go')}${btn('Play the computer',{x:'versus'})}${h?.st&&h.st.winner==null&&Date.now()-h.at<864e5*3?btn(`Continue room ${h.code}`,{x:'cont'}):''}${b?.st&&b.st.winner==null&&Date.now()-b.at<864e5*3?btn(b.bot.camp?`Continue ${CAMPS[b.bot.camp.k].steps[b.bot.camp.i].n}`:`Continue against ${listed(b.seats.slice(1).map(s=>first(DECKS[s.deck].gm)))} (${Bot.LEVELS[b.bot.level].n})`,{x:'contbot'}):''}${l&&l.code!==code?btn(`Rejoin room ${l.code}`,{x:'rejoin'}):''}</div>
-  <p class="soft" style="text-align:center">Whoever opens the room keeps the page open while you play.</p></main>` }
+/* the start page only says where to go. Choosing a guildmaster belongs to #practice and #friends (a link with a room code opens #friends, too) */
+const door=(id,t,x,a,k='')=>`<button class="door ${k}" data-a='${E(JSON.stringify(a))}'>${pic(id)}<span class="dx"><b class="f">${E(t)}</b><span>${x}</span></span></button>`;
+const notes=()=>`${fail?`<p class="note paper">${E(fail)}</p>`:''}${status?`<p class="soft" role="status">${E(status)}</p>`:''}`;
+const recent=k=>{ const s=Net.store.get(k); return s?.st&&s.st.winner==null&&Date.now()-s.at<864e5*3?s:null };
+function going(...ks){ const b=recent('bot'), h=recent('host'), l=Net.store.get('last'), o={ // what you can go on with
+    bot:b&&btn(b.bot.camp?`Continue ${CAMPS[b.bot.camp.k].steps[b.bot.camp.i].n}`:`Continue against ${listed(b.seats.slice(1).map(s=>first(DECKS[s.deck].gm)))} (${b.bot.boss?'boss battle':Bot.LEVELS[b.bot.level].n})`,{x:'contbot'},'go'),
+    host:h&&btn(`Continue room ${h.code}`,{x:'cont'},'go'), last:l&&btn(`Rejoin room ${l.code}`,{x:'rejoin'},'go')}, on=ks.map(k=>o[k]).filter(Boolean);
+  return on.length?`<div class="row mid">${on.join('')}</div>`:'' }
+function home(){ const knows=learned()||g, n=Object.keys(DECKS).length;
+  return `<main class="start home paper">${gate('peaks')}<h1>Guildfall</h1><p class="sub">A card game for 2 to 4 players</p>${notes()}${going('bot','host','last')}
+  <div class="doors">${knows?'':door(Lesson.GM,'New here?','Play the tutorial. Tove explains every step of a short match.',{x:'learn'},'first')}
+  ${g?door('oath','Your guild',`${cores(g.cores)} monster cores, ${Guild.sum(g.cards)} cards, ${g.decks.length} deck${g.decks.length===1?'':'s'}${g.free.length?`. <b>${g.free.length} free pack${g.free.length>1?'s':''} to open!</b>`:''}`,{x:'enter'},'wide first'):door('oath','Found your guild','Choose a starter deck, win cores, open packs and build your own decks.',{x:'enter'},knows?'wide first':'')}
+  ${door('yard','Practice',`Play any of the ${n} guildmasters against the computer.`,{x:'go2',h:'#practice'})}
+  ${door('kitchen','Play with friends','Open a room, or join one with its code.',{x:'go2',h:'#friends'})}</div>
+  <div class="row mid">${btn('Rules',{x:'rules'})}${btn('Card gallery',{x:'gallery'})}${knows?btn('Tutorial',{x:'learn'}):''}</div></main>` }
+
+/* choosing a guildmaster, for practice and for rooms: all of them small, the chosen one large beside or below them */
+const HOUSES=()=>{ const l=[['Simple to learn',STARTERS],['The great four',Object.keys(CAMPS)],['Three principles',ROAMERS]], more=Object.keys(DECKS).filter(k=>!l.some(x=>x[1].includes(k))); return more.length?[...l,['More',more]]:l };
+const nick=k=>first(DECKS[k].gm).replace(/^Sister /,'').split(' ')[0]; // for small places
+const picker=(top='')=>`<div class="houses">${top}${playable().length?`<section><h2>Your own decks</h2><div class="row">${playable().map(d=>`<button class="btn ${me.own===d.id?'go':''}" id="own-${d.id}" data-deck="${d.gm}" data-own="${d.id}" aria-pressed="${me.own===d.id}">${E(d.n)}</button>`).join('')}</div></section>`:''}${HOUSES().map(([t,l])=>`<section><h2>${t}</h2><div class="gms">${l.map(k=>{ const id=DECKS[k].gm, on=me.deck===k&&!me.own; return `<button class="gmt" style="${col({id})}" id="gm-${k}" data-deck="${k}" aria-pressed="${on}" aria-label="${E(CARDS[id].n)}"><span class="ar">${art({id})}<span class="gl"></span></span><b class="f">${E(nick(k))}</b><span class="pa">${paths(id).map(sign).join('')}</span></button>` }).join('')}</div></section>`).join('')}</div>`;
+function chosen(){ const own=mydeck(me.own), d=DECKS[me.deck], id=d.gm; return `<div class="deck pickd" style="${col({id})}">${banner(id)}<span class="soft">${own?`Your deck “${E(own.n)}”`:E(d.how)}</span>${own?'':`<div class="row mid">${btn('See the cards',{x:'seedeck',k:me.deck},'sm')}</div>`}</div>` }
+const setup=(t,sub,side,bar,top)=>`<main class="start setup paper"><header>${btn('Back',{x:'back'},'sm')}<h1>${t}</h1></header><p class="sub">${sub}</p>${notes()}${W==='friends'?going('host','last'):going('bot')}<div class="two">${picker(top)}<div class="side2">${chosen()}${side}</div></div>${bar?`<div class="gobar">${bar}</div>`:''}</main>`;
+const listed=l=>l.join(', ').replace(/, (?=[^,]*$)/,' and ');
+/* how many computers you play against, their decks (whatever you leave open is a surprise) and how well they play */
+function practice(){ const isOn=(k,v)=>k!=='rival'?me[k]===v:v?me.rivals.includes(v):!me.rivals.length, at=(k,v)=>`id="foe-${k}-${v}" aria-pressed="${isOn(k,v)}"`, pick=(k,v,l)=>btn(l,{x:'foe',k,v},isOn(k,v)?'go':'',at(k,v)), open=me.foes-me.rivals.length;
+  const face=k=>`<button class="btn fc ${isOn('rival',k)?'go':''}" data-a='${E(JSON.stringify({x:'foe',k:'rival',v:k}))}' ${at('rival',k)}><span class="av" style="${col({id:DECKS[k].gm})}">${art({id:DECKS[k].gm})}</span>${E(nick(k))}</button>`;
+  return setup('Practice','Choose your guildmaster, then your rivals. Nothing to lose here, and nothing to win.',`<section><h2>Rivals</h2><div class="opts tri">${[1,2,3].map(n=>pick('foes',n,n+'')).join('')}</div>${me.foes>1?`<p>Everyone plays for themselves. Each guild brings a dungeon, and the first with ${GOAL} prestige wins.</p>`:''}
+  <div class="faces">${pick('rival','',me.foes>1?'All a surprise':'Surprise me')}${Object.keys(DECKS).map(face).join('')}</div><p class="soft">${me.rivals.length?`You face ${E(listed([...me.rivals.map(k=>first(DECKS[k].gm)),...(open?[open===1?'one surprise':`${open} surprises`]:[])]))}.`:me.foes>1?`Choose up to ${me.foes}, or let them surprise you.`:'You find out who it is when the match starts.'}</p></section>
+  <section><h2>Difficulty</h2><div class="opts tri">${Object.entries(Bot.LEVELS).map(([k,l])=>pick('level',k,l.n)).join('')}</div><p>${E(Bot.LEVELS[me.level].x)}</p></section>`,
+  `${btn('Start the match',{x:'bot'},'go')}${btn('Play both sides',{x:'solo'},'','title="Try things out against a random deck, without the computer"')}`) }
+function friends(){ const inv=(location.hash.slice(1).match(/^[A-Za-z0-9]{5}$/)||[''])[0].toUpperCase();
+  return setup(inv?'You are invited':'Play with friends',inv?`Choose your guildmaster, then join room ${E(inv)}.`:'Choose your guildmaster, then open a room or join one.',inv?'':`<section><h2>Open a room</h2><p>You get a code and a link for up to three friends. Keep the page open while you play.</p>${btn('Open a new room',{x:'host'},'go')}</section>
+  <section><h2>Join a room</h2><div class="row join"><input id="code" class="grow" maxlength="5" autocapitalize="characters" autocomplete="off" aria-label="Room code" placeholder="Room code" value="${E(typed)}">${btn('Join',{x:'join'})}</div></section>`,
+  inv?btn(`Join room ${inv}`,{x:'join',c:inv},'go'):'',`<label>Your name<input id="name" maxlength="18" autocomplete="nickname" placeholder="Player" value="${E(me.name==='Player'?'':me.name)}"></label>`) }
+
 function lobby(){ const link=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+L.code:''; return `<main class="start paper">${gate('academy')}<div class="room"><h2>Your guilds gather in room</h2><div class="code f">${E(L.code)}</div><p class="soft">${E(status)||(link?'Send your friends the link, or let them type in this code.':'Your friends open the same file and type in this code.')}</p></div>
   <div>${L.seats.map((s,i)=>`<div class="seat">${PICS[DECKS[s.deck].gm]?pic(DECKS[s.deck].gm,'-card'):`<span class="pic" style="${col({id:DECKS[s.deck].gm})};position:relative;overflow:hidden;flex:none">${art({id:DECKS[s.deck].gm})}</span>`}<b>${E(s.name)}${i===L.you?' (you)':''}</b><span>${E(CARDS[DECKS[s.deck].gm].n.split(/,| the/)[0])}${s.on?'':' · away'}</span></div>`).join('')}</div>
   <div class="row mid">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${Talk.button('','Chat')}${btn('Rules',{x:'rules'})}${btn('Leave',{x:'leave'})}</div></main>` }
-
-const listed=l=>l.join(', ').replace(/, (?=[^,]*$)/,' and ');
-/* how many computers you play against, their decks (whatever you leave open is a surprise) and how well they play */
-function versus(){ const pick=(k,v,l)=>btn(l,{x:'foe',k,v},isOn(k,v)?'go':'',`id="foe-${k}-${v}" aria-pressed="${isOn(k,v)}"`), isOn=(k,v)=>k!=='rival'?me[k]===v:v?me.rivals.includes(v):!me.rivals.length, open=me.foes-me.rivals.length;
-  return paper(`<h2>Play the computer</h2><p style="margin:0">You play ${E(mydeck(me.own)?.n||first(DECKS[me.deck].gm))}. The computer can’t see your hand or your ruses.</p><b>Rivals</b><div class="opts tri">${pick('foes',1,'1 rival')}${pick('foes',2,'2 rivals')}${pick('foes',3,'3 rivals')}</div>${me.foes>1?`<p style="margin:0">Everyone plays for themselves, against each other as much as against you. Each guild brings a dungeon, and the first with ${GOAL} prestige wins.</p>`:''}
-  <b>${me.foes>1?`Their decks: choose up to ${me.foes}`:'Its deck'}</b><div class="opts tri">${pick('rival','','Surprise me')}${Object.keys(DECKS).map(k=>pick('rival',k,first(DECKS[k].gm))).join('')}</div>${me.foes>1&&me.rivals.length?`<p class="soft" style="margin:0">${open?`${open===1?'One more rival is':`${open} more rivals are`} a surprise.`:`You face ${listed(me.rivals.map(k=>first(DECKS[k].gm)))}.`}</p>`:''}
-  <b>Difficulty</b><div class="opts tri">${Object.entries(Bot.LEVELS).map(([k,l])=>pick('level',k,l.n)).join('')}</div><p style="margin:0">${E(Bot.LEVELS[me.level].x)}</p>${btn('Start the game',{x:'bot'},'hot')}
-  <p class="soft" style="margin:0">Or try things out: you play both sides, against a random deck.</p>${btn('Practice alone',{x:'solo'})}${btn('Close',{x:'close'})}`) }
 
 /* ---- gallery: every card and dungeon. The address says what is open (#gallery, #gallery/<id>), so the phone's back button works.
    B is null outside the gallery, else {id} with the card that is open large ---- */
@@ -2237,7 +2265,7 @@ const only={deck:'',path:'',type:''}, paths=id=>CARDS[id]?CARDS[id].p.split(' + 
 const looking=()=>!V&&!L&&!!B?.id, first=id=>CARDS[id].n.split(/,| the/)[0];
 const copies=(k,id)=>DUNGEONS[id]?+DECKS[k].dungeons.includes(id):DECKS[k].gm===id?1:DECKS[k].list[id]||0;
 const shown=t=>(t==='Dungeon'?Object.keys(DUNGEONS):Object.keys(CARDS).filter(id=>CARDS[id].t===t)).filter(id=>(!only.type||only.type===t)&&(!only.path||paths(id).includes(only.path))&&(!only.deck||copies(only.deck,id)));
-function route(){ const w=location.hash.match(/^#my-guild(?:\/(cards|decks|packs|(deck|way)-(\w+)))?$/); M=w?{p:w[2]||w[1]||'play',id:w[3]}:null; if(!V) S=null; const r=location.hash.match(/^#rules(?:\/(\w+))?$/); reading=!!r; const m=location.hash.match(/^#gallery(?:\/(\w+))?$/), id=m?.[1]; B=m?{id:id&&(Object.hasOwn(CARDS,id)||Object.hasOwn(DUNGEONS,id))?id:null}:null; render(); if(r?.[1]&&!V&&!L){ const go=()=>reading&&toSection(r[1]); go(); if(document.fonts?.status==='loading') document.fonts.ready.then(go) } }
+function route(){ const w=location.hash.match(/^#my-guild(?:\/(cards|decks|packs|(deck|way)-(\w+)))?$/); M=w?{p:w[2]||w[1]||'play',id:w[3]}:null; if(!V) S=null; const r=location.hash.match(/^#rules(?:\/(\w+))?$/); reading=!!r; W=reading?'':location.hash.match(/^#(practice|friends)$/)?.[1]||(/^#[A-Za-z0-9]{5}$/.test(location.hash)?'friends':''); const m=location.hash.match(/^#gallery(?:\/(\w+))?$/), id=m?.[1]; B=m?{id:id&&(Object.hasOwn(CARDS,id)||Object.hasOwn(DUNGEONS,id))?id:null}:null; render(); if(r?.[1]&&!V&&!L){ const go=()=>reading&&toSection(r[1]); go(); if(document.fonts?.status==='loading') document.fonts.ready.then(go) } }
 const visit=(hash,swap)=>{ history[swap?'replaceState':'pushState'](swap?history.state:{in:1},'',hash||location.pathname+location.search); route() };
 const back=()=>history.state?.in?history.back():visit(B?.id?'#gallery':M?.p==='deck'?'#my-guild/decks':M?.p==='way'?'#my-guild':'',true); // someone may have come straight here by a link
 const flip=n=>{ const l=TYPES.flatMap(shown), i=l.indexOf(B.id); visit('#gallery/'+(i<0?l[0]:l[(i+n+l.length)%l.length]),true) };
@@ -2327,8 +2355,6 @@ const plain=(b,a)=>`<button class="cb" data-a='${E(JSON.stringify(a))}' ${b}`; /
 const bare=id=>({id,u:id,z:'hand',dmg:0,e:CARDS[id].m!=null?{m:CARDS[id].m,w:CARDS[id].w}:null});
 const banner=(id,k='')=>`<span class="ar">${art({id},1)}${rise(CARDS[id].p.split(' ')[0])}<span class="gl"></span></span>${k}<b class="f">${E(CARDS[id].n)}</b><span class="pa">${CARDS[id].p.split(' + ').map(sign).join('')}${E(CARDS[id].p)}</span>`;
 const ongoing=k=>{ const b=Net.store.get('bot'); return b?.st&&b.st.winner==null&&Date.now()-b.at<864e5*3&&(k==='any'||b.bot[k])?b:null };
-function invite(){ return `<section class="call">${pic('court')}${corners}<h2>${g?'Your guild':'Found your guild'}</h2><p>${g?`${cores(g.cores)} monster cores, ${Guild.sum(g.cards)} cards and ${g.decks.length} deck${g.decks.length===1?'':'s'}${g.free.length?`, and ${g.free.length} free pack${g.free.length>1?'s':''} to open`:''}.`:'Try the four starter decks and keep one. Then win monster cores, open packs, collect cards and build your own decks.'}</p>${btn(g?'Enter your guild':'Start',{x:'enter'},'go')}</section>` }
-
 const TABS=[['play','Play'],['cards','Cards'],['decks','Decks'],['packs','Packs']];
 function hall(){ if(!g) return founding(); if(M.p==='deck'&&mydeck(M.id)) return bench(mydeck(M.id)); if(M.p==='way'&&Object.hasOwn(CAMPS,M.id)) return road(M.id); const p=M.p==='deck'?'decks':M.p==='way'?'play':M.p;
   return `<main class="book"><header>${btn('Back',{x:'go2',h:''},'sm')}<h1>Your guild</h1><span class="purse" aria-label="${g.cores} monster cores">${cores(g.cores)}</span></header>
@@ -2563,7 +2589,6 @@ function guide(){ const s=lesson(); if(!s) return; const box=document.querySelec
   if(box) return; if(s.sel) document.querySelectorAll('#t '+s.sel).forEach(glow); if(s.hi) Object.values(V.cards).filter(c=>!c.hid&&c.own===V.me&&s.hi(c,V)).forEach(c=>glow(document.querySelector(`#t [data-u="${CSS.escape(c.u)}"]`)));
   if(seen1!==at1){ seen1=at1; [[...document.querySelectorAll('.board .tut')].at(-1),document.querySelector('.hand .tut')].forEach(e=>e?.scrollIntoView({block:'nearest',inline:'nearest'})) } }
 const learned=()=>!!Net.store.get('learned');
-const learn=()=>learned()||g?'':`<section class="call">${pic(Lesson.GM)}${corners}<h2>New here?</h2><p>Learn the game in one short match. Tove shows you every step.</p>${btn('Play the tutorial',{x:'learn'},'go')}</section>`;
 function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=waiting();
   const can=c=>mine()&&!V.fight&&c.cost<=me.readyN&&(!D(c).eat||zone('sup',V.me).length>=D(c).eat);
   const top=V.stack[V.stack.length-1];
@@ -2668,7 +2693,6 @@ const wrap=(h,k='')=>`<div class="veil" data-close="1"><div class="sheet ${k}" r
 const useful=c=>mine()&&!!(V.rise?.includes(c.u)||V.encore?.includes(c.u)||V.levy?.includes(c.u)||(c.own===V.me&&cre(c)&&spoils())); // a card in a graveyard that you can use now
 function sheet(){
   if(HALL[S.k]) return HALL[S.k]();
-  if(S.k==='versus') return versus();
   if(S.k==='pick') return paper(`<h2>${E(S.title)}</h2>${tiles(S.o)}${S.end?btn('End turn without it',{a:'end'}):''}${btn(S.end||S.loot?'Later':'Close',{x:'close'})}`);
   if(S.k==='over') return finale();
   if(S.k==='read'){ const c=V.cards[S.u]; return c?wrap(`${writ(c)}${how(c)}<div class="opts duo2">${btn('Back',{x:'unread'})}${btn('Choose this card',S.go,'go')}</div>`):'' }
@@ -2757,11 +2781,11 @@ const follow=()=>{ while(lesson()?.done?.(V)) at1++ }; // on to the first step t
 function local(a){ const c=V?.cards[a.u]; fail='';
   const I=()=>({...me,own:mydeck(me.own)||null}), N=()=>{me.name=(document.getElementById('name')?.value??me.name).trim().slice(0,18)||'Player';Net.store.set('me',me)};
   ({ learn(){ N(); anew(); at1=0; seen1=-1; Net.host({name:me.name,deck:Lesson.GM},null,false,{lesson:1,level:'easy',deck:Lesson.FOE,name:first(Lesson.FOE)}) }, next(){ at1++; follow(); render(); Net.go() },
-    taught(){ Net.leave(); anew(); L=null; status=''; visit('#my-guild'); scrollTo(0,0) }, gallery(){me.name=document.getElementById('name').value;visit('#gallery');scrollTo(0,0)}, back, flip(){flip(a.n)}, only(){only[a.k]=a.v;render()},
-    ...HALLDO(a,N), host(){N();Net.host(I())}, solo(){N();S=null;Net.host(I(),null,true)}, versus(){me.name=document.getElementById('name').value;S={k:'versus'};render()}, foe(){ if(a.k!=='rival') me[a.k]=a.v; else me.rivals=!a.v?[]:me.rivals.includes(a.v)?me.rivals.filter(k=>k!==a.v):[...me.rivals,a.v]; me.rivals=me.rivals.slice(-me.foes);S={k:'versus'};render()},
+    taught(){ Net.leave(); anew(); L=null; status=''; visit('#my-guild'); scrollTo(0,0) }, gallery(){visit('#gallery');scrollTo(0,0)}, back, flip(){flip(a.n)}, only(){only[a.k]=a.v;render()},
+    ...HALLDO(a,N), host(){N();Net.host(I())}, solo(){N();S=null;Net.host(I(),null,true)}, foe(){ if(a.k!=='rival') me[a.k]=a.v; else me.rivals=!a.v?[]:me.rivals.includes(a.v)?me.rivals.filter(k=>k!==a.v):[...me.rivals,a.v]; me.rivals=me.rivals.slice(-me.foes);Net.store.set('me',me);render()},
     bot(){ N(); anew(); const mix=l=>l.map(k=>[Math.random(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]), n=me.foes, l=me.rivals, more=mix(Object.keys(DECKS).filter(k=>n===1||!l.includes(k)&&k!==me.deck)); // several surprises bring different decks
       const all=mix([...l,...more,me.deck].slice(0,n)); Net.host(I(),null,false,{level:me.level,rivals:all.map(k=>({deck:k,name:n>1?first(k):''}))}) }, contbot(){N();anew();Net.host(me,Net.store.get('bot'))}, rematch(){anew();Net.start()}, cont(){N();Net.host(me,Net.store.get('host'))},
-    join(){N();const k=(document.getElementById('code')?.value||'').trim(); if(!/^[A-Za-z0-9]{5}$/.test(k)) return say('A room code has 5 letters or numbers.'); const l=Net.store.get('last'); Net.join(k,I(),l&&l.code===k.toUpperCase()&&l.name===me.name?l.tok:null)},
+    join(){N();const k=(a.c||document.getElementById('code')?.value||'').trim(); if(!/^[A-Za-z0-9]{5}$/.test(k)) return say('A room code has 5 letters or numbers.'); const l=Net.store.get('last'); Net.join(k,I(),l&&l.code===k.toUpperCase()&&l.name===me.name?l.tok:null)},
     rejoin(){const l=Net.store.get('last');Net.join(l.code,l,l.tok)}, start(){Net.start()}, leave(){Net.leave();anew();L=null;status='';render()},
     copy(){navigator.clipboard?.writeText(a.v).then(()=>say('Link copied.'),()=>say(a.v))},
     fin(){ fin={...fin,[a.f]:a.f!=='to'&&fin[a.f]===a.v?undefined:a.v}; render() },
@@ -2834,11 +2858,12 @@ document.addEventListener('click',e=>{ if(Date.now()<noClick){ noClick=0; e.stop
 document.addEventListener('click',e=>{ const lk=e.target.closest('[data-look]'); if(lk){ const {look,id}=lk.dataset; if(!id) sample=look; else { if(look) g.show[id]=look; else delete g.show[id]; keep() } render(); return document.querySelector(`[data-look="${look}"]`)?.focus({preventScroll:true}) }
   if(e.target.closest('[data-turn]')){ turned=!turned; document.querySelector('.duo').classList.toggle('tu',turned); document.querySelector('.trn').textContent=TURN(); return }
   const h=e.target.closest('[data-hit]'); if(h){ const f=V.fight, r=V.me===f.d?f.D:f.A; return Net.act({a:'order',o:[h.dataset.hit,...r.out.map(x=>x.u).filter(u=>u!==h.dataset.hit)]}) }
-  const b=e.target.closest('[data-a]'); if(b) return send(JSON.parse(b.dataset.a)); const d=e.target.closest('[data-deck]'); if(d){me.name=document.getElementById('name').value;me.deck=d.dataset.deck;me.own=d.dataset.own||'';return render()}
+  const b=e.target.closest('[data-a]'); if(b) return send(JSON.parse(b.dataset.a)); const d=e.target.closest('[data-deck]'); if(d){me.deck=d.dataset.deck;me.own=d.dataset.own||'';Net.store.set('me',me);return render()}
   const c=e.target.closest('[data-u]'); if(c){ if(!V) return visit('#gallery/'+c.dataset.u); S={k:'card',u:c.dataset.u};return render()} if(e.target.dataset?.close){ if(looking()) return back(); S=null;render()} });
 let touch=null; // in the gallery a swipe turns to the next card
 document.addEventListener('touchstart',e=>{ touch=looking()&&e.touches.length===1&&!e.target.closest('.auw,.duo')?e.touches[0]:null },{passive:true});
 document.addEventListener('touchend',e=>{ if(!touch||!looking()) return; const t=e.changedTouches[0], x=t.clientX-touch.clientX, y=t.clientY-touch.clientY; touch=null; if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)) flip(x<0?1:-1) });
+document.addEventListener('input',e=>{ if(e.target.id==='name') me.name=e.target.value.slice(0,18); if(e.target.id==='code') typed=e.target.value }); // a redrawn page keeps what you typed
 addEventListener('popstate',route);
 document.addEventListener('keydown',e=>{ if(drag?.on){ if(e.key==='Escape') drop(false); return } if(looking()){ if(e.key==='Escape') back(); else if(e.key==='ArrowRight') flip(1); else if(e.key==='ArrowLeft') flip(-1); return }
   if(e.key==='Escape'&&S){S=null;render()} if(e.key==='Enter'&&e.target.id==='code') local({x:'join'});

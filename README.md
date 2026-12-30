@@ -1,15 +1,17 @@
 # Guildfall
 
-A trading card game about rival guilds, for 2 to 4 players. This is the online table, with four starter decks.
+A trading card game about rival guilds, for 2 to 4 players. This is the online table, with twelve guildmasters and their decks.
 
 **Play:** https://darthamun.github.io/Gildfall/
 
-1. Pick a deck and press **Open a new room** to get a five-letter code.
-2. Your friends open the same link, type in the code and join.
+1. Choose **Play with friends**, pick a guildmaster and press **Open a new room** to get a five-letter code.
+2. Send your friends the link of the room, or let them type in the code on the same page.
 
 Players in a room can write to each other with the chat button, in the lobby and during the match.
 
-**Play the computer** gives you one, two or three opponents on Easy, Medium or Hard. With several, everyone plays for themselves. The computer runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Practice alone**, in the same menu, lets you play both sides.
+**Practice** lets you pick any guildmaster and gives you one, two or three opponents on Easy, Medium or Hard. With several, everyone plays for themselves. The computer runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Play both sides**, on the same page, lets you play both sides.
+
+The start page only says where to go (`home()`). Practice has the address `#practice`, playing with friends `#friends`; both use `setup()` and `picker()` in `index.html`, which list new decks by themselves.
 
 ## Tutorial
 
