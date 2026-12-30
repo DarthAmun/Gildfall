@@ -363,7 +363,7 @@ const CARDS = {
   archivist: {n:'Hall Archivist', p:'Wisdom', c:2, t:'Creature', s:'Elf', h:'Mage Academy', m:1, w:3, k:['Exhaust in your hall: Foresee 2'], x:''},
   scout: {n:'Longbow Scout', p:'Wisdom', c:2, t:'Creature', s:'Elf', h:'Barrow Fields', m:2, w:2, k:['Ranged'], x:''},
   seer: {n:'Truthseer', p:'Wisdom', c:3, t:'Creature', s:'Elf', h:'Masked Court', m:1, w:4, k:['Exhaust in your hall: Foresee 2'], x:''},
-  coming: {n:'Seen Coming', p:'Wisdom', c:2, ph:1, on:'big', t:'Spell', s:'Sorcery', k:[], x:'Cancel a card or ability.'},
+  coming: {n:'Seen Coming', p:'Wisdom', c:2, ph:1, on:'big', t:'Spell', s:'Sorcery', k:[], x:'Cancel that card.'},
   foretold: {n:'Foretold Defeat', p:'Wisdom', c:4, ph:3, on:'trial', t:'Spell', s:'Sorcery', k:[], x:'Deal 5 damage to a creature at a dungeon.'},
   novice: {n:'Lantern Novice', p:'Wisdom', c:1, t:'Creature', s:'Human', h:'Mage Academy', m:1, w:1, k:[`When you play this: ${GAZE} 1`], x:''},
   seercat: {n:'Cat Who Knows', p:'Wisdom', c:2, t:'Creature', s:'Beast', h:'Barrow Fields', m:2, w:3, k:[`When you play this: ${GAZE} 3`], x:''},
@@ -1181,6 +1181,7 @@ const Engine = (() => {
     if((cd.s==='Ritual'||cd.s==='Outpost')&&!(st.slots[d.s]&&party(st,d.s,p).length)) return 'You need a party at a dungeon.';
     if(cd.s==='Blueprint'&&crowded(st,p)) return TOOMANY(st,p)+' Move one to the graveyard first.';
     if(['coming','empty'].includes(c.id)&&!st.stack.some(x=>x.i===d.i&&['card','ab'].includes(x.k))) return 'There is nothing to cancel.';
+    if(c.id==='coming'){ const t=st.stack.at(-1); if(t.i!==d.i||t.by===p||!TRIGGER.big(st,p,t)) return 'It only cancels a rival’s card that costs 3 or more.' } // 'that card' is the one that triggers it, also when played from the hand
     if(c.id==='aside'&&!(st.cards[d.u]&&inPlay(st.cards[d.u])&&st.cards[d.u].own===p)) return 'Choose one of your creatures.'; if(c.id==='aside'&&crowned(st,st.cards[d.u])) return 'The crown does not let it return home.';
     if(['again','floor'].includes(c.id)&&!(st.cards[d.u]&&inPlay(st.cards[d.u]))) return 'Choose a creature.';
     const alive=u=>typeof u==='string'&&Object.hasOwn(st.cards,u)&&inPlay(st.cards[u])?st.cards[u]:null;
@@ -1345,7 +1346,7 @@ const Bot = (() => {
   const mine=(st,p)=>field(st,c=>c.own===p), foes=(st,p)=>field(st,c=>c.own!==p), at=l=>l.map(c=>({u:c.u}));
   const cancel=st=>{ const t=st.stack.at(-1); return t&&['card','ab'].includes(t.k)?[{i:t.i}]:[] };
   const AIM={ prize:(st,p)=>at(mine(st,p)), everything:(st,p)=>{ const n=zone(st,'sup',p).length; return mine(st,p).flatMap(c=>[1,2,3,4,6,8].filter(k=>k<=n).map(k=>({u:c.u,n:k}))) }, stars:()=>[{}], badair:()=>[{}], rain:(st,p)=>at(mine(st,p)), compost:(st,p,c)=>{ const l=buried(st,p,c), t=l.filter(x=>!isCre(x)).sort((a,b)=>D(a).c-D(b).c)[0]||l[0]; return t?[{u:t.u}]:[] },
-    harvest:(st,p,c)=>{ const l=['Creature','Spell','Relic'].map(t=>buried(st,p,c).filter(x=>D(x).t===t).sort((a,b)=>D(b).c-D(a).c)[0]).filter(Boolean); return l.length?[{dig:l.map(x=>x.u)}]:[] }, norest:(st,p)=>at(mine(st,p).filter(c=>c.ex)), tear:(st,p)=>at(st.quick.filter(c=>built(c)&&(c.own!==p||c.s!=null))), finale:()=>[{}], rise:(st,p)=>buried(st).some(isCre)?[{}]:[], aside:(st,p)=>at(mine(st,p).filter(c=>(c.z==='dun'||c.ex||c.p!==p)&&!crowned(st,c))), wine:(st,p)=>at(foes(st,p)), itwasme:(st,p)=>at(foes(st,p)), coming:cancel, empty:cancel, burn:(st,p)=>cheap(st,p,1).map(u=>({u})), bury:(st,p)=>at(mine(st,p)), rally:(st,p)=>held(st,p).map(s=>({s})), shoulder:(st,p)=>held(st,p).map(s=>({s})),
+    harvest:(st,p,c)=>{ const l=['Creature','Spell','Relic'].map(t=>buried(st,p,c).filter(x=>D(x).t===t).sort((a,b)=>D(b).c-D(a).c)[0]).filter(Boolean); return l.length?[{dig:l.map(x=>x.u)}]:[] }, norest:(st,p)=>at(mine(st,p).filter(c=>c.ex)), tear:(st,p)=>at(st.quick.filter(c=>built(c)&&(c.own!==p||c.s!=null))), finale:()=>[{}], rise:(st,p)=>buried(st).some(isCre)?[{}]:[], aside:(st,p)=>at(mine(st,p).filter(c=>(c.z==='dun'||c.ex||c.p!==p)&&!crowned(st,c))), wine:(st,p)=>at(foes(st,p)), itwasme:(st,p)=>at(foes(st,p)), coming:st=>D(st.cards[st.stack.at(-1)?.u]||{id:'novice'}).c>=3?cancel(st):[], empty:cancel, burn:(st,p)=>cheap(st,p,1).map(u=>({u})), bury:(st,p)=>at(mine(st,p)), rally:(st,p)=>held(st,p).map(s=>({s})), shoulder:(st,p)=>held(st,p).map(s=>({s})),
     borrowed:(st,p)=>{ const t=st.stack.at(-1); return foes(st,p).flatMap(u=>mine(st,p).filter(q=>t?.s==null||q.s===t.s).map(q=>({u:u.u,t:q.u}))) },
     summons:(st,p)=>[...foes(st,p),...mine(st,p)].flatMap(c=>st.slots.map((_,s)=>s).filter(s=>movable(st,c,s)).map(s=>({u:c.u,s}))),
     tune:(st,p)=>{ const t=st.stack.at(-1), near=c=>t?.s==null||c.s===t.s; return foes(st,p).filter(near).flatMap(u=>mine(st,p).filter(near).map(q=>({u:u.u,t:q.u}))) },
@@ -1426,7 +1427,7 @@ const Bot = (() => {
       act(st,q,(react&&answer(st,q))||{a:'pass'}) } }
   const answers=(st,p)=>[...st.quick.filter(c=>canVigil(st,p,c)).sort((a,b)=>worthy(st,a)-worthy(st,b)).slice(0,1).map(c=>({a:'vigil',u:c.u})),
     ...zone(st,'pro',p).filter(c=>fits(st,p,c)).flatMap(c=>casts(st,p,c,'spring')),
-    ...(p===st.turn?zone(st,'hand',p).filter(c=>AIM[c.id]===cancel).flatMap(c=>casts(st,p,c,'play')):[])];
+    ...(p===st.turn?zone(st,'hand',p).filter(c=>['coming','empty'].includes(c.id)).flatMap(c=>casts(st,p,c,'play')):[])];
   function answer(st,p){ const l=answers(st,p); if(!l.length) return null;
     const b=clone(st); flow(b); let top=score(b,p)+.8, best=null; // a ruse kept is worth something too
     for(const a of l){ const n=clone(st); if(act(n,p,a)) continue; flow(n); const v=score(n,p); if(v>top){ top=v; best=a } } return best }
@@ -2218,7 +2219,7 @@ function ways(c,verb){ const base={a:verb,u:c.u}, go=d=>({...base,d}), d=D(c), h
   if(cre(c)){ const o=[{l:'Into your hall',a:go({})}]; mySlots().forEach(s=>{if(V.slots[s].holder===V.me&&party(s,V.me).length<5) o.push({l:`${dn(s)}, front`,s:'Front line',g:s,a:go({s,l:'f'})},{l:`${dn(s)}, back`,s:'Back line',g:s,a:go({s,l:'b'})})}); return o }
   if(d.s==='Gear') return creOpt(x=>x.own===V.me,x=>go({u:x.u})).map(o=>verb==='spring'&&target(o.c)?{...o,s:`Target, ${o.s.replace(/^Yours, /,'')}`,k:'gold'}:o).sort((a,b)=>(b.k==='gold')-(a.k==='gold'));
   if(d.s==='Ritual'||d.s==='Outpost'||c.id==='rally'||c.id==='shoulder') return mySlots().map(s=>({l:dn(s),a:go({s}),g:s}));
-  if(c.id==='coming'||c.id==='empty') return V.stack.filter(i=>['card','ab'].includes(i.k)&&i.by!==V.me).map(i=>({l:`Cancel ${i.label}`,s:'Cancel',c:i.u||i.from,a:go({i:i.i})}));
+  if(c.id==='coming'||c.id==='empty') return V.stack.filter((i,n)=>['card','ab'].includes(i.k)&&i.by!==V.me&&(c.id==='empty'||n===V.stack.length-1&&i.k==='card'&&D(V.cards[i.u]).c>=3)).map(i=>({l:`Cancel ${i.label}`,s:'Cancel',c:i.u||i.from,a:go({i:i.i})}));
   if(c.id==='aside') return creOpt(x=>x.own===V.me&&!on(x.u).some(k=>k.id==='crown'),x=>go({u:x.u}));
   if(c.id==='bury') return creOpt(x=>x.own===V.me,x=>go({u:x.u}));
   if(c.id==='spring') return V.warded?[]:zone('grave',V.me).filter(cre).map(x=>({l:`${D(x).n} ${D(x).m}/${D(x).w}`,c:x.u,a:go({u:x.u})}));
