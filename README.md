@@ -29,6 +29,8 @@ Prices, rewards, pack contents and the rules for building a deck are at the top 
 
 ## Working on it
 
+Every large card shows the symbol of its set after its type. Sets are in `SETS`; a card without `set` belongs to the first one, The Gates Stand Open.
+
 New cards and decks work with the computer player right away. To teach it how to use them better, see the comment above `Bot` in `index.html`.
 
 The whole game is `index.html`, with its pictures in `art/`. Browsers connect directly to each other through [PeerJS](https://peerjs.com), so there is no server to run.
