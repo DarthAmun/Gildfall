@@ -9,9 +9,13 @@ A trading card game about rival guilds, for 2 to 4 players. This is the online t
 
 Players in a room can write to each other with the chat button, in the lobby and during the match.
 
-**Practice** lets you pick any guildmaster and gives you one, two or three opponents on Easy, Medium or Hard. With several, everyone plays for themselves. The computer runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Play both sides**, on the same page, lets you play both sides.
+**Practice** lets you pick any guildmaster and gives you one, two or three opponents on Easy, Medium or Hard. With several, everyone plays for themselves. **Two against two** gives you a partner instead. The computer runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Play both sides**, on the same page, lets you play both sides.
 
 The start page only says where to go (`home()`). Practice has the address `#practice`, playing with friends `#friends`; both use `setup()` and `picker()` in `index.html`, which list new decks by themselves.
+
+## Two against two
+
+In Practice, or in a room with four players, two pairs can play against each other. Partners share their prestige and their parties, see each other's hands and can help each other's creatures. Partners sit opposite each other, seats 0 and 2 against 1 and 3. In the code `st.teams` turns it on, and `pal()` in `Engine` says who belongs together: a new card that helps "your creatures" should use it. The rules for players are under **Rules**, Two against two (`#rules/pairs`).
 
 ## Tutorial
 

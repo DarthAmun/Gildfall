@@ -18,7 +18,7 @@ jobs:
   # Two jobs on purpose: GitHub sometimes does not find an upload made in the same job
   # (actions/deploy-pages#451), and a failed deploy can then be re-run without a second upload.
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
@@ -30,7 +30,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     environment:
       name: github-pages
       url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url || steps.third.outputs.page_url }}
