@@ -1958,8 +1958,8 @@ const Net = (() => {
       else if(e.type!=='peer-unavailable') cb.status(e.type==='browser-incompatible'?'This view blocks connections between browsers. Open the file in a normal browser to play online.':'No connection to the matchmaking service. Trying again…') || (['network','server-error','socket-error','socket-closed'].includes(e.type)&&setTimeout(()=>{if(mine===peer){mine.destroy();open()}},4000)) }) }
   function gone(c){ for(const k in H?.conns||{}) if(H.conns[k]===c) delete H.conns[k]; if(H) push() }
   function got(c,m){ if(!H||!m||typeof m!=='object') return;
-    if(m.t==='hi'){ const t=str(m.tok,60); let i=H.seats.findIndex(s=>s.tok===t&&t!=='host');
-      if(i<0){ if(H.st) return c.send({t:'no',m:'This game has already started.'}); if(H.seats.length>=4) return c.send({t:'no',m:'This room is full.'});
+    if(m.t==='hi'){ const t=str(m.tok,60); let i=H.seats.findIndex(s=>s.tok===t&&t!=='host'&&t!=='bot');
+      if(i<0){ if(H.st) return c.send({t:'no',m:'This game has already started.'}); if(H.seats.length>=4){ const k=H.seats.findLastIndex(s=>s.tok==='bot'); if(k<0) return c.send({t:'no',m:'This room is full.'}); drop(k) } // a friend takes the seat of a computer
         i=H.seats.push({name:str(m.name,18)||'Guest',deck:okDeck(m.deck),own:okOwn(m),tok:t})-1 }
       else if(!H.st){ H.seats[i].name=str(m.name,18)||'Guest'; H.seats[i].deck=okDeck(m.deck); H.seats[i].own=okOwn(m) }
       c.seat=t; H.conns[t]=c; push(); c.send({t:'chat',l:H.chat,all:1}); return }
@@ -1974,7 +1974,7 @@ const Net = (() => {
     H.seats.forEach(s=>{ try{ H.conns[s.tok]?.send({t:'chat',l:[x]}) }catch{} }); cb.chat([x]) }
   /* A quick "No answer" would tell the table that you had nothing. So every pass counts after PACE ms at the earliest. */
   const PACE=2000, pace=()=>H.bot?700:PACE; // the computer does not read anything into a quick answer
-  function early(i,a){ if(H.solo||H.bot||a?.a!=='pass'||!H.st.stack.length) return false;
+  function early(i,a){ if(H.solo||H.bot||machine(i)||a?.a!=='pass'||!H.st.stack.length) return false;
     const left=H.since+PACE-Date.now(); if(left<=0) return false;
     if(!H.held[i]) H.held[i]=setTimeout(()=>{ if(H?.held[i]){ delete H.held[i]; run(i,{a:'pass'}) } },left);
     push(); return true }
@@ -1988,13 +1988,13 @@ const Net = (() => {
      Each gets its own view like any guest and answers with actions. PAUSE is how long you can look at a step before the next one,
      a bit shorter when several computers take their turns one after the other. */
   const PAUSE={opening:400,unearth:900,war:1900,echo:1900,cool:1300,mask:1500,unmask:1900,play:1900,spring:1900,vigil:1900,levy:1900,encore:1900,fuse:1700,attack:1500,pack:900,hide:900,end:900,to:700}, sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  async function drive(){ const h=H; if(!h?.bot||!h.st||h.busy||h.hold) return; const look=i=>JSON.parse(JSON.stringify(Engine.view(h.st,i))), bots=h.seats.map((_,i)=>i).filter(machine), haste=bots.length>1?.7:1;
-    let v, seat; for(seat of bots){ v=look(seat); if(Bot.wanted(v)) break; v=null } if(!v||h.bot.lesson&&cb.held?.()) return; h.busy=true; const no=h.steps, now=Date.now();
+  async function drive(){ const h=H; if(!h?.st||!crew()||h.busy||h.hold) return; const look=i=>JSON.parse(JSON.stringify(Engine.view(h.st,i))), bots=h.seats.map((_,i)=>i).filter(machine), haste=bots.length>1?.7:1;
+    let v, seat; for(seat of bots){ v=look(seat); if(Bot.wanted(v)) break; v=null } if(!v||h.bot?.lesson&&cb.held?.()) return; h.busy=true; const no=h.steps, now=Date.now();
     try{ const free=v.turn===seat&&!v.stack.length&&!v.fight&&!v.ask; let l;
       if(h.fails) l=[Bot.plain(v,h.fails)];
-      else if(h.bot.lesson) l=[Lesson.rival(v,h.bot.lesson)];
+      else if(h.bot?.lesson) l=[Lesson.rival(v,h.bot.lesson)];
       else if(free&&h.plan.length) l=h.plan;
-      else { const end=now+(bots.length>1?1300:2000), g=Bot.think(v,h.seats[seat].level||h.bot.level,()=>Date.now()>end); let t=now, r;
+      else { const end=now+(bots.length>1?1300:2000), g=Bot.think(v,h.seats[seat].level||h.bot?.level||'medium',()=>Date.now()>end); let t=now, r;
         while(!(r=g.next()).done) if(Date.now()-t>12){ await sleep(0); if(H!==h||h.steps!==no) break; t=Date.now() }
         l=r.done?r.value:null }
       const wait=v.stack.length?1200*haste-(Date.now()-h.since):(v.fight&&machine(v.fight.a)&&machine(v.fight.d)?1400:(h.rest||900)*haste)-(Date.now()-now);; // they all think about the same card at the same time
@@ -2004,7 +2004,7 @@ const Net = (() => {
     catch(x){ console.error(x); h.fails++; h.plan=[] }
     h.busy=false; if(H===h&&h.fails<9) setTimeout(()=>H===h&&drive(),h.fails*50) }
   const side=()=>H.st?.ask?.k==='opening'?H.st.ask.p:H.look??H.st?.turn??0; // practice alone: whose side you see
-  const machine=i=>!!H.bot&&H.seats[i]?.tok==='bot';
+  const machine=i=>H.seats[i]?.tok==='bot', crew=()=>H.seats.some(s=>s.tok==='bot'); // rooms can have computers, too, see fill()
   function run(i,a,c){ if(!H.st) return;
     if(a?.a==='watch'){ delete H.skip[i]; clearTimeout(H.held[i]); delete H.held[i]; return push() }
     if(a?.a==='pass'&&a.t) H.skip[i]=H.st.turnNo;
@@ -2012,7 +2012,7 @@ const Net = (() => {
     if(a?.a==='undo'){ if(!H.undo.length) e='Nothing to undo.'; else { const now=JSON.stringify(H.st); H.st=JSON.parse(H.undo.pop()); H.steps++; H.plan=[]; H.did=null; opened(JSON.parse(now)); H.st.log.push({i:++H.st.li+1e6,t:`${H.seats[i].name} takes back the last step.`}) } }
     else { const was=JSON.stringify(H.st); try{ e=Engine.act(H.st,i,a) }catch(x){ console.error(x); e='That did not work.' }
       if(e) H.st=JSON.parse(was); else { if(H.solo&&H.st.turn!==JSON.parse(was).turn) H.look=null; opened(JSON.parse(was)); H.steps++;
-        if(machine(i)){ H.fails=0; H.rest=PAUSE[a.a]||1000; H.did={n:H.steps,a:a.a,u:a.u,p:i,...(['play','spring','encore','echo'].includes(a.a)&&{d:a.d})}; if(i!==H.st.turn&&!['pass','hit','order'].includes(a.a)) H.plan=[] } else { if(H.bot&&!['pass','hit','order','art'].includes(a.a)) H.plan=[]; if(a.a==='opening') H.undo=[]; else H.undo.push(was); if(H.undo.length>25) H.undo.shift() } } }
+        if(machine(i)){ H.fails=0; H.rest=PAUSE[a.a]||1000; H.did={n:H.steps,a:a.a,u:a.u,p:i,...(['play','spring','encore','echo'].includes(a.a)&&{d:a.d})}; if(i!==H.st.turn&&!['pass','hit','order'].includes(a.a)) H.plan=[] } else { if(crew()&&!['pass','hit','order','art'].includes(a.a)) H.plan=[]; if(a.a==='opening') H.undo=[]; else H.undo.push(was); if(H.undo.length>25) H.undo.shift() } } }
     if(e&&machine(i)){ console.warn('computer:',a?.a,e); H.fails++; H.plan=[]; return }
     if(e){ c?c.send({t:'err',m:e}):cb.err(e); if(!c) return } push() }
   /* the test console: only in test mode, and never in a room with other people or in the tutorial */
@@ -2020,14 +2020,21 @@ const Net = (() => {
   function cheat(p,a){ const h=bench(); if(!h) return; const was=JSON.stringify(h.st); let e; try{ e=Engine.cheat(h.st,p,a) }catch(x){ console.error(x); e='That did not work.' }
     if(e){ h.st=JSON.parse(was); return cb.err(e) } opened(JSON.parse(was)); h.steps++; h.plan=[]; h.fails=0; h.undo.push(was); if(h.undo.length>25) h.undo.shift(); push() }
   function hold(){ const h=bench(); if(!h?.bot) return; h.hold=!h.hold; h.steps++; h.plan=[]; if(!h.hold) drive() }
-  function lobby(){ return {t:'lobby',code:H.code,seats:H.seats.map(s=>({name:s.name,deck:s.deck,on:s.tok==='host'||!!H.conns[s.tok]})),bot:H.bot,pairs:H.pairs} }
+  function lobby(){ return {t:'lobby',code:H.code,seats:H.seats.map(s=>({name:s.name,deck:s.deck,...(s.tok==='bot'&&{bot:s.level||'medium'}),on:['host','bot'].includes(s.tok)||!!H.conns[s.tok]})),bot:H.bot,mixed:!H.bot&&crew(),pairs:H.pairs} }
+  /* computers in a room: n of them join, or with n 0 all leave. Everyone else keeps their name in the chat */
+  function shift(o){ H.chat=H.chat.map(x=>({...x,p:H.seats.indexOf(o[x.p])})).filter(x=>x.p>=0); H.seats.forEach(s=>{ try{ H.conns[s.tok]?.send({t:'chat',l:H.chat,all:1}) }catch{} }); cb.chat(H.chat,true) }
+  function drop(i){ const o=[...H.seats]; H.seats.splice(i,1); shift(o) }
+  function fill(n,level){ if(!H||H.st||H.bot||H.solo) return; const lv=Object.hasOwn(Bot.LEVELS,level)?level:'medium';
+    if(!n) for(let i=H.seats.length-1;i>0;i--) if(machine(i)) drop(i);
+    for(;n>0&&H.seats.length<4;n--){ const l=Object.keys(DECKS).filter(k=>!H.seats.some(s=>s.deck===k)), k=l[Math.random()*l.length|0]; H.seats.push({name:CARDS[DECKS[k].gm].n.split(/,| the/)[0],deck:k,tok:'bot'}) }
+    H.seats.forEach(s=>{ if(s.tok==='bot') s.level=lv }); if(H.seats.length<4) H.pairs=false; push() }
   /* pairs in a room: only the host decides, before the start. p is the seat of the host's partner, it moves opposite the host. Whoever wrote in the chat keeps their name */
-  function pairs(yes,p){ if(!H||H.st||H.bot||H.solo) return; H.pairs=!!yes; if(H.seats[p]&&p>0&&H.seats.length===4&&p!==2){ const o=[...H.seats]; [H.seats[p],H.seats[2]]=[H.seats[2],H.seats[p]]; H.chat=H.chat.map(x=>({...x,p:H.seats.indexOf(o[x.p])})); H.seats.forEach(s=>{ try{ H.conns[s.tok]?.send({t:'chat',l:H.chat,all:1}) }catch{} }); cb.chat(H.chat,true) } push() }
+  function pairs(yes,p){ if(!H||H.st||H.bot||H.solo) return; H.pairs=!!yes; if(H.seats[p]&&p>0&&H.seats.length===4&&p!==2){ const o=[...H.seats]; [H.seats[p],H.seats[2]]=[H.seats[2],H.seats[p]]; shift(o) } push() }
   function push(){ if(!H) return; skipping(); const L=lobby();
-    H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:{...Engine.view(H.st,i),...mind(i)}}) }catch{} });
+    H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:{...Engine.view(H.st,i),...mind(i),...(crew()&&{did:H.did})}}) }catch{} });
     const me=H.solo?side():0; cb.lobby({...L,you:me,host:true,solo:H.solo}); if(H.st) cb.state({...Engine.view(H.st,me),...mind(me),did:H.did});
     if(H.bot){ if(!H.bot.lesson) store.set('bot',{bot:H.bot,seats:H.seats,st:H.st,at:Date.now()}); return drive() } // the tutorial never replaces a match you can continue
-    if(!H.solo) keepRoom() }
+    if(!H.solo) keepRoom(); if(crew()) drive() }
   const keepRoom=()=>store.set('host',{code:H.code,seats:H.seats,st:H.st,chat:H.chat,pairs:H.pairs,at:Date.now()});
   function start(){ H.st=Engine.newGame(H.seats,store.get('art')||{},H.bot?H.bot.rules:H.pairs&&H.seats.length===4?{teams:true}:undefined); H.st.solo=!!H.solo; if(H.bot?.lesson) Lesson.deal(H.st,H.bot.lesson); H.undo=[]; H.plan=[]; H.did=null; H.fails=0; H.steps++; push() }
 
@@ -2048,7 +2055,7 @@ const Net = (() => {
   setInterval(()=>{ if(conn?.open&&!H){ try{conn.send({t:'ping'})}catch{} if(Date.now()-conn.last>16000){ conn.last=Date.now(); last.seen=true; dial() } } },5000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&last&&!closing&&!H&&!conn?.open){last.seen=true;dial()} });
 
-  return {init:c=>cb=c,store,test,bench,cheat,hold,host,join,start,pairs,
+  return {init:c=>cb=c,store,test,bench,cheat,hold,host,join,start,pairs,fill,
     act:a=>{ if(H) run(H.solo?side():0,a); else if(conn?.open) conn.send({t:'act',a}); else cb.err('Not connected right now.') },
     chat:m=>{ if(H){ const e=talk(0,m); if(e) cb.err(e) } else if(conn?.open) conn.send({t:'chat',m}); else cb.err('Not connected right now.') },
     look:i=>{ if(H?.solo){H.look=i;push()} },
@@ -2426,13 +2433,14 @@ function practice(){ const n=me.pairs?2:me.foes, isOn=(k,v)=>k==='foes'?(me.pair
   <section><h2>Difficulty</h2><div class="opts tri">${Object.entries(Bot.LEVELS).map(([k,l])=>pick('level',k,l.n)).join('')}</div><p>${E(Bot.LEVELS[me.level].x)}</p></section>`,
   `${btn('Start the match',{x:'bot'},'go')}${btn('Play both sides',{x:'solo'},'','title="Try things out against a random deck, without the computer"')}`) }
 function friends(){ const inv=(location.hash.slice(1).match(/^[A-Za-z0-9]{5}$/)||[''])[0].toUpperCase();
-  return setup(inv?'You are invited':'Play with friends',inv?`Choose your guildmaster, then join room ${E(inv)}.`:'Choose your guildmaster, then open a room or join one.',inv?'':`<section><h2>Open a room</h2><p>You get a code and a link for up to three friends. Keep the page open while you play.</p>${btn('Open a new room',{x:'host'},'go')}</section>
+  return setup(inv?'You are invited':'Play with friends',inv?`Choose your guildmaster, then join room ${E(inv)}.`:'Choose your guildmaster, then open a room or join one.',inv?'':`<section><h2>Open a room</h2><p>You get a code and a link for up to three friends. Computers can take the free seats, so two of you can also play together against two computers. Keep the page open while you play.</p>${btn('Open a new room',{x:'host'},'go')}</section>
   <section><h2>Join a room</h2><div class="row join"><input id="code" class="grow" maxlength="5" autocapitalize="characters" autocomplete="off" aria-label="Room code" placeholder="Room code" value="${E(typed)}">${btn('Join',{x:'join'})}</div></section>`,
   inv?btn(`Join room ${inv}`,{x:'join',c:inv},'go'):'',`<label>Your name<input id="name" maxlength="18" autocomplete="nickname" placeholder="Player" value="${E(me.name==='Player'?'':me.name)}"></label>`) }
 
 function lobby(){ const link=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+L.code:''; return `<main class="start paper">${gate('academy')}<div class="room"><h2>Your guilds gather in room</h2><div class="code f">${E(L.code)}</div><p class="soft">${E(status)||(link?'Send your friends the link, or let them type in this code.':'Your friends open the same file and type in this code.')}</p></div>
-  <div>${L.seats.map((s,i)=>`<div class="seat">${PICS[DECKS[s.deck].gm]?pic(DECKS[s.deck].gm,'-card'):`<span class="pic" style="${col({id:DECKS[s.deck].gm})};position:relative;overflow:hidden;flex:none">${art({id:DECKS[s.deck].gm})}</span>`}<b>${E(s.name)}${i===L.you?' (you)':''}</b><span>${E(CARDS[DECKS[s.deck].gm].n.split(/,| the/)[0])}${s.on?'':' · away'}</span></div>`).join('')}</div>
-  ${L.seats.length===4?`<div class="room"><p>${L.pairs?`<b>${E(L.seats[0].name)} and ${E(L.seats[2].name)}</b> play against <b>${E(L.seats[1].name)} and ${E(L.seats[3].name)}</b>. The first pair with ${PAIRGOAL} prestige wins.`:`Everyone plays for themselves. The first with ${GOAL} prestige wins.`}</p>${L.host?`<div class="row mid">${btn('Everyone alone',{x:'pairs',v:0},L.pairs?'':'go',`aria-pressed="${!L.pairs}"`)}${[1,2,3].map(p=>btn(`Pair up with ${L.seats[p].name}`,{x:'pairs',v:1,p},L.pairs&&p===2?'go':'',`aria-pressed="${!!L.pairs&&p===2}"`)).join('')}</div>`:''}</div>`:L.host?'<p class="soft" style="text-align:center">With four players you can also play two against two.</p>':''}
+  <div>${L.seats.map((s,i)=>`<div class="seat">${PICS[DECKS[s.deck].gm]?pic(DECKS[s.deck].gm,'-card'):`<span class="pic" style="${col({id:DECKS[s.deck].gm})};position:relative;overflow:hidden;flex:none">${art({id:DECKS[s.deck].gm})}</span>`}<b>${E(s.name)}${i===L.you?' (you)':''}</b><span>${E(CARDS[DECKS[s.deck].gm].n.split(/,| the/)[0])}${s.bot?` · computer, ${E(Bot.LEVELS[s.bot].n)}`:s.on?'':' · away'}</span></div>`).join('')}</div>
+  ${L.seats.length===4?`<div class="room"><p>${L.pairs?`<b>${E(L.seats[0].name)} and ${E(L.seats[2].name)}</b> play against <b>${E(L.seats[1].name)} and ${E(L.seats[3].name)}</b>. The first pair with ${PAIRGOAL} prestige wins.`:`Everyone plays for themselves. The first with ${GOAL} prestige wins.`}</p>${L.host?`<div class="row mid">${btn('Everyone alone',{x:'pairs',v:0},L.pairs?'':'go',`aria-pressed="${!L.pairs}"`)}${[1,2,3].map(p=>btn(`Pair up with ${L.seats[p].name}`,{x:'pairs',v:1,p},L.pairs&&p===2?'go':'',`aria-pressed="${!!L.pairs&&p===2}"`)).join('')}</div>`:''}</div>`:L.host?'<p class="soft" style="text-align:center">With four guilds you can also play two against two. Computers can take the free seats.</p>':''}
+  ${L.host?`<div class="row mid">${L.seats.length===2&&!L.seats[1].bot?btn('Together against two computers',{x:'duo2'},'go'):''}${L.seats.length<4?btn('Add a computer',{x:'fill',n:1}):''}${L.mixed?btn('Remove computers',{x:'fill',n:0}):''}</div>${L.mixed?`<div class="row mid" role="group" aria-label="How well the computers play">${Object.entries(Bot.LEVELS).map(([k,l])=>btn(l.n,{x:'lvl2',v:k},L.seats.find(s=>s.bot).bot===k?'go':'',`aria-pressed="${L.seats.find(s=>s.bot).bot===k}"`)).join('')}</div>`:''}`:''}
   <div class="row mid">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${Talk.button('','Chat')}${btn('Rules',{x:'rules'})}${btn('Leave',{x:'leave'})}</div></main>` }
 
 /* ---- gallery: every card and dungeon. The address says what is open (#gallery, #gallery/<id>), so the phone's back button works.
@@ -2509,8 +2517,8 @@ const SECTIONS=[
 ['signs','Signs and fixed words',()=>`<p class="sg">${Object.keys(SIGNS).map(meaning).join('')}</p>
  <p>Two signs next to each other belong together: Hall and Exhaust mean “exhaust this in your hall”.</p>
  <ul><li>${PLUS} −3/−0 is 3 less might.</li><li>${COUNTER} It stays when the creature moves between your hall and a dungeon.</li><li>${DESTROY}</li><li><b>Until end of turn:</b> the bonus is gone when the turn ends, so it doesn’t help with a trial.</li><li><b>Return to your hall:</b> the creature keeps its wounds, gear and counters.</li></ul>`],
-['more','Three or four guilds',()=>`<ul><li>Everyone plays for themselves.</li><li>Each guild brings one dungeon, so there are three or four.</li><li>You can attack any rival, and every rival can answer what you do.</li><li>A fight is always between two guilds.</li></ul>`],
-['pairs','Two against two',()=>`<p>Two pairs play against each other. Partners sit opposite each other, so a rival’s turn always comes between yours and your partner’s.</p>
+['more','Three or four guilds',()=>`<ul><li>Everyone plays for themselves.</li><li>In a room, the host can give free seats to computers.</li><li>Each guild brings one dungeon, so there are three or four.</li><li>You can attack any rival, and every rival can answer what you do.</li><li>A fight is always between two guilds.</li></ul>`],
+['pairs','Two against two',()=>`<p>Two pairs play against each other. Partners sit opposite each other, so a rival’s turn always comes between yours and your partner’s. You can play it in Practice with a computer as your partner, or in a room with friends. Two friends can also play together against two computers.</p>
  <ul><li><b>One prestige pot.</b> Everything you and your partner collect counts for both. The first pair with ${PAIRGOAL} prestige wins.</li>
  <li><b>One party.</b> You can both send creatures to the same dungeon. They are one party of at most 5: they meet the trial, defend and retire together.</li>
  <li><b>Delves.</b> Both rivals get a turn before you complete a delve. Whoever made the party meet the trial completes it when their own next turn starts, and gets the loot.</li>
@@ -3006,7 +3014,7 @@ function local(a){ const c=V?.cards[a.u]; fail='';
       if(me.pairs){ const k=me.mate||more.find(k=>!all.includes(k)), T=(k,o)=>({deck:k,name:first(k),...o}); return Net.host(I(),null,false,{level:me.level,rules:{teams:true},rivals:[T(all[0]),T(k),T(all[1])]}) } // your partner sits opposite you
       Net.host(I(),null,false,{level:me.level,rivals:all.map(k=>({deck:k,name:n>1?first(k):''}))}) }, contbot(){N();anew();Net.host(me,Net.store.get('bot'))}, rematch(){anew();Net.start()}, cont(){N();Net.host(me,Net.store.get('host'))},
     join(){N();const k=(a.c||document.getElementById('code')?.value||'').trim(); if(!/^[A-Za-z0-9]{5}$/.test(k)) return say('A room code has 5 letters or numbers.'); const l=Net.store.get('last'); Net.join(k,I(),l&&l.code===k.toUpperCase()&&l.name===me.name?l.tok:null)},
-    rejoin(){const l=Net.store.get('last');Net.join(l.code,l,l.tok)}, start(){Net.start()}, pairs(){Net.pairs(a.v,a.p)}, leave(){Net.leave();anew();L=null;status='';render()},
+    rejoin(){const l=Net.store.get('last');Net.join(l.code,l,l.tok)}, start(){Net.start()}, pairs(){Net.pairs(a.v,a.p)}, fill(){Net.fill(a.n,a.lv||me.level)}, duo2(){Net.fill(2,me.level);Net.pairs(1,1)}, lvl2(){me.level=a.v;Net.store.set('me',me);Net.fill(-1,a.v)}, leave(){Net.leave();anew();L=null;status='';render()},
     copy(){navigator.clipboard?.writeText(a.v).then(()=>say('Link copied.'),()=>say(a.v))},
     fin(){ fin={...fin,[a.f]:a.f!=='to'&&fin[a.f]===a.v?undefined:a.v}; render() },
     none(){ say('You can’t put that into play right now.') },
@@ -3148,7 +3156,7 @@ const Desk=(()=>{ let box=null, who=0, find='', to='hand', look=false;
     sync(){ if(box) V&&Net.bench()?fill():shut(); let p=document.querySelector('.testing'); if(!Net.test||V){ p?.remove(); return } if(!p){ p=document.createElement('a'); p.className='testing'; p.href='#backstage'; p.textContent='Test mode'; document.body.append(p) } } } })();
 Net.init({ held:()=>taught()&&(!lesson()||!!lesson().next), lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
     // what the computer just did: its cards that moved glow, and a card it used is shown large
-    if(L?.bot&&old){ fresh=new Set(v.did?Object.values(v.cards).filter(c=>c.own!==v.me&&['hall','dun','bp','pro','on','sup'].includes(c.z)&&(old.cards[c.u]?.z!==c.z||old.cards[c.u]?.s!==c.s)).map(c=>c.u):[]);
+    if((L?.bot||L?.mixed)&&old){ fresh=new Set(v.did?Object.values(v.cards).filter(c=>c.own!==v.me&&['hall','dun','bp','pro','on','sup'].includes(c.z)&&(old.cards[c.u]?.z!==c.z||old.cards[c.u]?.s!==c.s)).map(c=>c.u):[]);
       if(v.did&&v.did.n!==didSeen){ didSeen=v.did.n; const rep=v.did.a==='again', c=rep?bare('again'):v.cards[v.did.u], hit=(rep?[v.did.u]:[v.did.d?.u,v.did.d?.t]).map(u=>old.cards[u]).filter(x=>x&&inPlay(x)); if(DID[v.did.a]&&c&&!c.hid){ flash=flashCard(c,v.did.a,v.did.p??1,hit.map(x=>`${x.own===v.me?'your ':v.teams?nm(x.own)+'’s ':''}${named(D(x))[0]}`).join(' and ')); clearTimeout(flashT); flashT=setTimeout(()=>{flash='';document.querySelector('.flash')?.remove()},1800) } } }
     const cheer=(h,ms)=>{ hail=h; clearTimeout(hailT); hailT=setTimeout(()=>{hail='';document.querySelector('.hail')?.remove()},ms) }, news=v.big&&v.big.i>bigSeen; if(news) bigSeen=v.big.i;
     if(v.winner!=null){ if(!old||old.winner==null){ hail=''; finish(old) } }
