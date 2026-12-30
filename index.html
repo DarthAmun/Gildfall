@@ -166,7 +166,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .wax{position:absolute;border-radius:47% 53% 51% 49%/52% 48% 53% 47%;background:var(--c);box-shadow:inset 0 0 0 2px #0003,inset 0 0 0 6px #0000001f,inset 3px 4px 3px #fff4,1px 3px 4px #000a;display:grid;place-items:center;color:#fff3d8}.wax svg{width:62%}
 .cap1{position:absolute;left:0;right:0;display:grid;justify-items:center;padding:0 8px}.cap1 span{background:var(--paper);color:var(--cink);border:1.5px solid #a8741d;border-radius:10px;box-shadow:0 5px 16px #000b;padding:6px 14px;font-weight:700;font-size:16px;line-height:1.2;text-align:center;text-wrap:balance;max-width:min(520px,100%)}.cap1 b{color:#8a1f10}.cap1 i{display:block;font-style:normal;font-size:14px;color:#5a4426}
 .num1{position:absolute;left:0;top:0;font-size:38px;font-weight:800;line-height:1;color:#fff3d8;-webkit-text-stroke:5px #1a0d08;paint-order:stroke fill;white-space:nowrap}.num1.well{color:#9be8b8}.num1.gold{color:#ffd76a;font-size:30px}
-.didl{display:grid;gap:7px}.didl .btn{display:flex;gap:12px;align-items:center;text-align:left;font-weight:500;line-height:1.25;padding:7px 10px}.didl .btn>span:last-child{flex:1}.bk1{display:grid;place-items:center;font-size:20px;color:#e7c46a;background:#4a120e;box-shadow:0 0 0 1px #5a3a0c,0 0 0 2px #dba94a}.pace{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pace b{grid-column:1/-1;text-align:center}.pace .btn{padding:6px;line-height:1.15}
+.didl{display:grid;gap:7px}.didl .btn{display:flex;gap:12px;align-items:center;text-align:left;font-weight:500;line-height:1.25;padding:7px 10px}.didl .btn>span:last-child{flex:1}.bk1{display:grid;place-items:center;font-size:20px;color:#e7c46a;background:#4a120e;box-shadow:0 0 0 1px #5a3a0c,0 0 0 2px #dba94a}.pace{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pace p{grid-column:1/-1;margin:0;text-align:center}.pace b{grid-column:1/-1;text-align:center}.pace .btn{padding:6px;line-height:1.15}
 .hail{position:fixed;inset:34% 0 auto;text-align:center;z-index:8;background:var(--paper);color:var(--cink);border:solid #dba94a;border-width:5px 0;box-shadow:0 0 0 1px #5a3a0c,0 10px 40px #000a;font-size:18px;font-weight:700;padding:18px;pointer-events:none;animation:hail 2.6s both}.hail .f{font-size:46px;line-height:1;color:#5a1a0e}.hail{--pd:#5a1a0e}.hail .rise{bottom:100%}
 @keyframes hail{0%{transform:scaleY(0)}10%,85%{transform:none;opacity:1}100%{opacity:0}}
 .hits{display:grid;gap:8px}.hit{display:flex;gap:10px;align-items:center;background:#fff8e480;border:1px solid #a8741d80;border-radius:10px;padding:8px 10px;text-align:left;width:100%}button.hit{border:1.5px solid #a8741d}.hit b{flex:1}.hit .kill{color:#a3200c;font-weight:800}
@@ -1992,7 +1992,7 @@ const Net = (() => {
      Each gets its own view like any guest and answers with actions. PAUSE is how long you can look at a step before the next one,
      a bit shorter when several computers take their turns one after the other. */
   const PAUSE={opening:400,unearth:900,war:1900,echo:1900,cool:1300,mask:1500,unmask:1900,play:1900,spring:1900,vigil:1900,levy:1900,encore:1900,fuse:1700,attack:1500,pack:900,hide:900,end:900,to:700}, sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  async function drive(){ const h=H; if(!h?.bot||!h.st||h.busy||h.hold) return; const look=i=>JSON.parse(JSON.stringify(Engine.view(h.st,i))), bots=h.seats.map((_,i)=>i).filter(machine), haste=(bots.length>1?.7:1)*(cb.quick?.()?.5:1);
+  async function drive(){ const h=H; if(!h?.bot||!h.st||h.busy||h.hold) return; const look=i=>JSON.parse(JSON.stringify(Engine.view(h.st,i))), bots=h.seats.map((_,i)=>i).filter(machine), haste=(bots.length>1?.7:1)*(cb.haste?.()??1);
     let v, seat; for(seat of bots){ v=look(seat); if(Bot.wanted(v)) break; v=null } if(!v||h.bot.lesson&&cb.held?.()) return; h.busy=true; const no=h.steps, now=Date.now();
     try{ const free=v.turn===seat&&!v.stack.length&&!v.fight&&!v.ask; let l;
       if(h.fails) l=[Bot.plain(v,h.fails)];
@@ -2001,7 +2001,7 @@ const Net = (() => {
       else { const end=now+(bots.length>1?1300:2000), g=Bot.think(v,h.seats[seat].level||h.bot.level,()=>Date.now()>end); let t=now, r;
         while(!(r=g.next()).done) if(Date.now()-t>12){ await sleep(0); if(H!==h||h.steps!==no) break; t=Date.now() }
         l=r.done?r.value:null }
-      const wait=v.stack.length?1200*haste-(Date.now()-h.since):(v.fight&&machine(v.fight.a)&&machine(v.fight.d)?1400:(h.rest||900)*haste)-(Date.now()-now);; // they all think about the same card at the same time
+      const wait=v.stack.length?1200*haste-(Date.now()-h.since):(v.fight&&machine(v.fight.a)&&machine(v.fight.d)?1400*haste:(h.rest||900)*haste)-(Date.now()-now);; // they all think about the same card at the same time
       if(l&&wait>0) await sleep(wait); while(cb.busy?.()&&H===h&&h.steps===no) await sleep(60); // the table still shows the step before, or you are reading a card
       if(H===h&&h.steps===no&&l){ const a=l[0]; if(free||v.fight) h.plan=l.slice(1);
         if(v.fight&&a.a==='order'){ run(seat,a); h.plan=[]; run(seat,{a:'hit'}) } else run(seat,a) } }
@@ -2414,7 +2414,7 @@ function home(){ const knows=learned()||g, n=Object.keys(DECKS).length;
   ${g?door('oath','Your guild',`${cores(g.cores)} monster cores, ${Guild.sum(g.cards)} cards, ${g.decks.length} deck${g.decks.length===1?'':'s'}${g.free.length?`. <b>${g.free.length} free pack${g.free.length>1?'s':''} to open!</b>`:''}`,{x:'enter'},'wide first'):door('oath','Found your guild','Choose a starter deck, win cores, open packs and build your own decks.',{x:'enter'},knows?'wide first':'')}
   ${door('yard','Practice',`Play any of the ${n} guildmasters against the computer.`,{x:'go2',h:'#practice'})}
   ${door('kitchen','Play with friends','Open a room, or join one with its code.',{x:'go2',h:'#friends'})}</div>
-  <div class="row mid">${btn('Rules',{x:'rules'})}${btn('Card gallery',{x:'gallery'})}${btn('Tutorial',{x:'lessons'})}</div></main>` }
+  <div class="row mid">${btn('Rules',{x:'rules'})}${btn('Card gallery',{x:'gallery'})}${btn('Tutorial',{x:'lessons'})}${btn('Settings',{x:'set'})}</div></main>` }
 
 /* choosing a guildmaster, for practice and for rooms: all of them small, the chosen one large beside or below them */
 const HOUSES=()=>{ const l=[['Simple to learn',STARTERS],['The great four',Object.keys(CAMPS)],['Three principles',ROAMERS]], more=Object.keys(DECKS).filter(k=>!l.some(x=>x[1].includes(k))); return more.length?[...l,['More',more]]:l };
@@ -2976,7 +2976,8 @@ function sheet(){
   if(S.k==='deck'&&pays()) return paper(`<h2>Your deck</h2><p style="margin:0;text-align:center">${V.players[V.me].deckN} cards left. You draw 2 at the start of your turn.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='deck') return paper(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='dun'){ if(!V.slots[S.s]) return ''; return wrap(`${siteWrit(V.slots[S.s].id)}${btn('Close',{x:'close'})}`) }
-  if(S.k==='more') return paper(`<h2>${L?.bot?.camp?E(CAMPS[L.bot.camp.k].steps[L.bot.camp.i].n):L?.bot?.lesson?'Tutorial':L?.bot?`Computer, ${E(Bot.LEVELS[L.bot.level].n)}`:`Room ${E(L?.code||'')}`}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('Rules',{x:'rules'})}${btn(Sound.off?'Sound is off':'Sound is on',{x:'mute'})}${btn('Leave the table',{x:'leave'})}</div>${L?.bot&&!L.bot.lesson?`<div class="pace"><b>How fast rivals play</b>${Object.entries(Show.PACES).map(([k,l])=>btn(l,{x:'pace',k},k===Show.pace?'go':'')).join('')}</div>`:''}${btn('Close',{x:'close'})}`);
+  if(S.k==='set'){ const p=(t,l)=>`<div class="pace"><b>${t}</b>${l}</div>`; return paper(`<h2>Settings</h2>${p('Animations in matches',Object.entries(Show.PACES).map(([k,l])=>btn(l,{x:'pace',k},k===Show.pace?'go':'',`aria-pressed="${k===Show.pace}"`)).join('')+`<p>${Show.ABOUT[Show.pace]}</p>`)}${p('Sound',btn('On',{x:'mute',v:0},Sound.off?'':'go',`aria-pressed="${!Sound.off}"`)+btn('Off',{x:'mute',v:1},Sound.off?'go':'',`aria-pressed="${Sound.off}"`))}${btn(V?'Back':'Close',{x:V?'more':'close'})}`) }
+  if(S.k==='more') return paper(`<h2>${L?.bot?.camp?E(CAMPS[L.bot.camp.k].steps[L.bot.camp.i].n):L?.bot?.lesson?'Tutorial':L?.bot?`Computer, ${E(Bot.LEVELS[L.bot.level].n)}`:`Room ${E(L?.code||'')}`}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('Rules',{x:'rules'})}${btn('Settings',{x:'set'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='rules') return ruleSheet();
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
   if(c.hid) return paper(`<h2>${c.z==='pro'?'A hidden ruse':c.z==='grave'?'A shallow grave':c.seed?'A face-down seed':'A face-down supply'}</h2><p class="soft" style="margin:0">It belongs to ${E(nm(c.own))}.${c.z==='pro'?' They can spring it when its trigger comes true.':c.z==='grave'?' Only they may look at it.':''}</p><div class="opts">${o.map(x=>btn(...x)).join('')}</div>${btn('Close',{x:'close'})}`);
@@ -3052,7 +3053,7 @@ function ask(){ const q=V.ask;
    transform and opacity only, and reads nothing but the two views, so new cards need no code here. What you do yourself is shown, too, only faster;
    a card you dropped somewhere does not fly in, it only lands. */
 const Show=(()=>{
-  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, PACES={normal:'Normal',fast:'Fast',tap:'Wait for my tap'}, TAU=Math.PI*2;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, PACES={normal:'Normal',fast:'Fast',tap:'Wait for my tap',off:'Off'}, ABOUT={normal:'Every step is shown, one after the other.',fast:'Every step is shown, in about half the time.',tap:'After each step of the computer, the match waits until you tap.',off:'Nothing moves, and the computer plays almost without pauses. The button “What they did” still lists every step.'}, TAU=Math.PI*2;
   let box=null, cv, g, S1=1, parts=[], draws=[], drawing=false, last=0; // the layer and what is painted on it
   let queue=[], on=false, early=false, no=0, cut=null, held=null, quiet=new Set(), seenDid=0, dropped=null, redoing=false; // what is going on
   let next=null; // what you asked for while the table was still showing the step before
@@ -3188,7 +3189,7 @@ const Show=(()=>{
   const hush=u=>{ quiet.add(u); el(u)?.classList.add('hush1') }, tidy=()=>{ quiet.clear(); document.querySelectorAll('.hush1').forEach(e=>e.classList.remove('hush1')) };
 
   /* -- one state after the other -- */
-  const worth=(old,v)=>!!old&&!document.hidden&&!S&&!drag?.on&&v.did&&v.did.n!==seenDid&&old.me===v.me&&v.turnNo>=old.turnNo&&v.did.a!=='opening'&&!!q('#t');
+  const worth=(old,v)=>pace!=='off'&&!!old&&!document.hidden&&!S&&!drag?.on&&v.did&&v.did.n!==seenDid&&old.me===v.me&&v.turnNo>=old.turnNo&&v.did.a!=='opening'&&!!q('#t');
   function note1(s){ if(redoing||s.by==null) return; if(s.old.turn===s.v.me&&s.v.turn!==s.v.me) { acts=[]; cur=null }
     const l=s.log.filter(t=>!/^.* draws \d? ?cards?\.$/.test(t)), done=s.done.some(x=>x.i&&cur?.i===x.i); let w=s.own?'':words(s);
     if(w){ cur={t:w,l:[],c:s.use.c||null,g:s.use.k==='attack'?s.v.slots[s.use.s]?.id:null,i:s.use.i,p:s.by,steps:[]}; acts.push(cur) }
@@ -3209,7 +3210,7 @@ const Show=(()=>{
   return { take(v,f){ apply=f; queue.push(structuredClone(v)); /* the host's view shares its log and stack with the running match */ loop() }, clear, redo, sync(){ for(const u of quiet) el(u)?.classList.add('hush1') },
     get busy(){ return on||queue.length>0 }, get early(){ return early }, get acts(){ return acts }, skip(){ cut?.() }, later(f){ next=f; cut?.() },
     drop(u,x,y){ const w=el(u)?.offsetWidth||70; dropped={u,x,y:y-w*.45,w:w*1.1} },
-    get pace(){ return pace }, set pace(k){ pace=PACES[k]?k:'normal'; Net.store.set('pace',pace); if(pace!=='tap') cut?.() }, PACES } })();
+    get pace(){ return pace }, set pace(k){ pace=PACES[k]?k:'normal'; Net.store.set('pace',pace); if(pace!=='tap') cut?.() }, PACES, ABOUT } })();
 
 /* ---- input ---- */
 const anew=()=>{ V=S=null; noteSeen=bigSeen=lootSeen=0; hail=''; Show.clear(); wins=null; document.querySelector('.conf')?.remove(); fresh.clear() }; // a new game counts its messages from the start again
@@ -3241,7 +3242,7 @@ function local(a){ const c=V?.cards[a.u]; fail='';
     loot(){ S={k:'pick',loot:1,end:a.end,title:a.end?'You still have loot':'Your loot: who returns to your hand?',o:zone('grave',V.me).filter(cre).map(x=>({c:x.u,l:`Return ${D(x).n}`,a:{a:'to',u:x.u,z:'hand'}}))};render() },
     end(){ spoils()?local({x:'loot',end:1}):send({a:'end'}) },
     packing(){ S={k:'pick',title:V.players[V.me].packs?'Plant which card as a seed?':'Pack which card as a supply?',o:zone('hand',V.me).map(x=>({c:x.u,l:`Pack ${D(x).n}`,a:{a:'pack',u:x.u}}))};render() }, look(){S=null;Net.look(a.p)}, note(){noteSeen=a.i;render()},
-    grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, did(){S={k:'did'};render()}, redo(){Show.redo(a.i)}, pace(){Show.pace=a.k;S=was;render()}, mute(){Sound.off=!Sound.off;Net.store.set('mute',Sound.off);Sound.play('set');S=was;render()}, help(){local({x:'rules'})}, rules(){ if(V||L) S={k:'rules'},render(); else{ const n=document.getElementById('name'); if(n) me.name=n.value; visit('#rules'); scrollTo(0,0) } if(a.k) toSection(a.k) },
+    grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, did(){S={k:'did'};render()}, redo(){Show.redo(a.i)}, set(){S={k:'set'};render()}, pace(){Show.pace=a.k;S=was;render()}, mute(){Sound.off=!!a.v;Net.store.set('mute',Sound.off);Sound.play('land');S=was;render()}, help(){local({x:'rules'})}, rules(){ if(V||L) S={k:'rules'},render(); else{ const n=document.getElementById('name'); if(n) me.name=n.value; visit('#rules'); scrollTo(0,0) } if(a.k) toSection(a.k) },
     section(){ if(V||L) S={k:'rules'}; else history.replaceState(history.state,'','#rules/'+a.k); toSection(a.k) },
     way(){ const n=c.id==='burn'?0:D(c).eat||0, got=a.eat||[]; if(got.length<n) return choose(`Use up which supply? ${got.length+1} of ${n}`,zone('sup',V.me).filter(x=>!got.includes(x.u)).map(x=>({l:`${D(x).n}${x.ex?' (tapped)':''}`,c:x.u,s:x.ex?'Tapped':'Ready',a:{...a,eat:[...got,x.u]}})),'You have too few supplies.');
       const whose=x=>({l:`${D(x).n} · ${x.own===V.me?'yours':nm(x.own)}`,c:x.u,s:x.own===V.me?'Yours':nm(x.own)});
@@ -3371,7 +3372,7 @@ const Desk=(()=>{ let box=null, who=0, find='', to='hand', look=false;
   document.addEventListener('click',e=>{ if(e.target.closest('[data-desk]')) show() });
   return { page, turn, wipe, button:()=>Net.bench()?`<button class="btn sm ${Net.bench().hold?'hot':''}" data-desk="1">${Net.bench().hold?'Paused':'Test'}</button>`:'',
     sync(){ if(box) V&&Net.bench()?fill():shut(); let p=document.querySelector('.testing'); if(!Net.test||V){ p?.remove(); return } if(!p){ p=document.createElement('a'); p.className='testing'; p.href='#backstage'; p.textContent='Test mode'; document.body.append(p) } } } })();
-Net.init({ held:()=>taught()&&(!lesson()||!!lesson().next), quick:()=>Show.pace==='fast'&&!taught(), busy:()=>Show.busy||!!S&&!taught()&&V?.winner==null, lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ Show.take(v,v=>{ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
+Net.init({ held:()=>taught()&&(!lesson()||!!lesson().next), haste:()=>!taught()&&{fast:.5,off:.12}[Show.pace]||1, busy:()=>Show.busy||!!S&&!taught()&&V?.winner==null, lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ Show.take(v,v=>{ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
     // the cards that a computer just moved glow for a moment
     if(L?.bot&&old){ fresh=new Set(v.did?Object.values(v.cards).filter(c=>c.own!==v.me&&['hall','dun','bp','pro','on','sup'].includes(c.z)&&(old.cards[c.u]?.z!==c.z||old.cards[c.u]?.s!==c.s)).map(c=>c.u):[]);
     }
