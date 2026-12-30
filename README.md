@@ -7,7 +7,7 @@ A trading card game about rival guilds, for 2 to 4 players. This is the online t
 1. Choose **Play with friends**, pick a guildmaster and press **Open a new room** to get a five-letter code.
 2. Send your friends the link of the room, or let them type in the code on the same page.
 
-Players in a room can write to each other with the chat button, in the lobby and during the match.
+Players in a room can write to each other with the chat button, in the lobby and during the match. The host can give free seats to computers, so two friends can also play together against two of them.
 
 **Practice** lets you pick any guildmaster and gives you one, two or three opponents on Easy, Medium or Hard. With several, everyone plays for themselves. **Two against two** gives you a partner instead. The computer runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Play both sides**, on the same page, lets you play both sides.
 
@@ -32,6 +32,12 @@ The solo game: try the four starter decks, keep one, win monster cores against t
 Whoever beats a rival guild once can face its guildmaster in a **boss battle**. A boss bends the rules and joins your guild when you win. Their texts are in `BOSSES`, what they do is in `BOSS`.
 
 Prices, rewards, pack contents and the rules for building a deck are at the top of `Guild` in `index.html`. **What’s inside** on the Packs page shows the exact chance of every card for the player's collection. `Guild.odds()` works it out, so change it together with `open()` and `special()`.
+
+## Quests, achievements and the weekly challenge
+
+All three are on the **Goals** page of your guild (`#my-guild/goals`). A new quest comes every day, up to three wait, and none runs out. Every Monday brings one strange rule for both sides, worked out from the date, so everyone gets the same one without a server. Big achievements let you choose a card that gets gold leaf or full art.
+
+Quests are in `QUESTS` and achievements in `AIMS`, both in `Guild`; `count()` adds up a finished match, from what `tally()` in the Engine noted. The strange rules have their texts in `ODD`, what they do is wherever the Engine asks for `st.odd`. Keep all of them independent of the prestige goal, the number of dungeons and the deck size.
 
 ## Working on it
 
