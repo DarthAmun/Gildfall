@@ -31,6 +31,12 @@ Whoever beats a rival guild once can face its guildmaster in a **boss battle**. 
 
 Prices, rewards, pack contents and the rules for building a deck are at the top of `Guild` in `index.html`. **What’s inside** on the Packs page shows the exact chance of every card for the player's collection. `Guild.odds()` works it out, so change it together with `open()` and `special()`.
 
+## Quests, achievements and the weekly challenge
+
+All three are on the **Goals** page of your guild (`#my-guild/goals`). A new quest comes every day, up to three wait, and none runs out. Every Monday brings one strange rule for both sides, worked out from the date, so everyone gets the same one without a server. Big achievements let you choose a card that gets gold leaf or full art.
+
+Quests are in `QUESTS` and achievements in `AIMS`, both in `Guild`; `count()` adds up a finished match, from what `tally()` in the Engine noted. The strange rules have their texts in `ODD`, what they do is wherever the Engine asks for `st.odd`. Keep all of them independent of the prestige goal, the number of dungeons and the deck size.
+
 ## Working on it
 
 Every large card shows the symbol of its set after its type. Sets are in `SETS`; a card without `set` belongs to the first one, The Gates Stand Open.
