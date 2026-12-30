@@ -128,7 +128,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .c .wi~.co:has(.crk){font-size:calc(var(--u)*30)}
 /* a supply that is used up breaks in two */
 .gone{position:fixed;left:50%;top:38%;z-index:8;width:180px;margin-left:-90px;text-align:center;font-weight:800;pointer-events:none;animation:gone 2.2s both}
-.gone .c{--w:92px;position:absolute;left:44px;top:0;box-shadow:none;filter:grayscale(.5) brightness(.8)}.gone .two{position:relative;height:150px}.gone .big{position:absolute;left:0;right:0;top:32px;display:grid;place-items:center;font-size:66px;filter:drop-shadow(0 2px 3px #000)}.gone .big .in{height:1em;width:.7em;margin:0}
+.more60{text-align:center}.more60 summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:700}.more60 p{margin:0 0 8px;padding:0 12px;line-height:1.6}.gone .c{--w:92px;position:absolute;left:44px;top:0;box-shadow:none;filter:grayscale(.5) brightness(.8)}.gone .two{position:relative;height:150px}.gone .big{position:absolute;left:0;right:0;top:32px;display:grid;place-items:center;font-size:66px;filter:drop-shadow(0 2px 3px #000)}.gone .big .in{height:1em;width:.7em;margin:0}
 .gone .c:first-child{clip-path:polygon(0 0,100% 0,100% 40%,68% 52%,42% 38%,0 56%);transform:translate(-8px,-10px) rotate(-7deg)}.gone .c:nth-child(2){clip-path:polygon(0 60%,42% 42%,68% 56%,100% 44%,100% 100%,0 100%);transform:translate(8px,10px) rotate(6deg)}
 .gone b{display:inline-block;white-space:nowrap;position:relative;left:50%;transform:translateX(-50%);background:#1f182bf0;border:1px solid #d9b05a;border-radius:10px;padding:5px 12px;margin-top:8px}
 .c.new{animation:new 1.4s ease-out}@keyframes new{0%,60%{box-shadow:0 0 0 3px #f3d27c,0 0 18px 6px #f3d27c}}
@@ -718,7 +718,26 @@ const ODD = {
   market: {n:'Market Day', x:'Each guild draws 1 more card when its turn starts.', art:'fair'},
   heirlooms: {n:'Heirlooms', x:'Each guild starts with a random blueprint in play.', art:'walls'}
 };
-if (typeof module !== 'undefined') module.exports = {ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
+/* "One dungeon": a mode to try other base rules, for two guilds. newGame(…,{lone:true}) turns it on, look for st.lone in the Engine: one dungeon, the first spell or relic a guild
+   plays in a turn draws a card, a won fight in the dungeon gives 1 prestige, and everyone plays the deck of their guildmaster with 20 more cards (MORE).
+   To take it out again: delete this block and everything with "lone" in this file. */
+const LONE = {n:'One dungeon', x:'There is only one dungeon, for both guilds. The first spell or relic you play in each turn draws a card. If you win a fight in the dungeon and your party still stands, you gain 1 prestige. Everyone plays with 60 cards.'};
+const MORE = {
+  tove:{banner:3,owl:3,mason:3,innkeeper:2,seercat:2,wyrm:1,blade:1,shoulder:2,oath:1,spyglass:2},
+  nix:{seller:3,runner:2,mechanic:2,wrench:3,wine:3,prize:2,everything:2,mirror:2,twin:1},
+  grusk:{pikeman:3,marshal:3,widow:3,bones:3,herald:2,rise:3,badair:3},
+  linnet:{poet:3,shepherd:3,painter:3,conductor:2,stage:1,compost:2,rain:2,harvest:1,coat:1,colossus:1,acorn:1},
+  morrow:{bones:3,seercat:2,owl:1,floor:2,empty:3,dagger:3,walls:2,badair:2,wine:1,foretold:1},
+  bram:{ox:3,sprout:2,infirmary:2,yard:2,charm:3,splitter:2,compost:2,rally:2,harvest:1,blade:1},
+  fenna:{duelist:3,poet:3,marshal:3,masterpiece:1,idea:1,burn:1,prize:2,coat:2,crown:2,borrowed:2},
+  pell:{idea:3,rally:2,floor:3,empty:2,wine:2,coat:2,dagger:3,infirmary:2,poet:1},
+  avenor:{banner:2,mason:3,omens:2,seercat:2,shoulder:2,oath:2,infirmary:1,kitchen:1,blade:2,book:2,starroom:1},
+  corvane:{nobody:3,courier:1,collector:3,wrench:3,mirror:2,prize:2,everything:2,crown:1,lab:1,walls:1,wine:1},
+  maerith:{general:2,widow:2,bones:2,robber:2,marshal:2,peakwyrm:1,badair:3,bell:2,camp:1,borrowed:1,shovel:1,tear:1},
+  virelai:{poet:3,painter:3,shepherd:3,conductor:2,muse:2,colossus:1,stage:1,harvest:2,rain:2,coat:1}
+};
+const listOf = (deck,lone) => { const l={...DECKS[deck].list}; if(lone) for(const id in MORE[deck]) l[id]=(l[id]||0)+MORE[deck][id]; return l };
+if (typeof module !== 'undefined') module.exports = {LONE,MORE,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
 </script>
 <!-- RULES -->
 <script>
@@ -750,12 +769,12 @@ const Engine = (() => {
      x.mix is how many of each card type its deck has. Only the guild itself sees both, see view() */
   const tally=(st,p,k)=>{ if(st.quick) return; const n=st.players[p].n??={}; n[k]=(n[k]||0)+1 };
   const HEIRS=['infirmary','yard','kitchen','starroom','walls','mirror','bell','props','stage','greenhouse']; // blueprints that help every guild
-  function newGame(players, art, rules) { // rules: {goal} for a match with another goal, {teams:true} for pairs, {odd} for a rule of ODD. A player's edge: creatures that already stand in their hall
+  function newGame(players, art, rules) { // rules: {goal} for a match with another goal, {teams:true} for pairs, {odd} for a rule of ODD, {lone:true} for one dungeon. A player's edge: creatures that already stand in their hall
     const st = {players:[],cards:{},slots:[],stack:[],passes:[],turn:0,round:1,turnNo:1,dry:0,claimedAny:false,claimedNow:false,
-      fight:null,ask:null,again:null,winner:null,log:[],li:0,o:1,art:art||{},...(rules?.goal>0&&{goal:rules.goal}),...(rules&&Object.hasOwn(ODD,rules.odd||'')&&{odd:rules.odd})};
+      fight:null,ask:null,again:null,winner:null,log:[],li:0,o:1,art:art||{},...(rules?.goal>0&&{goal:rules.goal}),...(rules&&Object.hasOwn(ODD,rules.odd||'')&&{odd:rules.odd}),...(rules?.lone&&players.length===2&&{lone:true})};
     if(rules?.teams&&players.length===4){ st.teams=true; st.goal??=PAIRGOAL }
     players.forEach((pl,p)=>{
-      const dk = pl.own ? {gm:pl.deck,list:pl.own.list,dungeons:pl.own.dungeons} : DECKS[pl.deck]; // own: a deck from the deck builder
+      const dk = st.lone ? {...DECKS[pl.deck],list:listOf(pl.deck,1)} : pl.own ? {gm:pl.deck,list:pl.own.list,dungeons:pl.own.dungeons} : DECKS[pl.deck]; // own: a deck from the deck builder
       st.players.push({name:pl.name,deck:pl.deck,prestige:0,claimed:[],tax:0,path:null,fused:0,disc:0,packs:0,gmUsed:false,types:[],...(pl.boss&&Object.hasOwn(BOSS,pl.boss)&&{boss:pl.boss})});
       const ids=[]; for(const [id,n] of Object.entries(dk.list)) for(let i=0;i<n;i++) ids.push(id);
       st.players[p].mix=ids.reduce((a,id)=>({...a,[CARDS[id].t]:(a[CARDS[id].t]||0)+1}),{});
@@ -764,6 +783,7 @@ const Engine = (() => {
       add(st,dk.gm,p,'guild'); const mine=shuffle([...dk.dungeons]); st.slots.push({id:mine[0],by:p,holder:null}); // one of the three, drawn blind, stays for the whole match
     });
     if(st.odd) say(st,`This week’s rule, ${ODD[st.odd].n}: ${ODD[st.odd].x}`);
+    if(st.lone){ const l=Object.keys(DUNGEONS); st.slots=[{id:l[Math.random()*l.length|0],by:null,holder:null}]; say(st,`${LONE.n}: ${LONE.x}`) }
     st.players.forEach((_,p)=>draw(st,p,5));
     st.turn=Math.random()*players.length|0;
     st.first=st.turn;
@@ -1114,6 +1134,9 @@ const Engine = (() => {
     if(f.h!=null){ part(st,f.h); return sweep(st) }
     if(dd.length) da.forEach(c=>{put(st,c,'hall');c.ex=true});
     st.slots[f.s].holder=dd.length?f.d:da.length?f.a:null;
+    const top=!st.lone||dd.length&&da.length?null:dd.length?f.d:da.length?f.a:null, best=st.players[top];
+    if(best){ best.prestige++; best.claimed.push('fight'); best.delved=st.turnNo; st.claimedAny=st.claimedNow=true; const s=`${name(st,top)} wins the fight`; say(st,`${s} and gains 1 prestige.`);
+      if(best.prestige>=goal(st)){ st.winner=top; say(st,`${name(st,top)} wins with ${best.prestige} prestige.`) } else st.big={i:++st.li,t:s,s:`+1 prestige, now ${best.prestige} of ${goal(st)}`,p:top} }
     if(!dd.length&&da.some(c=>c.id==='marshal')){ da.forEach(c=>{ if(!c.sub) c.ex=false }); say(st,`Marshal of the Iron Road: ${name(st,f.a)}’s creatures there are ready.`) }
     const pl=st.players[f.a]; if(!dd.length&&da.length&&pl.war){ pl.war=false; topSupply(st,f.a,2); say(st,`The war is won. ${name(st,f.a)} returns to planting and gains 2 supplies.`) } // Bram
     say(st,dd.length?`${name(st,f.d)} still holds it.`:da.length?`${name(st,f.a)} now holds it.`:'Nobody is left. The dungeon is empty.');
@@ -1385,6 +1408,7 @@ const Engine = (() => {
     if(ty.length===2&&!ty.includes(kindOf(c))){ const l=all(st).filter(k=>k.own===p&&inPlay(k)), lead=l.filter(k=>k.id==='conductor'); if(lead.length){ all(st).filter(k=>pal(st,k.own,p)&&inPlay(k)).forEach(k=>{ if(!k.sub&&(k.id!=='conductor'||lead.length>1)) k.ex=false }); say(st,`Conductor of the Storm: ${name(st,p)}’s other creatures are ready.`) } }
     if(!ty.includes(kindOf(c))&&ty.push(kindOf(c))===2){ const n=zone(st,'bp',p).filter(k=>k.id==='stage').length; may(st,p,'draw',n,'The Open Stage') }
     if(c.id==='painter'&&!fl) delete d.t; // no Flourish, no target
+    if(st.lone&&!isCre(c)&&me.lured!==st.turnNo){ me.lured=st.turnNo; draw(st,p,1); say(st,`${name(st,p)} draws a card for the first spell or relic this turn.`) }
     push(st,{k:'card',u:c.u,by:p,d,fl,...(feed&&{n:feed}),label:cd.n}) }
 
   const AFTER=['mask','unmask','unearth','war','cool','play','hide','unhide','pack','rest','use','levy','encore','fuse','help','raid','home','attack'];
@@ -1461,13 +1485,13 @@ const Bot = (() => {
 
   /* ---- a complete game that fits everything this seat can see ---- */
   function imagine(v){
-    const st={}; for(const k of ['goal','odd','teams','slots','stack','turn','first','round','turnNo','dry','claimedAny','claimedNow','fight','ask','again','winner','o']) st[k]=copy(v[k]);
+    const st={}; for(const k of ['goal','odd','lone','teams','slots','stack','turn','first','round','turnNo','dry','claimedAny','claimedNow','fight','ask','again','winner','o']) st[k]=copy(v[k]);
     Object.assign(st,{passes:[],log:[],li:0,art:{},cards:{},quick:[]});
-    st.players=v.players.map(x=>({name:x.name,deck:x.deck,prestige:x.prestige,claimed:[...x.claimed],tax:x.tax,path:x.path,delved:x.delved,fused:x.fused,disc:x.disc,packs:x.packs,gmUsed:x.gmUsed,gmTurn:x.gmTurn,heat:x.heat,war:x.war,sight:x.sight,vigil:x.vigil,types:[...x.types||[]],note:x.note,owls:x.owls,guess:x.guess,guessN:x.guessN,sprung:x.sprung,prof:x.prof,risen:x.risen,bell:x.bell,poet:x.poet,...(x.plays&&{plays:{...x.plays}})}));
+    st.players=v.players.map(x=>({name:x.name,deck:x.deck,prestige:x.prestige,claimed:[...x.claimed],tax:x.tax,path:x.path,delved:x.delved,fused:x.fused,disc:x.disc,packs:x.packs,gmUsed:x.gmUsed,gmTurn:x.gmTurn,heat:x.heat,war:x.war,sight:x.sight,vigil:x.vigil,types:[...x.types||[]],note:x.note,owls:x.owls,guess:x.guess,guessN:x.guessN,sprung:x.sprung,prof:x.prof,risen:x.risen,bell:x.bell,poet:x.poet,lured:x.lured,...(x.plays&&{plays:{...x.plays}})}));
     const put=c=>{ st.cards[c.u]=c; st.quick.push(c) }, seen=Object.values(v.cards);
     seen.forEach(c=>{ if(c.hid) return; const {e,cost,fit,...k}=c; put({...k}) });
     v.players.forEach((x,p)=>{ // what is left of the deck list, spread over all the places nobody can look into
-      const rest={...DECKS[x.deck].list}; seen.forEach(c=>{ if(!c.hid&&(c.org??c.own)===p&&rest[c.real||c.id]) rest[c.real||c.id]-- });
+      const rest=listOf(x.deck,v.lone); seen.forEach(c=>{ if(!c.hid&&(c.org??c.own)===p&&rest[c.real||c.id]) rest[c.real||c.id]-- });
       const ids=mix(Object.entries(rest).flatMap(([id,n])=>Array(n).fill(id))), any=Object.keys(DECKS[x.deck].list);
       const take=ruse=>{ const i=ruse&&Math.random()<.85?ids.findIndex(id=>CARDS[id].ph!=null):-1; return (i<0?ids.pop():ids.splice(i,1)[0])||any[Math.random()*any.length|0] };
       st.quick.forEach(c=>{ if(c.id==='mask'&&!c.real&&(c.org??c.own)===p) c.real=take() });
@@ -1592,7 +1616,7 @@ const Bot = (() => {
     const sup=zone(st,'sup',p).length, use=c=>D(c).c>sup+2?-D(c).c:D(c).c;
     if(q.k==='gaze'){ const bp=zone(st,'bp',p), has=c=>D(c).s==='Blueprint'&&(crowded(st,p)||bp.some(k=>k.id===c.id)), keep=c=>D(c).c<=sup+2&&!has(c)&&!(sup>5&&D(c).c<2&&!owls(st,p));
       return {a:'gaze',top:q.top.map(u=>st.cards[u]).filter(keep).sort((a,b)=>use(b)-use(a)).map(c=>c.u)} }
-    if(q.k==='name'){ const n={}; for(const [id,k] of Object.entries(DECKS[st.players[(p+1)%st.players.length].deck].list)) n[CARDS[id].t]=(n[CARDS[id].t]||0)+k; return {a:'name',t:Object.keys(n).sort((a,b)=>n[b]-n[a])[0]} }
+    if(q.k==='name'){ const n={}; for(const [id,k] of Object.entries(listOf(st.players[(p+1)%st.players.length].deck,st.lone))) n[CARDS[id].t]=(n[CARDS[id].t]||0)+k; return {a:'name',t:Object.keys(n).sort((a,b)=>n[b]-n[a])[0]} }
     if(q.k==='raise'){ const bp=zone(st,'bp',p), l=zone(st,'hand',p).filter(c=>D(c).s==='Blueprint').sort((a,b)=>bp.some(k=>k.id===a.id)-bp.some(k=>k.id===b.id)||D(b).c-D(a).c); return {a:'raise',u:l[0]?.u} }
     if(q.k==='echo'){ if(q.best) return q.best; const base=clone(st); act(base,p,{a:'echo'}); flow(base); let top=score(base,p)+.05, best={a:'echo'}; // tries the spell on every target again
       for(const x of casts(st,p,st.cards[q.u],'echo')){ const n=clone(st), a={a:'echo',y:1,d:x.d}; if(act(n,p,a)) continue; flow(n); const v=score(n,p); if(v>top){ top=v; best=a } } return q.best=best }
@@ -2043,7 +2067,7 @@ const Net = (() => {
   /* ---- host ---- */
   function host(me, saved, solo, bot){
     if(saved?.bot) bot=saved.bot;
-    H={code:saved?.code||code(),seats:saved?.seats||[{name:str(me.name,18)||'Host',deck:okDeck(me.deck),own:okOwn(me),tok:'host'}],st:saved?.st||null,chat:saved?.chat||[],undo:[],conns:{},solo,bot,since:0,held:{},skip:{},steps:0,plan:[],fails:0,pairs:!!saved?.pairs};
+    H={code:saved?.code||code(),seats:saved?.seats||[{name:str(me.name,18)||'Host',deck:okDeck(me.deck),own:okOwn(me),tok:'host'}],st:saved?.st||null,chat:saved?.chat||[],undo:[],conns:{},solo,bot,since:0,held:{},skip:{},steps:0,plan:[],fails:0,pairs:!!saved?.pairs,lone:saved?!!saved.lone:!!me.lone};
     if(bot){ if(H.st) return push(); (bot.rivals||[bot]).slice(0,3).forEach(x=>H.seats.push({boss:x.boss,edge:x.edge,level:Bot.LEVELS[x.level]?x.level:undefined,name:x.name||'Computer',deck:okDeck(x.deck),tok:'bot'})); start(); return } // bot: one rival {deck,name,level,boss}, or {level,rivals:[up to three of those]}. A rival without a level plays at bot.level. edge and bot.rules: see newGame
     if(solo){ H.seats[0].name='Side one'; H.seats.push({name:'Side two',deck:Object.keys(DECKS).filter(d=>d!==me.deck)[Math.random()*(Object.keys(DECKS).length-1)|0],tok:'solo'}); start(); return }
     open(); push(); cb.chat(H.chat,true) }
@@ -2121,7 +2145,7 @@ const Net = (() => {
   function cheat(p,a){ const h=bench(); if(!h) return; const was=JSON.stringify(h.st); let e; try{ e=Engine.cheat(h.st,p,a) }catch(x){ console.error(x); e='That did not work.' }
     if(e){ h.st=JSON.parse(was); return cb.err(e) } opened(JSON.parse(was)); h.steps++; h.plan=[]; h.fails=0; h.undo.push(was); if(h.undo.length>25) h.undo.shift(); push() }
   function hold(){ const h=bench(); if(!h?.bot) return; h.hold=!h.hold; h.steps++; h.plan=[]; if(!h.hold) drive() }
-  function lobby(){ return {t:'lobby',code:H.code,seats:H.seats.map(s=>({name:s.name,deck:s.deck,...(s.tok==='bot'&&{bot:s.level||'medium'}),on:['host','bot'].includes(s.tok)||!!H.conns[s.tok]})),bot:H.bot,mixed:!H.bot&&crew(),pairs:H.pairs} }
+  function lobby(){ return {t:'lobby',code:H.code,seats:H.seats.map(s=>({name:s.name,deck:s.deck,...(s.tok==='bot'&&{bot:s.level||'medium'}),on:['host','bot'].includes(s.tok)||!!H.conns[s.tok]})),bot:H.bot,mixed:!H.bot&&crew(),pairs:H.pairs,lone:H.lone&&H.seats.length===2} }
   /* computers in a room: n of them join, or with n 0 all leave. Everyone else keeps their name in the chat */
   function shift(o){ H.chat=H.chat.map(x=>({...x,p:H.seats.indexOf(o[x.p])})).filter(x=>x.p>=0); H.seats.forEach(s=>{ try{ H.conns[s.tok]?.send({t:'chat',l:H.chat,all:1}) }catch{} }); cb.chat(H.chat,true) }
   function drop(i){ const o=[...H.seats]; H.seats.splice(i,1); shift(o) }
@@ -2130,14 +2154,15 @@ const Net = (() => {
     for(;n>0&&H.seats.length<4;n--){ const l=Object.keys(DECKS).filter(k=>!H.seats.some(s=>s.deck===k)), k=l[Math.random()*l.length|0]; H.seats.push({name:CARDS[DECKS[k].gm].n.split(/,| the/)[0],deck:k,tok:'bot'}) }
     H.seats.forEach(s=>{ if(s.tok==='bot') s.level=lv }); if(H.seats.length<4) H.pairs=false; push() }
   /* pairs in a room: only the host decides, before the start. p is the seat of the host's partner, it moves opposite the host. Whoever wrote in the chat keeps their name */
+  function lone(yes){ if(!H||H.st||H.bot||H.solo) return; H.lone=!!yes; push() }
   function pairs(yes,p){ if(!H||H.st||H.bot||H.solo) return; H.pairs=!!yes; if(H.seats[p]&&p>0&&H.seats.length===4&&p!==2){ const o=[...H.seats]; [H.seats[p],H.seats[2]]=[H.seats[2],H.seats[p]]; shift(o) } push() }
   function push(){ if(!H) return; skipping(); const L=lobby();
     H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:{...Engine.view(H.st,i),...mind(i),did:H.did}}) }catch{} });
     const me=H.solo?side():0; cb.lobby({...L,you:me,host:true,solo:H.solo}); if(H.st) cb.state({...Engine.view(H.st,me),...mind(me),did:H.did});
     if(H.bot){ if(!H.bot.lesson) store.set('bot',{bot:H.bot,seats:H.seats,st:H.st,at:Date.now()}); return drive() } // the tutorial never replaces a match you can continue
     if(!H.solo) keepRoom(); if(crew()) drive() }
-  const keepRoom=()=>store.set('host',{code:H.code,seats:H.seats,st:H.st,chat:H.chat,pairs:H.pairs,at:Date.now()});
-  function start(){ H.st=Engine.newGame(H.seats,store.get('art')||{},H.bot?H.bot.rules:H.pairs&&H.seats.length===4?{teams:true}:undefined); H.st.solo=!!H.solo; if(H.bot?.lesson) Lesson.deal(H.st,H.bot.lesson); H.undo=[]; H.plan=[]; H.did=null; H.fails=0; H.steps++; push() }
+  const keepRoom=()=>store.set('host',{code:H.code,seats:H.seats,st:H.st,chat:H.chat,pairs:H.pairs,lone:H.lone,at:Date.now()});
+  function start(){ H.st=Engine.newGame(H.seats,store.get('art')||{},H.bot?H.bot.rules:H.lone&&H.seats.length===2?{lone:true}:H.pairs&&H.seats.length===4?{teams:true}:undefined); H.st.solo=!!H.solo; if(H.bot?.lesson) Lesson.deal(H.st,H.bot.lesson); H.undo=[]; H.plan=[]; H.did=null; H.fails=0; H.steps++; push() }
 
   /* ---- guest ---- */
   function join(cd,me,tk){ last={code:str(cd,8).toUpperCase(),name:me.name,deck:me.deck,own:me.own,tok:tk||tok()}; dial() }
@@ -2156,7 +2181,7 @@ const Net = (() => {
   setInterval(()=>{ if(conn?.open&&!H){ try{conn.send({t:'ping'})}catch{} if(Date.now()-conn.last>16000){ conn.last=Date.now(); last.seen=true; dial() } } },5000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&last&&!closing&&!H&&!conn?.open){last.seen=true;dial()} });
 
-  return {init:c=>cb=c,store,test,bench,cheat,hold,host,join,start,pairs,fill,
+  return {init:c=>cb=c,store,test,bench,cheat,hold,host,join,start,pairs,lone,fill,
     act:a=>{ if(H) run(H.solo?side():0,a); else if(conn?.open) conn.send({t:'act',a}); else cb.err('Not connected right now.') },
     chat:m=>{ if(H){ const e=talk(0,m); if(e) cb.err(e) } else if(conn?.open) conn.send({t:'chat',m}); else cb.err('Not connected right now.') },
     look:i=>{ if(H?.solo){H.look=i;push()} },
@@ -2169,7 +2194,7 @@ const Net = (() => {
 <script>
 { const $=document.getElementById('app'), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let hailT=0, lootSeen=0, drag=null, late=false, noClick=0, wins=null, fresh=new Set(), gone='', goneT=0, V=null, L=null, S=null, B=null, reading=false, W='', typed='', status='', toast='', toastT=0, noteSeen=0, bigSeen=0, hail='', fail='';
-const saved=Net.store.get('me')||{}; let me={name:saved.name||'',deck:DECKS[saved.deck]?saved.deck:STARTERS[0],foes:[1,2,3].includes(saved.foes)?saved.foes:1,pairs:!!saved.pairs,mate:DECKS[saved.mate]?saved.mate:'',rivals:(Array.isArray(saved.rivals)?saved.rivals:[saved.rival]).filter(k=>DECKS[k]).slice(0,3),level:Bot.LEVELS[saved.level]?saved.level:'easy',own:saved.own||''};
+const saved=Net.store.get('me')||{}; let me={name:saved.name||'',deck:DECKS[saved.deck]?saved.deck:STARTERS[0],foes:[1,2,3].includes(saved.foes)?saved.foes:1,pairs:!!saved.pairs,lone:!!saved.lone,mate:DECKS[saved.mate]?saved.mate:'',rivals:(Array.isArray(saved.rivals)?saved.rivals:[saved.rival]).filter(k=>DECKS[k]).slice(0,3),level:Bot.LEVELS[saved.level]?saved.level:'easy',own:saved.own||''};
 /* your guild (see Guild), and the page of it that is open: M is null or {p:page, id:deck} */
 let g=Net.test?Guild.rich(Net.store.get('guild')):Guild.clean(Net.store.get('guild')), M=null, prize=null;
 const keep=()=>Net.store.set('guild',g), mydeck=id=>g?.decks.find(d=>d.id===id), playable=()=>(g?.decks||[]).filter(d=>!Guild.wrong(d,g).length);
@@ -2521,14 +2546,16 @@ function home(){ const knows=learned()||g, n=Object.keys(DECKS).length;
 /* choosing a guildmaster, for practice and for rooms: all of them small, the chosen one large beside or below them */
 const HOUSES=()=>{ const l=[['Simple to learn',STARTERS],['The great four',Object.keys(CAMPS)],['Three principles',ROAMERS]], more=Object.keys(DECKS).filter(k=>!l.some(x=>x[1].includes(k))); return more.length?[...l,['More',more]]:l };
 const nick=k=>first(DECKS[k].gm).replace(/^Sister /,'').split(' ')[0]; // for small places
-const picker=(top='')=>`<div class="houses">${top}${playable().length?`<section><h2>Your own decks</h2><div class="row">${playable().map(d=>`<button class="btn ${me.own===d.id?'go':''}" id="own-${d.id}" data-deck="${d.gm}" data-own="${d.id}" aria-pressed="${me.own===d.id}">${E(d.n)}</button>`).join('')}</div></section>`:''}${HOUSES().map(([t,l])=>`<section><h2>${t}</h2><div class="gms">${l.map(k=>{ const id=DECKS[k].gm, on=me.deck===k&&!me.own; return `<button class="gmt" style="${col({id})}" id="gm-${k}" data-deck="${k}" aria-pressed="${on}" aria-label="${E(CARDS[id].n)}"><span class="ar">${art({id})}<span class="gl"></span></span><b class="f">${E(nick(k))}</b><span class="pa">${paths(id).map(sign).join('')}</span></button>` }).join('')}</div></section>`).join('')}</div>`;
-function chosen(){ const own=mydeck(me.own), d=DECKS[me.deck], id=d.gm; return `<div class="deck pickd" style="${col({id})}">${banner(id)}<span class="soft">${own?`Your deck “${E(own.n)}”`:E(d.how)}</span>${own?'':`<div class="row mid">${btn('See the cards',{x:'seedeck',k:me.deck},'sm')}</div>`}</div>` }
+const picker=(top='')=>`<div class="houses">${top}${playable().length&&!lonely()?`<section><h2>Your own decks</h2><div class="row">${playable().map(d=>`<button class="btn ${me.own===d.id?'go':''}" id="own-${d.id}" data-deck="${d.gm}" data-own="${d.id}" aria-pressed="${me.own===d.id}">${E(d.n)}</button>`).join('')}</div></section>`:''}${HOUSES().map(([t,l])=>`<section><h2>${t}</h2><div class="gms">${l.map(k=>{ const id=DECKS[k].gm, on=me.deck===k&&!me.own; return `<button class="gmt" style="${col({id})}" id="gm-${k}" data-deck="${k}" aria-pressed="${on}" aria-label="${E(CARDS[id].n)}"><span class="ar">${art({id})}<span class="gl"></span></span><b class="f">${E(nick(k))}</b><span class="pa">${paths(id).map(sign).join('')}</span></button>` }).join('')}</div></section>`).join('')}</div>`;
+const lonely=()=>me.lone&&W!=='friends'&&!me.pairs&&me.foes===1;
+function chosen(){ const own=!lonely()&&mydeck(me.own), d=DECKS[me.deck], id=d.gm; return `<div class="deck pickd" style="${col({id})}">${banner(id)}<span class="soft">${own?`Your deck “${E(own.n)}”`:E(d.how)}</span>${lonely()?`<details class="more60"><summary>See the 60 cards</summary><p>${Object.entries(listOf(me.deck,1)).sort((a,b)=>byCost(a[0],b[0])).map(([id,n])=>`${n} ${E(CARDS[id].n)}`).join(' · ')}</p></details>`:own?'':`<div class="row mid">${btn('See the cards',{x:'seedeck',k:me.deck},'sm')}</div>`}</div>` }
 const setup=(t,sub,side,bar,top)=>`<main class="start setup paper"><header>${btn('Back',{x:'back'},'sm')}<h1>${t}</h1></header><p class="sub">${sub}</p>${notes()}${W==='friends'?going('host','last'):going('bot')}<div class="split">${picker(top)}<div class="side2">${chosen()}${side}</div></div>${bar?`<div class="gobar">${bar}</div>`:''}</main>`;
 const listed=l=>l.join(', ').replace(/, (?=[^,]*$)/,' and ');
 /* how many computers you play against, their decks (whatever you leave open is a surprise) and how well they play */
 function practice(){ const n=me.pairs?2:me.foes, isOn=(k,v)=>k==='foes'?(me.pairs?'pairs':me.foes)===v:k!=='rival'?me[k]===v:v?me.rivals.includes(v):!me.rivals.length, at=(k,v)=>`id="foe-${k}-${v}" aria-pressed="${isOn(k,v)}"`, pick=(k,v,l)=>btn(l,{x:'foe',k,v},isOn(k,v)?'go':'',at(k,v)), open=n-me.rivals.length;
   const face=(k,w='rival')=>`<button class="btn fc ${isOn(w,k)?'go':''}" data-a='${E(JSON.stringify({x:'foe',k:w,v:k}))}' ${at(w,k)}><span class="av" style="${col({id:DECKS[k].gm})}">${art({id:DECKS[k].gm})}</span>${E(nick(k))}</button>`;
-  return setup('Practice','Choose your guildmaster, then your rivals. Nothing to lose here, and nothing to win.',`<section><h2>Rivals</h2><div class="opts tri">${[1,2,3].map(n=>pick('foes',n,n+'')).join('')}</div><div class="opts">${pick('foes','pairs','Two against two')}</div>${me.pairs?`<p>You and a partner share your parties and your prestige. The first pair with ${PAIRGOAL} wins. ${btn('How it works',{x:'rules',k:'pairs'},'sm')}</p></section><section><h2>Your partner</h2><div class="faces">${pick('mate','','Surprise me')}${Object.keys(DECKS).map(k=>face(k,'mate')).join('')}</div></section><section><h2>Your rivals</h2>`:me.foes>1?`<p>Everyone plays for themselves. Each guild brings a dungeon, and the first with ${GOAL} prestige wins.</p>`:''}
+  const rules=me.pairs||me.foes>1?'':`<section><h2>Rules</h2><div class="opts">${btn('Normal',{x:'lone',v:0},me.lone?'':'go',`id="lone-0" aria-pressed="${!me.lone}"`)}${btn(LONE.n+', to try out',{x:'lone',v:1},me.lone?'go':'',`id="lone-1" aria-pressed="${me.lone}"`)}</div>${me.lone?`<p>${E(LONE.x)} Your own decks rest in this mode: you play the ready deck of your guildmaster.</p>`:''}</section>`;
+  return setup('Practice','Choose your guildmaster, then your rivals. Nothing to lose here, and nothing to win.',`${rules}<section><h2>Rivals</h2><div class="opts tri">${[1,2,3].map(n=>pick('foes',n,n+'')).join('')}</div><div class="opts">${pick('foes','pairs','Two against two')}</div>${me.pairs?`<p>You and a partner share your parties and your prestige. The first pair with ${PAIRGOAL} wins. ${btn('How it works',{x:'rules',k:'pairs'},'sm')}</p></section><section><h2>Your partner</h2><div class="faces">${pick('mate','','Surprise me')}${Object.keys(DECKS).map(k=>face(k,'mate')).join('')}</div></section><section><h2>Your rivals</h2>`:me.foes>1?`<p>Everyone plays for themselves. Each guild brings a dungeon, and the first with ${GOAL} prestige wins.</p>`:''}
   <div class="faces">${pick('rival','',n>1?'All a surprise':'Surprise me')}${Object.keys(DECKS).map(k=>face(k)).join('')}</div><p class="soft">${me.rivals.length?`You face ${E(listed([...me.rivals.map(k=>first(DECKS[k].gm)),...(open?[open===1?'one surprise':`${open} surprises`]:[])]))}.`:n>1?`Choose up to ${n}, or let them surprise you.`:'You find out who it is when the match starts.'}</p></section>
   <section><h2>Difficulty</h2><div class="opts tri">${Object.entries(Bot.LEVELS).map(([k,l])=>pick('level',k,l.n)).join('')}</div><p>${E(Bot.LEVELS[me.level].x)}</p></section>`,
   `${btn('Start the match',{x:'bot'},'go')}${btn('Play both sides',{x:'solo'},'','title="Try things out against a random deck, without the computer"')}`) }
@@ -2539,6 +2566,7 @@ function friends(){ const inv=(location.hash.slice(1).match(/^[A-Za-z0-9]{5}$/)|
 
 function lobby(){ const link=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+L.code:''; return `<main class="start paper">${gate('academy')}<div class="room"><h2>Your guilds gather in room</h2><div class="code f">${E(L.code)}</div><p class="soft">${E(status)||(link?'Send your friends the link, or let them type in this code.':'Your friends open the same file and type in this code.')}</p></div>
   <div>${L.seats.map((s,i)=>`<div class="seat">${PICS[DECKS[s.deck].gm]?pic(DECKS[s.deck].gm,'-card'):`<span class="pic" style="${col({id:DECKS[s.deck].gm})};position:relative;overflow:hidden;flex:none">${art({id:DECKS[s.deck].gm})}</span>`}<b>${E(s.name)}${i===L.you?' (you)':''}</b><span>${E(CARDS[DECKS[s.deck].gm].n.split(/,| the/)[0])}${s.bot?` · computer, ${E(Bot.LEVELS[s.bot].n)}`:s.on?'':' · away'}</span></div>`).join('')}</div>
+  ${L.seats.length===2&&(L.host||L.lone)?`<div class="room">${L.host?`<div class="row mid">${btn('Normal rules',{x:'lone',v:0},L.lone?'':'go',`aria-pressed="${!L.lone}"`)}${btn(LONE.n+', to try out',{x:'lone',v:1},L.lone?'go':'',`aria-pressed="${!!L.lone}"`)}</div>`:`<b>${LONE.n}</b>`}${L.lone?`<p>${E(LONE.x)} Your own decks rest in this mode.</p>`:''}</div>`:''}
   ${L.seats.length===4?`<div class="room"><p>${L.pairs?`<b>${E(L.seats[0].name)} and ${E(L.seats[2].name)}</b> play against <b>${E(L.seats[1].name)} and ${E(L.seats[3].name)}</b>. The first pair with ${PAIRGOAL} prestige wins.`:`Everyone plays for themselves. The first with ${GOAL} prestige wins.`}</p>${L.host?`<div class="row mid">${btn('Everyone alone',{x:'pairs',v:0},L.pairs?'':'go',`aria-pressed="${!L.pairs}"`)}${[1,2,3].map(p=>btn(`Pair up with ${L.seats[p].name}`,{x:'pairs',v:1,p},L.pairs&&p===2?'go':'',`aria-pressed="${!!L.pairs&&p===2}"`)).join('')}</div>`:''}</div>`:L.host?'<p class="soft" style="text-align:center">With four guilds you can also play two against two. Computers can take the free seats.</p>':''}
   ${L.host?`<div class="row mid">${L.seats.length===2&&!L.seats[1].bot?btn('Together against two computers',{x:'duo2'},'go'):''}${L.seats.length<4?btn('Add a computer',{x:'fillroom',n:1}):''}${L.mixed?btn('Remove computers',{x:'fillroom',n:0}):''}</div>${L.mixed?`<div class="row mid" role="group" aria-label="How well the computers play">${Object.entries(Bot.LEVELS).map(([k,l])=>btn(l.n,{x:'lvl2',v:k},L.seats.find(s=>s.bot).bot===k?'go':'',`aria-pressed="${L.seats.find(s=>s.bot).bot===k}"`)).join('')}</div>`:''}`:''}
   <div class="row mid">${L.host?btn('Start the game',{x:'start'},'go',L.seats.length<2?'disabled':''):'<p class="soft">The host starts the game.</p>'}${link?btn('Copy link',{x:'copy',v:link}):''}${Talk.button('','Chat')}${btn('Rules',{x:'rules'})}${btn('Leave',{x:'leave'})}</div></main>` }
@@ -2618,6 +2646,8 @@ const SECTIONS=[
  <p>Two signs next to each other belong together: Hall and Exhaust mean “exhaust this in your hall”.</p>
  <ul><li>${PLUS} −3/−0 is 3 less might.</li><li>${COUNTER} It stays when the creature moves between your hall and a dungeon.</li><li>${DESTROY}</li><li><b>Until end of turn:</b> the bonus is gone when the turn ends, so it doesn’t help with a trial.</li><li><b>Return to your hall:</b> the creature keeps its wounds, gear and counters.</li></ul>`],
 ['more','Three or four guilds',()=>`<ul><li>Everyone plays for themselves.</li><li>In a room, the host can give free seats to computers.</li><li>Each guild brings one dungeon, so there are three or four.</li><li>You can attack any rival, and every rival can answer what you do.</li><li>A fight is always between two guilds.</li></ul>`],
+['one',LONE.n,()=>`<p>A mode to try out other rules, for two guilds. You find it in Practice against one rival, when you play both sides, and in a room with two players.</p>
+ <ul><li><b>One dungeon.</b> It is drawn from all ${Object.keys(DUNGEONS).length} dungeons, and both guilds fight over it.</li><li><b>Spells and relics draw.</b> The first spell or relic you play in each turn draws a card right away. A spell or relic you spring as a ruse counts, too.</li><li><b>Won fights count.</b> If your party in the dungeon beats the other one and still stands, you gain 1 prestige, as attacker or defender. Fights in a hall give none.</li><li><b>60 cards.</b> Everyone plays the deck of their guildmaster with 20 more cards. Your own decks rest in this mode.</li></ul><p>Everything else stays the same. The first guild with ${GOAL} prestige wins.</p>`],
 ['pairs','Two against two',()=>`<p>Two pairs play against each other. Partners sit opposite each other, so a rival’s turn always comes between yours and your partner’s. You can play it in Practice with a computer as your partner, or in a room with friends. Two friends can also play together against two computers.</p>
  <ul><li><b>One prestige pot.</b> Everything you and your partner collect counts for both. The first pair with ${PAIRGOAL} prestige wins.</li>
  <li><b>One party.</b> You can both send creatures to the same dungeon. They are one party of at most 5: they meet the trial, defend and retire together.</li>
@@ -2754,7 +2784,7 @@ function shop(){ const g=buyer(), pc=x=>Math.round(x*100), last=Guild.SLOTS.at(-
 
 /* menus of the guild pages */
 const HALL={
-  odd:()=>paper(`<h2>${E(ODD[V.odd].n)}</h2><p style="margin:0;text-align:center">${E(ODD[V.odd].x)}</p>${btn('Close',{x:'close'})}`),
+  odd:()=>paper(`<h2>${E((V.lone?LONE:ODD[V.odd]).n)}</h2><p style="margin:0;text-align:center">${E((V.lone?LONE:ODD[V.odd]).x)}</p>${btn('Close',{x:'close'})}`),
   gildask:()=>wrap(`${writ({id:S.id,look:g.gild[0]})}<div class="opts duo2">${btn('Take this one',{x:'gild',id:S.id},'go')}${btn('Not yet',{x:'close'})}</div>`,'leaf'),
   gilded:()=>wrap(`${writ({id:S.id,look:S.look})}<div class="opts duo2">${btn(g.gild.length?'Choose the next one':'Back to your goals',{x:'go2',h:g.gild.length?'#my-guild/gild':'#my-guild/goals'},'go')}</div>`,'leaf'),
   found:()=>paper(`<h2>${E(first(S.d))} it is?</h2><p style="margin:0;text-align:center">You start with ${E(first(S.d))}’s ${Guild.SIZE} cards, ${DECKS[S.d].dungeons.length} dungeons and one free pack.</p>${btn('Found my guild',{x:'found',k:S.d},'go')}${btn('Not yet',{x:'close'})}`),
@@ -2796,7 +2826,7 @@ function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h
     restart(){ if(!a.yes){ S={k:'backup',sure:1}; return render() } g=null; Net.store.del('guild'); Net.store.del('tried'); if(Net.test){ g=Guild.rich(); keep() } me.own=''; Net.store.set('me',me); to('#my-guild') } } }
 
 /* what a match against the computer brought: once per match, known by your own guildmaster card */
-function earn(){ prize=null; if(!L||L.solo||L.bot?.lesson) return; const mate=!L.bot&&L.seats.some((s,i)=>i!==L.you&&!s.bot), won=ours(V.winner), key=Object.values(V.cards).find(c=>c.own===V.me&&!c.hid&&c.org==null&&D(c).t==='Guildmaster')?.u;
+function earn(){ prize=null; if(!L||L.solo||L.bot?.lesson||V.lone) return; const mate=!L.bot&&L.seats.some((s,i)=>i!==L.you&&!s.bot), won=ours(V.winner), key=Object.values(V.cards).find(c=>c.own===V.me&&!c.hid&&c.org==null&&D(c).t==='Guildmaster')?.u;
   if(g&&won&&V.teams){ g.sum.pairs=(g.sum.pairs||0)+1; keep() }
   if(L.bot?.trial){ const t=Net.store.get('tried')||{}; if(t[L.bot.trial]!=='won') t[L.bot.trial]=won?'won':'lost'; Net.store.set('tried',t) }
   if((L.bot?.guild||mate)&&g&&key){ const was=Guild.reached(g), pl=V.players[V.me], b=L.bot, r=b?.guild?Guild.pay(g,{key,won,prestige:pl.prestige,rival:b.camp?.k||V.players[1-V.me].deck,level:b.boss?'boss':b.level,camp:b.camp,week:b.week}):{cores:0,gifts:[]};
@@ -2991,7 +3021,7 @@ const lessons=()=>paper(`<h2>Tutorial</h2><p style="margin:0;text-align:center">
 function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=waiting();
   const can=c=>mine()&&!V.fight&&c.cost<=me.readyN&&(!D(c).eat||zone('sup',V.me).length>=D(c).eat);
   const top=V.stack[V.stack.length-1];
-  return `<div id="t" class="${n>2?'many p'+n:''}"><header class="bar"><span class="f">${V.winner!=null?E(duo(V.winner))+(V.teams?' win':' wins'):opening()?'Opening hands':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${V.odd?btn(ODD[V.odd].n,{x:'odd'},'sm hot'):''}${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${Talk.button('sm')}${Desk.button()}${taught()?'':btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
+  return `<div id="t" class="${n>2?'many p'+n:''}"><header class="bar"><span class="f">${V.winner!=null?E(duo(V.winner))+(V.teams?' win':' wins'):opening()?'Opening hands':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${V.odd||V.lone?btn((V.lone?LONE:ODD[V.odd]).n,{x:'odd'},'sm hot'):''}${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${Talk.button('sm')}${Desk.button()}${taught()?'':btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
   <main class="board" data-k="b"><div class="rivals" style="--r:${rv.length}">${rv.map(p=>guild(p)).join('')}</div><div class="duns" style="--n:${V.slots.filter(Boolean).length||1}">${V.slots.map((_,s)=>dungeon(s)).join('')}</div>${guild(V.me)}</main>
   <footer class="foot"><i class="gl"></i>${V.ask||V.fight?'':coach()}${opening()&&V.ask.p!==V.me?`<div class="note paper">Your hand is ready. Waiting for ${E(listed(V.ask.wait.map(nm)))}.</div>`:''}${status?`<div class="note paper">${E(status)}</div>`:''}${me.note&&me.note.i>noteSeen&&me.note.t.replace(LOOT,'').trim()?`<div class="note paper"><span>${E(me.note.t.replace(LOOT,'').trim())}</span>${btn('OK',{x:'note',i:me.note.i},'sm')}</div>`:''}
   ${top?`<div class="stack"><ol reversed>${[...V.stack].reverse().map(i=>`<li>${(t=>{ const c=V.cards[i.u||i.from]; return c&&!c.hid?`<button class="tg" data-a='${E(JSON.stringify({x:'card',u:c.u}))}' aria-label="Read ${E(D(c).n)}">${t}</button>`:t })(thumb(V.cards[i.u||i.from]||i.id&&{id:i.id}))}<span>${E(i.label)}${i.fl&&D(V.cards[i.u])?.k.includes('Flourish')?', Flourish':''}${i.k==='attack'&&i.h==null&&n>2&&V.slots[i.s]?.holder!=null?`, held by ${E(party(i.s,V.slots[i.s].holder).some(c=>c.own===V.me)?'you':duo(V.slots[i.s].holder))}`:''} <span style="font-weight:500">(${E(nm(i.by))})</span></span>${aims(i)}</li>`).join('')}</ol>${wait?answer(top):`<div class="row"><span>${V.held?'No answer from you. ':''}Waiting for answers…</span></div>`}${V.skip&&!wait?`<div class="row"><span>You are passing for the rest of this turn.</span>${btn('Ask me again',{a:'watch'},'sm')}</div>`:''}</div>`:''}
@@ -3128,7 +3158,7 @@ function finale(){ const w=V.players[V.teams&&ours(V.winner)?V.me:V.winner], gm=
   return `<div class="veil over ${yes?'yes':'no'}"><div class="sheet paper" role="dialog" aria-modal="true" aria-label="${yes?'Victory':'Defeat'}" data-k="sheet"><div class="ovp" style="${col(c)}">${art(c,1)}${corners}${rise(CARDS[gm].p.split(' ')[0])}<span class="gl"></span></div>
   <h2>${yes?'Victory!':'Defeat'}</h2><p class="who">${V.teams?E(duo(ours(V.winner)?V.me:V.winner))+(yes?' lead the greatest guilds in the land.':' take the crown this time.'):`${E(L?.solo||!yes?w.name:first(gm))} ${yes?'leads the greatest guild in the land.':'takes the crown this time.'}`}</p>
   <div class="stars">${Array.from({length:Math.max(goal(),w.prestige)},(_,i)=>gleam(i<w.prestige,'pop').replace('<path',`<path style="--i:${i}"`)).join('')}</div>
-  <div class="score">${order.map(i=>`<div class="${pal(i,V.winner)?'top':''}"><b>${E(nm(i))}</b><span>${Object.entries((V.players[i].claimed||[]).reduce((a,id)=>({...a,[id]:(a[id]||0)+1}),{})).map(([id,n])=>E(DUNGEONS[id]?.n||'')+(n>1?` ×${n}`:'')).join(', ')||'No delve'}</span><b class="f">${V.players[i].prestige}</b></div>`).join('')}</div>
+  <div class="score">${order.map(i=>`<div class="${pal(i,V.winner)?'top':''}"><b>${E(nm(i))}</b><span>${Object.entries((V.players[i].claimed||[]).reduce((a,id)=>({...a,[id]:(a[id]||0)+1}),{})).map(([id,n])=>E(id==='fight'?'Fights won':DUNGEONS[id]?.n||'')+(n>1?` ×${n}`:'')).join(', ')||'No delve'}</span><b class="f">${V.players[i].prestige}</b></div>`).join('')}</div>
   <p class="soft">${E([`${V.round} rounds`,yes&&wins?`your win number ${wins.all} against the computer${wins.deck>1?`, number ${wins.deck} with ${first(gm)}`:''}`:''].filter(Boolean).join(', '))}</p>
   ${spoil()}${taught()?after1():L?.bot?.trial?`<div class="opts duo2">${btn(`Choose ${first(L.bot.trial)}`,{x:'choose',k:L.bot.trial},'go')}${btn('Try another deck',{x:'leave'})}</div>${btn('Look at the table',{x:'close'})}`:`${L?.bot?.camp&&yes?btn(CAMPS[L.bot.camp.k].steps[L.bot.camp.i+1]?'On to the next step':'The end of the road',{x:'onward'},'go'):''}<div class="opts duo2">${L?.bot?btn(yes?'Play again':'Take revenge',{x:'rematch'},L.bot.camp&&yes?'':'go'):''}${btn('Look at the table',{x:'close'})}${Talk.button('','Chat')}</div>${btn(L?.bot?.guild?'Back to your guild':'Leave',{x:'leave'})}`}</div></div>` }
 /* confetti in the colours of the eight practices, drawn over everything. big: a long shower from both sides */
@@ -3157,7 +3187,7 @@ function fight(){ const f=V.fight, vs=(f.h!=null?zone('hall',f.h):zone('dun').fi
 const crammed=()=>zone('bp',V.me).length>=3+2*Object.values(V.cards).filter(c=>c.id==='innkeeper'&&c.own===V.me&&inPlay(c)).length; // no room for another blueprint
 function ask(){ const q=V.ask;
   if(q.k==='opening'){ const l=op.filter(u=>V.cards[u]?.z==='hand'), h=zone('hand',V.me), n=l.length;
-    return paper(`<h2>Your opening hand</h2>${V.odd?`<p style="margin:0"><b>This week’s rule, ${E(ODD[V.odd].n)}:</b> ${E(ODD[V.odd].x)}</p>`:''}<p style="margin:0">Tap the cards you want to put back. You draw as many new ones, and then the old ones are shuffled into your deck. You can do this only once.</p>${tiles(h.map(c=>({c:c.u,l:D(c).n,s:l.includes(c.u)?'Goes back':'Stays',k:l.includes(c.u)?'gold':'',a:{x:'op',u:c.u}})))}<p class="soft" style="margin:0">${V.turn===V.me?L?.solo?`${E(nm(V.me))} starts.`:'You start.':`${E(nm(V.turn))} starts.`} The dungeons are ${E(listed(V.slots.map(s=>DUNGEONS[s.id].n)))}.</p><div class="opts">${btn(n?`Put back ${n} card${n>1?'s':''}`:'Keep this hand',{a:'opening',l},'go')}</div>`) }
+    return paper(`<h2>Your opening hand</h2>${V.lone?`<p style="margin:0"><b>${E(LONE.n)}:</b> ${E(LONE.x)}</p>`:''}${V.odd?`<p style="margin:0"><b>This week’s rule, ${E(ODD[V.odd].n)}:</b> ${E(ODD[V.odd].x)}</p>`:''}<p style="margin:0">Tap the cards you want to put back. You draw as many new ones, and then the old ones are shuffled into your deck. You can do this only once.</p>${tiles(h.map(c=>({c:c.u,l:D(c).n,s:l.includes(c.u)?'Goes back':'Stays',k:l.includes(c.u)?'gold':'',a:{x:'op',u:c.u}})))}<p class="soft" style="margin:0">${V.turn===V.me?L?.solo?`${E(nm(V.me))} starts.`:'You start.':`${E(nm(V.turn))} starts.`} ${V.slots.length>1?'The dungeons are':'The dungeon is'} ${E(listed(V.slots.map(s=>DUNGEONS[s.id].n)))}.</p><div class="opts">${btn(n?`Put back ${n} card${n>1?'s':''}`:'Keep this hand',{a:'opening',l},'go')}</div>`) }
   if(q.k==='may'){ const pl=V.players[V.me], s=zone('sup',V.me).length, N=n=>q.w==='draw'?`Draw ${n>1?`${n} cards`:'1 card'}`:q.w==='sup'?`Turn your top ${n>1?`${n} cards into supplies`:'card into a supply'}`:`Seed ${n}`;
     return paper(`<h2>${E(q.src[0].toUpperCase()+q.src.slice(1))}</h2><p style="margin:0">You may ${E(N(q.n)[0].toLowerCase()+N(q.n).slice(1))}. ${q.w==='seed'?'Creatures among them become exhausted supplies, the rest stay in your graveyard. ':''}You have <b>${zone('hand',V.me).length}</b> in hand, <b>${s}</b> ${s===1?'supply':'supplies'} and <b>${pl.deckN}</b> left in your deck.</p><div class="opts">${Array.from({length:q.n},(_,i)=>btn(N(q.n-i),{a:'may',n:q.n-i},i?'':'go')).join('')}${btn('No, thanks',{a:'may',n:0})}</div>`) }
   if(q.k==='raise') return paper(`<h2>Mason of the Long Wall</h2><p style="margin:0">Build which blueprint for free?</p>${tiles(zone('hand',V.me).filter(c=>D(c).s==='Blueprint').map(c=>({c:c.u,l:`Build ${D(c).n}`,s:'Build for free',a:{a:'raise',u:c.u}})))}<div class="opts">${btn('Build nothing',{a:'raise'})}</div>`);
@@ -3281,7 +3311,7 @@ const Show=(()=>{
         if(!flat){ await hold(own); if(!own) await tapped() } } }
     // the things that happen now
     const dead=new Set(s.cards.filter(x=>live(x.a)&&(!x.b||x.b.z==='grave')).map(x=>x.u)), struck=new Set();
-    for(const x of s.done){ if(!x.c) continue; let k=held&&held.u===x.u?held:null; const t=D(x.c).t==='Spell'||x.k==='ab'||x.k==='solo', goals=[...new Set([x.d.u,x.d.t])].filter(y=>y!==x.u&&live(old.cards[y])), off=s.off.has(x);
+    for(const x of s.done){ if(!x.c) continue; let k=held&&held.u===x.u?held:null; const t=D(x.c)?.t==='Spell'||x.k==='ab'||x.k==='solo', goals=[...new Set([x.d.u,x.d.t])].filter(y=>y!==x.u&&live(old.cards[y])), off=s.off.has(x);
       if(!k&&(off||t&&goals.length)&&x.k!=='solo'){ const th=spot1(q('.stack .th'))||pile('hand',x.by); if(th){ k=ghost(x.c,{...th,w:44,h:62}); if(!off){ if(held) putBack(); held=k } k.u=x.u; hush(x.u); await move(k,mid(),.24) } }
       if(off){ if(k){ if(!own||x.by!==v.me) cap(E(`${x.label||D(x.c).n} is cancelled`)); Sound.play('destroy'); await pause(.12); tear(k.c,k.p); drop1(k); await pause(quick()?.5:.9) } continue }
       if(!t||!goals.length) continue; if(k&&!s.own) cap(told1(s)||txt);
@@ -3356,16 +3386,16 @@ const send=a=>{ if(!a.x&&Show.early) return V.turn===V.me&&a.a!=='pass'?Show.lat
 const follow=()=>{ while(lesson()&&!lesson().next&&lesson().done?.(V)) at1++; // on to the first step that is not finished yet
   if(taught()&&V.winner==null&&at1>=course().steps.length&&S?.k!=='lessonDone'){ mark1(); S={k:'lessonDone'}; confetti(false) } };
 function local(a){ const c=V?.cards[a.u]; fail='';
-  const I=()=>({...me,own:mydeck(me.own)||null}), N=()=>{me.name=(document.getElementById('name')?.value??me.name).trim().slice(0,18)||'Player';Net.store.set('me',me)};
+  const I=()=>({...me,lone:W==='friends'?me.lone:lonely(),own:mydeck(me.own)||null}), N=()=>{me.name=(document.getElementById('name')?.value??me.name).trim().slice(0,18)||'Player';Net.store.set('me',me)};
   ({ learn(){ const k=Object.hasOwn(Lesson.ALL,a.k||'')?a.k:'first', [deck,name]=Lesson.ALL[k].foe; N(); anew(); at1=0; seen1=-1; Net.host({name:me.name,deck:Lesson.GM},null,false,{lesson:k,level:'easy',deck,name}) }, lessons(){ S={k:'lessons'}; render() }, next(){ at1++; follow(); render(); Net.go() },
     taught(){ Net.leave(); anew(); L=null; status=''; visit('#my-guild'); scrollTo(0,0) }, gallery(){visit('#gallery');scrollTo(0,0)}, back, flip(){flip(a.n)}, only(){only[a.k]=a.v;render()},
     testmode(){Desk.turn(a.on)}, testclean(){Desk.wipe()}, ...HALLDO(a,N), host(){N();Net.host(I())}, solo(){N();S=null;Net.host(I(),null,true)}, foe(){ if(a.k==='foes'){ me.pairs=a.v==='pairs'; if(!me.pairs) me.foes=a.v } else if(a.k!=='rival') me[a.k]=a.v; else me.rivals=!a.v?[]:me.rivals.includes(a.v)?me.rivals.filter(k=>k!==a.v):[...me.rivals,a.v]; me.rivals=me.rivals.slice(-(me.pairs?2:me.foes));Net.store.set('me',me);render()},
     bot(){ N(); anew(); const mix=l=>l.map(k=>[Math.random(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]), n=me.pairs?2:me.foes, l=me.rivals, more=mix(Object.keys(DECKS).filter(k=>n===1||!l.includes(k)&&k!==me.deck&&!(me.pairs&&k===me.mate))); // several surprises bring different decks
       const all=mix([...l,...more,me.deck].slice(0,n));
       if(me.pairs){ const k=me.mate||more.find(k=>!all.includes(k)), T=(k,o)=>({deck:k,name:first(k),...o}); return Net.host(I(),null,false,{level:me.level,rules:{teams:true},rivals:[T(all[0]),T(k),T(all[1])]}) } // your partner sits opposite you
-      Net.host(I(),null,false,{level:me.level,rivals:all.map(k=>({deck:k,name:n>1?first(k):''}))}) }, contbot(){N();anew();Net.host(me,Net.store.get('bot'))}, rematch(){anew();Net.start()}, cont(){N();Net.host(me,Net.store.get('host'))},
+      Net.host(I(),null,false,{level:me.level,...(me.lone&&n===1&&{rules:{lone:true}}),rivals:all.map(k=>({deck:k,name:n>1?first(k):''}))}) }, contbot(){N();anew();Net.host(me,Net.store.get('bot'))}, rematch(){anew();Net.start()}, cont(){N();Net.host(me,Net.store.get('host'))},
     join(){N();const k=(a.c||document.getElementById('code')?.value||'').trim(); if(!/^[A-Za-z0-9]{5}$/.test(k)) return say('A room code has 5 letters or numbers.'); const l=Net.store.get('last'); Net.join(k,I(),l&&l.code===k.toUpperCase()&&l.name===me.name?l.tok:null)},
-    rejoin(){const l=Net.store.get('last');Net.join(l.code,l,l.tok)}, start(){Net.start()}, pairs(){Net.pairs(a.v,a.p)}, fillroom(){Net.fill(a.n,a.lv||me.level)}, duo2(){Net.fill(2,me.level);Net.pairs(1,1)}, lvl2(){me.level=a.v;Net.store.set('me',me);Net.fill(-1,a.v)}, leave(){Net.leave();anew();L=null;status='';render()},
+    rejoin(){const l=Net.store.get('last');Net.join(l.code,l,l.tok)}, start(){Net.start()}, pairs(){Net.pairs(a.v,a.p)}, lone(){me.lone=!!a.v;Net.store.set('me',me);Net.lone(a.v);render()}, fillroom(){Net.fill(a.n,a.lv||me.level)}, duo2(){Net.fill(2,me.level);Net.pairs(1,1)}, lvl2(){me.level=a.v;Net.store.set('me',me);Net.fill(-1,a.v)}, leave(){Net.leave();anew();L=null;status='';render()},
     copy(){navigator.clipboard?.writeText(a.v).then(()=>say('Link copied.'),()=>say(a.v))},
     fin(){ fin={...fin,[a.f]:a.f!=='to'&&fin[a.f]===a.v?undefined:a.v}; render() },
     none(){ say('You can’t put that into play right now.') },

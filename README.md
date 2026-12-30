@@ -15,6 +15,10 @@ Every step in a match is shown: cards come to the middle, point at their targets
 
 The start page only says where to go (`home()`). Practice has the address `#practice`, playing with friends `#friends`; both use `setup()` and `picker()` in `index.html`, which list new decks by themselves.
 
+## One dungeon
+
+A mode to try out other base rules, for two guilds: one dungeon, the first spell or relic a guild plays in a turn draws a card, a won fight in the dungeon gives 1 prestige, and everyone plays with 60 cards. Turn it on in Practice under **Rules**, or in the lobby of a room with two players. In the code it is `st.lone`, `LONE` and `MORE` (the 20 extra cards of every deck); the note above `LONE` says how to take it out again.
+
 ## Two against two
 
 In Practice, or in a room with four players, two pairs can play against each other. Partners share their prestige and their parties, see each other's hands and can help each other's creatures. Partners sit opposite each other, seats 0 and 2 against 1 and 3. In the code `st.teams` turns it on, and `pal()` in `Engine` says who belongs together: a new card that helps "your creatures" should use it. The rules for players are under **Rules**, Two against two (`#rules/pairs`).
