@@ -7,7 +7,7 @@ A trading card game about rival guilds, for 2 to 4 players. This is the online t
 1. Choose **Play with friends**, pick a guildmaster and press **Open a new room** to get a five-letter code.
 2. Send your friends the link of the room, or let them type in the code on the same page.
 
-Players in a room can write to each other with the chat button, in the lobby and during the match.
+Players in a room can write to each other with the chat button, in the lobby and during the match. The host can give free seats to computers, so two friends can also play together against two of them.
 
 **Practice** lets you pick any guildmaster and gives you one, two or three opponents on Easy, Medium or Hard. With several, everyone plays for themselves. **Two against two** gives you a partner instead. The computer runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Play both sides**, on the same page, lets you play both sides.
 
