@@ -1351,7 +1351,8 @@ const Engine = (() => {
     if(st.winner!=null&&a.a!=='art') return 'The game is over.';
     if((st.fight||st.ask)&&!['unmask','order','hit','askpay','save','back','take','offer','dig','grow','gaze','name','finale','bless','raise','echo','may','opening','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
     const top=st.stack[st.stack.length-1]; if(top&&top.by===p&&AFTER.includes(a.a)) return `${top.label} has not happened yet. ${st.solo?'Press “No answers, go on” first.':'Wait for your rivals first.'}`;
-    const e=acts[a.a](st,p,a,typeof a.u==='string'&&Object.hasOwn(st.cards,a.u)?st.cards[a.u]:undefined); if(!e){ sweep(st); if(clash(st)) settle(st); offer(st) } return e }
+    const e=acts[a.a](st,p,a,typeof a.u==='string'&&Object.hasOwn(st.cards,a.u)?st.cards[a.u]:undefined); if(!e){ sweep(st); if(clash(st)) settle(st);
+      for(let k=0;k<20;k++){ const open=!!st.mays?.length; offer(st); if(!open||st.ask||st.fight||!st.stack.length) break; settle(st) } } return e } // an offer nobody can take any more (the deck is empty) must not hold up the stack
 
   /* the test console: changes that no rule allows. Not part of acts on purpose, so nobody can send one of these to a room. p: whose side it is for */
   const cheats={
