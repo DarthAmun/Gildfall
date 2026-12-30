@@ -321,6 +321,9 @@ html:has(.show){overflow:hidden;scrollbar-gutter:auto!important}
 .talk header{display:flex;justify-content:space-between;align-items:center}.talk h2{font-size:28px}.talk form{display:grid;grid-template-columns:1fr auto;gap:8px}.msgs{overflow-y:auto;overscroll-behavior:contain;border-block:1.5px dotted #a8741d80;padding:4px 0}.msgs p{margin:0;padding:4px 2px;line-height:1.3;overflow-wrap:anywhere}.msgs p:first-child{margin-top:auto}.msgs b,.talkpop b{color:var(--pd)}.msgs .own{opacity:.82}
 .talkpop{position:fixed;z-index:8;right:10px;top:58px;max-width:min(340px,100vw - 20px);border:1.5px solid #a8741d;border-radius:12px;padding:8px 14px;text-align:left;box-shadow:0 6px 20px #0007}.talkpop p{margin:0;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 @media(max-width:559px){.talk{right:8px;height:min(380px,52dvh,var(--vh,100dvh) - 70px)}}
+.desk{grid-template-rows:auto 1fr;width:min(430px,100vw - 16px);height:min(640px,100dvh - 70px)}.desk .msgs{display:grid;gap:10px;align-content:start}.desk .msgs p:first-child{margin-top:0}.desk .row{gap:6px}.desk h3{margin:4px 0 0;font-size:18px}.desk label{display:grid;gap:3px;margin-bottom:8px}.desk .btn{min-height:40px;padding:4px 10px;font-size:15px}
+.desk select{font:inherit;min-height:44px;width:100%;padding:6px 10px;border-radius:10px;border:1.5px solid #a8741d;background:#fffaeb;color:var(--cink);color-scheme:light}@media(max-width:559px){.desk{height:min(460px,60dvh)}}
+body:has(.testing){padding-top:22px}.testing{position:fixed;z-index:7;left:50%;top:0;transform:translateX(-50%);padding:2px 12px 3px;border-radius:0 0 9px 9px;background:var(--hot);color:var(--cink);font-size:13px;font-weight:700;text-decoration:none}
 /* the rules: a page of its own (#rules), and the same text as a sheet during a match */
 .rb{--cink2:#5a4426;color:var(--cink)}.rb section>h2,.sheet.rb section>h2{font-size:32px;padding:0;text-align:left;min-height:0}.rb section{display:grid;gap:9px;scroll-margin-top:122px;border-top:1px solid #a8741d80;padding-top:18px}.rb section:focus{outline:0}#r-start{border:0;padding-top:4px}
 .rb p,.rb ul,.rb ol{margin:0;max-width:66ch;text-wrap:pretty}.rb ul,.rb ol{padding-left:22px;display:grid;gap:6px}.rb li::marker{color:var(--pc);font-weight:800}.rb h3{font-size:23px;color:var(--pd);margin-top:6px}
@@ -1348,6 +1351,20 @@ const Engine = (() => {
     const top=st.stack[st.stack.length-1]; if(top&&top.by===p&&AFTER.includes(a.a)) return `${top.label} has not happened yet. ${st.solo?'Press “No answers, go on” first.':'Wait for your rivals first.'}`;
     const e=acts[a.a](st,p,a,typeof a.u==='string'&&Object.hasOwn(st.cards,a.u)?st.cards[a.u]:undefined); if(!e){ sweep(st); if(clash(st)) settle(st); offer(st) } return e }
 
+  /* the test console: changes that no rule allows. Not part of acts on purpose, so nobody can send one of these to a room. p: whose side it is for */
+  const cheats={
+    prestige(st,p,a){ const x=st.players[p]; x.prestige=Math.max(0,Math.min(goal(st)-1,x.prestige+a.n)) },
+    win(st,p){ Object.assign(st,{stack:[],ask:null,fight:null,mays:[]}); st.players[p].prestige=Math.max(goal(st),st.players[p].prestige); st.winner=p },
+    draw(st,p){ if(!draw(st,p,1)) return 'The deck is empty.' },
+    supply(st,p,a){ for(let i=0;i<a.n;i++) add(st,'recruit',p,'sup') },
+    ready(st,p){ for(const c of all(st)) if(c.own===p){ c.ex=false; delete c.sub } Object.assign(st.players[p],{packs:0,gmUsed:false,fused:0,owls:0}); delete st.players[p].gmTurn },
+    heal(st,p){ for(const c of all(st)) if(c.own===p&&inPlay(c)) c.dmg=0 },
+    give(st,p,a){ if(!Object.hasOwn(CARDS,a.id)||CARDS[a.id].t==='Guildmaster') return 'There is no such card.'; const d=CARDS[a.id], z=a.z!=='play'?a.z:d.t==='Creature'?'hall':d.s==='Blueprint'?'bp':null;
+      if(!z) return 'Only creatures and blueprints can start in play. Put it into the hand instead.'; if(!['hand','hall','bp','sup','pro','grave','deck'].includes(z)) return 'Unknown place.';
+      if(z==='bp'&&crowded(st,p)) return 'This guild has no room for another blueprint.'; if(z==='pro'&&zone(st,'pro',p).length>=limit(st,p)) return 'This guild has no room for another ruse.';
+      add(st,a.id,p,'hand'); const c=Object.values(st.cards).at(-1); if(z!=='hand') put(st,c,z); if(z==='deck') c.o=Math.min(...zone(st,'deck',p).map(k=>k.o))-1 },
+    site(st,p,a){ if(st.fight||st.stack.length||st.ask&&st.ask.k!=='opening') return 'Not while something is still happening.'; if(!st.slots[a.s]||!Object.hasOwn(DUNGEONS,a.id)) return 'There is no such dungeon.'; st.slots[a.s].id=a.id; if(a.id==='fair') for(const c of party(st,a.s)) c.l='f' } };
+  function cheat(st,p,a){ if(!st.players[p]||!Object.hasOwn(cheats,a.a)) return 'Unknown action.'; if(st.winner!=null) return 'This match is over. Undo takes you back.'; const e=cheats[a.a](st,p,a); if(e) return e; if(!st.fight&&st.winner==null) sweep(st) }
   function view(st,p){
     const v={...st,cards:{},me:p};
     v.players=st.players.map((x,i)=>({...x,deckN:zone(st,'deck',i).length,handN:zone(st,'hand',i).length,readyN:ready(st,i).length,proMax:limit(st,i),fuse:fuseCost(st,i),hide:hideCost(st,i),packMax:packMax(x),note:i===p?x.note:undefined}));
@@ -1372,7 +1389,7 @@ const Engine = (() => {
     v.unmask=Object.fromEntries((f?(f.a===p||f.d===p)&&!f.ok[p]?unmaskable(st,p,side(st,f,p)):[]:p===st.turn&&!st.stack.length&&!st.ask?unmaskable(st,p,all(st).filter(inPlay)):[]).map(c=>[c.u,rest(c)])); // what each would cost now
     if(st.fight){ v.fight={...st.fight,A:split(st,st.fight,st.fight.a),D:split(st,st.fight,st.fight.d)} }
     return v }
-  return {newGame,act,view,eff,_:{targets,zone,party,put,sweep,draw,fits,mayAnswer,met,ready,inPlay,isCre,hits,guests,movable,canLevy,unmaskable,canEncore,canRise,flourishes,built,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,packMax,veiled,SEEDS,prize,ranged,canOwl,owls,books,crowned,full,crowded,wise}};
+  return {newGame,act,cheat,view,eff,_:{targets,zone,party,put,sweep,draw,fits,mayAnswer,met,ready,inPlay,isCre,hits,guests,movable,canLevy,unmaskable,canEncore,canRise,flourishes,built,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,packMax,veiled,SEEDS,prize,ranged,canOwl,owls,books,crowned,full,crowded,wise}};
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 </script>
@@ -1665,6 +1682,9 @@ const Guild = (() => {
     g.decks=arr(x.decks).map(tidy).filter(d=>d&&g.gms.includes(d.gm)).slice(0,30); g.decks.forEach((d,i)=>{ if(!d.id||g.decks.findIndex(e=>e.id===d.id)<i) d.id=nid() });
     g.cur=g.decks.some(d=>d.id===x.cur)?x.cur:g.decks[0]?.id||''; return g }
   function found(k){ const d=DECKS[k]; return clean({start:k,cards:d.list,dungeons:d.dungeons,decks:[{id:nid(),n:`${CARDS[k].n.split(/,| the/)[0]}’s first guild`,gm:k,list:d.list,dungeons:d.dungeons}]}) }
+  /* the guild of the test mode: everything there is, again on every visit, so new cards are in it by themselves. Your own test decks stay */
+  function rich(x){ const all=Object.keys(CARDS), t=x||{decks:Object.keys(DECKS).map(k=>({id:nid(),n:`${CARDS[k].n.replace(/^Sister /,'').split(/[ ,]/)[0]}, starter list`,gm:k,list:DECKS[k].list,dungeons:DECKS[k].dungeons}))};
+    return clean({...t,start:'tove',cores:99999,cards:Object.fromEntries(all.filter(id=>!isGm(id)).map(id=>[id,MAX])),gms:Object.keys(DECKS),dungeons:Object.keys(DUNGEONS),beat:Object.fromEntries(Object.keys(DECKS).map(k=>[k,PRIZES])),camp:Object.fromEntries(Object.keys(CAMPS).map(k=>[k,CAMPS[k].steps.length]))}) }
   const has=(g,id)=>isGm(id)?+g.gms.includes(id):g.cards[id]||0;
   /* a special card is never turned into cores: you keep its look, for all your copies of the card, and it is the one you play with until you choose another */
   function gain(g,id,look=''){ const n=has(g,id), x=n<most(id)?{id,n:n+1,first:!n}:look?{id,n}:{id,n,back:SPARE[CARDS[id].q]};
@@ -1708,7 +1728,7 @@ const Guild = (() => {
     for(const f of [1,2]) for(let k=0;k<MAX;k++) for(const id of mix(Object.keys(g.cards))) if(fits(d.gm,id)===f&&sum(d.list)<SIZE&&(d.list[id]||0)<Math.min(MAX,g.cards[id])&&(f===1||allies(d)<ALLIES)) d.list[id]=(d.list[id]||0)+1;
     for(const s of [...DECKS[d.gm].dungeons,...g.dungeons]) if(d.dungeons.length<SITES&&g.dungeons.includes(s)&&!d.dungeons.includes(s)) d.dungeons.push(s) }
   const dares=(g,k)=>!!g.beat[k]?.includes('boss'); // a boss you have beaten in the campaign fights you again at any time
-  return {dares,house,SIZE,MAX,SITES,ALLIES,WIN,LOSS,PRICE,PRIZES,SLOTS,SPECIAL,SURE,LEGEND,LOOKS,hasLook,canLook,OPPOSITE,code,fits,allies,wrong,tidy,guest,clean,found,has,most,inPack,open,price,buy,pay,fill,nid,sum};
+  return {dares,house,SIZE,MAX,SITES,ALLIES,WIN,LOSS,PRICE,PRIZES,SLOTS,SPECIAL,SURE,LEGEND,LOOKS,hasLook,canLook,OPPOSITE,code,fits,allies,wrong,tidy,guest,clean,found,rich,has,most,inPack,open,price,buy,pay,fill,nid,sum};
 })();
 if (typeof module !== 'undefined') module.exports = Guild;
 </script>
@@ -1799,7 +1819,9 @@ if (typeof module !== 'undefined') module.exports = Lesson;
 const Net = (() => {
   const PRE='guildfall-v1-', q=new URLSearchParams(location.search);
   const opt=q.get('broker')?{host:q.get('broker').split(':')[0],port:+q.get('broker').split(':')[1],path:'/'}:{};
-  const store={get(k){try{return JSON.parse(localStorage.getItem('gf-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('gf-'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('gf-'+k)}catch{}}};
+  /* test mode (see Desk): everything is saved in places of its own, so the real guild and the real matches are never touched */
+  const test=(()=>{try{return localStorage.getItem('gf-test')==='1'}catch{return false}})(), at=k=>'gf-'+(test&&!['learned','mute','art'].includes(k)?'test-':'')+k;
+  const store={get(k){try{return JSON.parse(localStorage.getItem(at(k)))}catch{return null}},set(k,v){try{localStorage.setItem(at(k),JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(at(k))}catch{}}};
   const code=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
   const tok=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
   let peer=null, H=null, conn=null, cb={}, last=null, closing=false, timer=0, talked={};
@@ -1853,7 +1875,7 @@ const Net = (() => {
      Each gets its own view like any guest and answers with actions. PAUSE is how long you can look at a step before the next one,
      a bit shorter when several computers take their turns one after the other. */
   const PAUSE={opening:400,unearth:900,war:1900,echo:1900,cool:1300,mask:1500,unmask:1900,play:1900,spring:1900,vigil:1900,levy:1900,encore:1900,fuse:1700,attack:1500,pack:900,hide:900,end:900,to:700}, sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  async function drive(){ const h=H; if(!h?.bot||!h.st||h.busy) return; const look=i=>JSON.parse(JSON.stringify(Engine.view(h.st,i))), bots=h.seats.map((_,i)=>i).filter(machine), haste=bots.length>1?.7:1;
+  async function drive(){ const h=H; if(!h?.bot||!h.st||h.busy||h.hold) return; const look=i=>JSON.parse(JSON.stringify(Engine.view(h.st,i))), bots=h.seats.map((_,i)=>i).filter(machine), haste=bots.length>1?.7:1;
     let v, seat; for(seat of bots){ v=look(seat); if(Bot.wanted(v)) break; v=null } if(!v||h.bot.lesson&&cb.held?.()) return; h.busy=true; const no=h.steps, now=Date.now();
     try{ const free=v.turn===seat&&!v.stack.length&&!v.fight&&!v.ask; let l;
       if(h.fails) l=[Bot.plain(v,h.fails)];
@@ -1880,6 +1902,11 @@ const Net = (() => {
         if(machine(i)){ H.fails=0; H.rest=PAUSE[a.a]||1000; H.did={n:H.steps,a:a.a,u:a.u,p:i,...(['play','spring','encore','echo'].includes(a.a)&&{d:a.d})}; if(i!==H.st.turn&&!['pass','hit','order'].includes(a.a)) H.plan=[] } else { if(H.bot&&!['pass','hit','order','art'].includes(a.a)) H.plan=[]; if(a.a==='opening') H.undo=[]; else H.undo.push(was); if(H.undo.length>25) H.undo.shift() } } }
     if(e&&machine(i)){ console.warn('computer:',a?.a,e); H.fails++; H.plan=[]; return }
     if(e){ c?c.send({t:'err',m:e}):cb.err(e); if(!c) return } push() }
+  /* the test console: only in test mode, and never in a room with other people or in the tutorial */
+  const bench=()=>test&&H?.st&&(H.solo||H.bot)&&!H.bot?.lesson?H:null;
+  function cheat(p,a){ const h=bench(); if(!h) return; const was=JSON.stringify(h.st); let e; try{ e=Engine.cheat(h.st,p,a) }catch(x){ console.error(x); e='That did not work.' }
+    if(e){ h.st=JSON.parse(was); return cb.err(e) } opened(JSON.parse(was)); h.steps++; h.plan=[]; h.fails=0; h.undo.push(was); if(h.undo.length>25) h.undo.shift(); push() }
+  function hold(){ const h=bench(); if(!h?.bot) return; h.hold=!h.hold; h.steps++; h.plan=[]; if(!h.hold) drive() }
   function lobby(){ return {t:'lobby',code:H.code,seats:H.seats.map(s=>({name:s.name,deck:s.deck,on:s.tok==='host'||!!H.conns[s.tok]})),bot:H.bot} }
   function push(){ if(!H) return; skipping(); const L=lobby();
     H.seats.forEach((s,i)=>{ const c=H.conns[s.tok]; if(!c) return; try{ c.send({...L,you:i}); if(H.st) c.send({t:'state',v:{...Engine.view(H.st,i),...mind(i)}}) }catch{} });
@@ -1906,7 +1933,7 @@ const Net = (() => {
   setInterval(()=>{ if(conn?.open&&!H){ try{conn.send({t:'ping'})}catch{} if(Date.now()-conn.last>16000){ conn.last=Date.now(); last.seen=true; dial() } } },5000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&last&&!closing&&!H&&!conn?.open){last.seen=true;dial()} });
 
-  return {init:c=>cb=c,store,host,join,start,
+  return {init:c=>cb=c,store,test,bench,cheat,hold,host,join,start,
     act:a=>{ if(H) run(H.solo?side():0,a); else if(conn?.open) conn.send({t:'act',a}); else cb.err('Not connected right now.') },
     chat:m=>{ if(H){ const e=talk(0,m); if(e) cb.err(e) } else if(conn?.open) conn.send({t:'chat',m}); else cb.err('Not connected right now.') },
     look:i=>{ if(H?.solo){H.look=i;push()} },
@@ -1921,7 +1948,7 @@ const Net = (() => {
 let hailT=0, lootSeen=0, drag=null, late=false, noClick=0, wins=null, flash='', flashT=0, didSeen=0, fresh=new Set(), gone='', goneT=0, V=null, L=null, S=null, B=null, reading=false, W='', typed='', status='', toast='', toastT=0, noteSeen=0, bigSeen=0, hail='', fail='';
 const saved=Net.store.get('me')||{}; let me={name:saved.name||'',deck:DECKS[saved.deck]?saved.deck:STARTERS[0],foes:[1,2,3].includes(saved.foes)?saved.foes:1,rivals:(Array.isArray(saved.rivals)?saved.rivals:[saved.rival]).filter(k=>DECKS[k]).slice(0,3),level:Bot.LEVELS[saved.level]?saved.level:'easy',own:saved.own||''};
 /* your guild (see Guild), and the page of it that is open: M is null or {p:page, id:deck} */
-let g=Guild.clean(Net.store.get('guild')), M=null, prize=null;
+let g=Net.test?Guild.rich(Net.store.get('guild')):Guild.clean(Net.store.get('guild')), M=null, prize=null;
 const keep=()=>Net.store.set('guild',g), mydeck=id=>g?.decks.find(d=>d.id===id), playable=()=>(g?.decks||[]).filter(d=>!Guild.wrong(d,g).length);
 const D=c=>CARDS[c.id], cre=c=>c&&!c.hid&&['Creature','Guildmaster'].includes(D(c).t), inPlay=c=>cre(c)&&['hall','dun'].includes(c.z);
 const zone=(z,p)=>Object.values(V?.cards||{}).filter(c=>c.z===z&&(p==null||c.p===p)).sort((a,b)=>a.o-b.o);
@@ -2217,9 +2244,9 @@ const thumb=c=>c&&!c.hid?`<span class="th" style="${col(c)}">${art(c)}</span>`:'
 function hailing(){ const h=hail; return !h?'':h.rage?`<div class="hail rage" role="status"><div class="rp">${art({id:h.rage},1)}</div><div class="f">${E(h.t)}</div>${E(h.s)}</div>`:h.ids?.length?`<div class="hail big" role="status"><div class="hs">${h.ids.map(site).join('')}</div><div class="f">${E(h.t)}</div>${E(h.s)}${h.ids.map(id=>`<div class="lt"><b>Loot</b> ${E(DUNGEONS[id].loot)}</div>`).join('')}</div>`:`<div class="hail ${h.sm?'sm':''}" role="status">${rise(DOOR)}<div class="f">${E(h.t)}</div>${E(h.s||'')}</div>` }
 function render(){ if(drag?.on){ late=true; return } late=false; const keep={}; document.querySelectorAll('[data-k]').forEach(e=>keep[e.dataset.k]=[e.scrollLeft,e.scrollTop]);
   const f=document.activeElement, fid=f?.id, fu=f?.dataset?.u, fv=f?.tagName==='INPUT'?f.value:null;
-  $.innerHTML=(V?table():L?lobby():reading?rules():B?gallery():M?hall():W==='practice'?practice():W?friends():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me&&!S?ask():'')+hailing()+flash+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
+  $.innerHTML=(V?table():L?lobby():reading?rules():B?gallery():M?hall():W==='practice'?practice():W==='backstage'?Desk.page():W?friends():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S?fight():'')+(V?.ask&&V.ask.p===V.me&&!S?ask():'')+hailing()+flash+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
   document.querySelectorAll('[data-k]').forEach(e=>{const k=keep[e.dataset.k]; if(k){e.scrollLeft=k[0];e.scrollTop=k[1]}});
-  if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}); guide(); Leaf(); Talk.sync() }
+  if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}); guide(); Leaf(); Talk.sync(); Desk.sync() }
 function say(t){ toast=t; clearTimeout(toastT); toastT=setTimeout(()=>{toast='';document.querySelector('.toast')?.remove()},3200); render() }
 
 /* gold trim for pages and menus: corner suns, and a rising sun that carries a sign */
@@ -2272,7 +2299,7 @@ const only={deck:'',path:'',type:''}, paths=id=>CARDS[id]?CARDS[id].p.split(' + 
 const looking=()=>!V&&!L&&!!B?.id, first=id=>CARDS[id].n.split(/,| the/)[0];
 const copies=(k,id)=>DUNGEONS[id]?+DECKS[k].dungeons.includes(id):DECKS[k].gm===id?1:DECKS[k].list[id]||0;
 const shown=t=>(t==='Dungeon'?Object.keys(DUNGEONS):Object.keys(CARDS).filter(id=>CARDS[id].t===t)).filter(id=>(!only.type||only.type===t)&&(!only.path||paths(id).includes(only.path))&&(!only.deck||copies(only.deck,id)));
-function route(){ const w=location.hash.match(/^#my-guild(?:\/(cards|decks|packs|(deck|way)-(\w+)))?$/); M=w?{p:w[2]||w[1]||'play',id:w[3]}:null; if(!V) S=null; const r=location.hash.match(/^#rules(?:\/(\w+))?$/); reading=!!r; W=reading?'':location.hash.match(/^#(practice|friends)$/)?.[1]||(/^#[A-Za-z0-9]{5}$/.test(location.hash)?'friends':''); const m=location.hash.match(/^#gallery(?:\/(\w+))?$/), id=m?.[1]; B=m?{id:id&&(Object.hasOwn(CARDS,id)||Object.hasOwn(DUNGEONS,id))?id:null}:null; render(); if(r?.[1]&&!V&&!L){ const go=()=>reading&&toSection(r[1]); go(); if(document.fonts?.status==='loading') document.fonts.ready.then(go) } }
+function route(){ const w=location.hash.match(/^#my-guild(?:\/(cards|decks|packs|(deck|way)-(\w+)))?$/); M=w?{p:w[2]||w[1]||'play',id:w[3]}:null; if(!V) S=null; const r=location.hash.match(/^#rules(?:\/(\w+))?$/); reading=!!r; W=reading?'':location.hash.match(/^#(practice|friends|backstage)$/)?.[1]||(/^#[A-Za-z0-9]{5}$/.test(location.hash)?'friends':''); const m=location.hash.match(/^#gallery(?:\/(\w+))?$/), id=m?.[1]; B=m?{id:id&&(Object.hasOwn(CARDS,id)||Object.hasOwn(DUNGEONS,id))?id:null}:null; render(); if(r?.[1]&&!V&&!L){ const go=()=>reading&&toSection(r[1]); go(); if(document.fonts?.status==='loading') document.fonts.ready.then(go) } }
 const visit=(hash,swap)=>{ history[swap?'replaceState':'pushState'](swap?history.state:{in:1},'',hash||location.pathname+location.search); route() };
 const back=()=>history.state?.in?history.back():visit(B?.id?'#gallery':M?.p==='deck'?'#my-guild/decks':M?.p==='way'?'#my-guild':'',true); // someone may have come straight here by a link
 const flip=n=>{ const l=TYPES.flatMap(shown), i=l.indexOf(B.id); visit('#gallery/'+(i<0?l[0]:l[(i+n+l.length)%l.length]),true) };
@@ -2466,7 +2493,7 @@ function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h
     buy(){ const got=Guild.buy(g,a.k); if(!got) return say('You need more cores.'); save(); unpack(a.k,got) },
     backup(){ S={k:'backup'}; render() }, bcopy(){ navigator.clipboard?.writeText(document.getElementById('bk').value).then(()=>say('Copied.'),()=>say('Copying did not work. Select the text yourself.')) },
     bload(){ let x=null; try{ x=Guild.clean(JSON.parse(decodeURIComponent(escape(atob(document.getElementById('bk').value.trim()))))) }catch{} if(!x) return say('This text is not a saved guild.'); g=x; save(); say('Your guild is loaded.') },
-    restart(){ if(!a.yes){ S={k:'backup',sure:1}; return render() } g=null; Net.store.del('guild'); Net.store.del('tried'); me.own=''; Net.store.set('me',me); to('#my-guild') } } }
+    restart(){ if(!a.yes){ S={k:'backup',sure:1}; return render() } g=null; Net.store.del('guild'); Net.store.del('tried'); if(Net.test){ g=Guild.rich(); keep() } me.own=''; Net.store.set('me',me); to('#my-guild') } } }
 
 /* what a match against the computer brought: once per match, known by your own guildmaster card */
 function earn(){ prize=null; if(!L?.bot) return; const won=V.winner===V.me, key=Object.values(V.cards).find(c=>c.own===V.me&&!c.hid&&c.org==null&&D(c).t==='Guildmaster')?.u;
@@ -2599,7 +2626,7 @@ const learned=()=>!!Net.store.get('learned');
 function table(){ const n=V.players.length, rv=Array.from({length:n-1},(_,i)=>(V.me+1+i)%n), me=V.players[V.me], wait=waiting();
   const can=c=>mine()&&!V.fight&&c.cost<=me.readyN&&(!D(c).eat||zone('sup',V.me).length>=D(c).eat);
   const top=V.stack[V.stack.length-1];
-  return `<div id="t" class="${n>2?'many p'+n:''}"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':opening()?'Opening hands':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${Talk.button('sm')}${taught()?'':btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
+  return `<div id="t" class="${n>2?'many p'+n:''}"><header class="bar"><span class="f">${V.winner!=null?E(nm(V.winner))+' wins':opening()?'Opening hands':mine()?'Your turn':E(nm(V.turn))+'’s turn'}</span><span class="lab">Round ${V.round}</span>${L?.solo?btn('Switch side',{x:'look',p:(V.me+1)%n},'sm'):''}${Talk.button('sm')}${Desk.button()}${taught()?'':btn('Undo',{a:'undo'},'sm')}${btn('More',{x:'more'},'sm')}<i class="gl"></i></header>
   <main class="board" data-k="b"><div class="rivals" style="--r:${rv.length}">${rv.map(p=>guild(p)).join('')}</div><div class="duns" style="--n:${V.slots.filter(Boolean).length||1}">${V.slots.map((_,s)=>dungeon(s)).join('')}</div>${guild(V.me)}</main>
   <footer class="foot"><i class="gl"></i>${V.ask||V.fight?'':coach()}${opening()&&V.ask.p!==V.me?`<div class="note paper">Your hand is ready. Waiting for ${E(listed(V.ask.wait.map(nm)))}.</div>`:''}${status?`<div class="note paper">${E(status)}</div>`:''}${me.note&&me.note.i>noteSeen&&me.note.t.replace(LOOT,'').trim()?`<div class="note paper"><span>${E(me.note.t.replace(LOOT,'').trim())}</span>${btn('OK',{x:'note',i:me.note.i},'sm')}</div>`:''}
   ${top?`<div class="stack"><ol reversed>${[...V.stack].reverse().map(i=>`<li>${(t=>{ const c=V.cards[i.u||i.from]; return c&&!c.hid?`<button class="tg" data-a='${E(JSON.stringify({x:'card',u:c.u}))}' aria-label="Read ${E(D(c).n)}">${t}</button>`:t })(thumb(V.cards[i.u||i.from]||i.id&&{id:i.id}))}<span>${E(i.label)}${i.fl&&D(V.cards[i.u])?.k.includes('Flourish')?', Flourish':''}${i.k==='attack'&&i.h==null&&n>2&&V.slots[i.s]?.holder!=null?`, held by ${E(i.k&&V.slots[i.s].holder===V.me?'you':nm(V.slots[i.s].holder))}`:''} <span style="font-weight:500">(${E(nm(i.by))})</span></span>${aims(i)}</li>`).join('')}</ol>${wait?answer(top):`<div class="row"><span>${V.held?'No answer from you. ':''}Waiting for answers…</span></div>`}${V.skip&&!wait?`<div class="row"><span>You are passing for the rest of this turn.</span>${btn('Ask me again',{a:'watch'},'sm')}</div>`:''}</div>`:''}
@@ -2792,7 +2819,7 @@ function local(a){ const c=V?.cards[a.u]; fail='';
   const I=()=>({...me,own:mydeck(me.own)||null}), N=()=>{me.name=(document.getElementById('name')?.value??me.name).trim().slice(0,18)||'Player';Net.store.set('me',me)};
   ({ learn(){ N(); anew(); at1=0; seen1=-1; Net.host({name:me.name,deck:Lesson.GM},null,false,{lesson:1,level:'easy',deck:Lesson.FOE,name:first(Lesson.FOE)}) }, next(){ at1++; follow(); render(); Net.go() },
     taught(){ Net.leave(); anew(); L=null; status=''; visit('#my-guild'); scrollTo(0,0) }, gallery(){visit('#gallery');scrollTo(0,0)}, back, flip(){flip(a.n)}, only(){only[a.k]=a.v;render()},
-    ...HALLDO(a,N), host(){N();Net.host(I())}, solo(){N();S=null;Net.host(I(),null,true)}, foe(){ if(a.k!=='rival') me[a.k]=a.v; else me.rivals=!a.v?[]:me.rivals.includes(a.v)?me.rivals.filter(k=>k!==a.v):[...me.rivals,a.v]; me.rivals=me.rivals.slice(-me.foes);Net.store.set('me',me);render()},
+    testmode(){Desk.turn(a.on)}, testclean(){Desk.wipe()}, ...HALLDO(a,N), host(){N();Net.host(I())}, solo(){N();S=null;Net.host(I(),null,true)}, foe(){ if(a.k!=='rival') me[a.k]=a.v; else me.rivals=!a.v?[]:me.rivals.includes(a.v)?me.rivals.filter(k=>k!==a.v):[...me.rivals,a.v]; me.rivals=me.rivals.slice(-me.foes);Net.store.set('me',me);render()},
     bot(){ N(); anew(); const mix=l=>l.map(k=>[Math.random(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]), n=me.foes, l=me.rivals, more=mix(Object.keys(DECKS).filter(k=>n===1||!l.includes(k)&&k!==me.deck)); // several surprises bring different decks
       const all=mix([...l,...more,me.deck].slice(0,n)); Net.host(I(),null,false,{level:me.level,rivals:all.map(k=>({deck:k,name:n>1?first(k):''}))}) }, contbot(){N();anew();Net.host(me,Net.store.get('bot'))}, rematch(){anew();Net.start()}, cont(){N();Net.host(me,Net.store.get('host'))},
     join(){N();const k=(a.c||document.getElementById('code')?.value||'').trim(); if(!/^[A-Za-z0-9]{5}$/.test(k)) return say('A room code has 5 letters or numbers.'); const l=Net.store.get('last'); Net.join(k,I(),l&&l.code===k.toUpperCase()&&l.name===me.name?l.tok:null)},
@@ -2906,6 +2933,36 @@ const Talk=(()=>{ let l=[], open=false, box=null, pop=null, popT=0, sending='', 
       if(sending&&n.some(x=>x.p===L.you&&x.m===sending.replace(/\s+/g,' ').trim())){ const f=box?.querySelector('input'); if(f?.value.startsWith(sending)) f.value=f.value.slice(sending.length); sending='' }
       if(open) return fill(); badges(); const x=n.filter(x=>x.p!==L.you).at(-1);
       if(x&&!all&&can()){ hush(); pop=el('button','talkpop paper'); pop.type='button'; pop.setAttribute('aria-live','polite'); pop.append(line(x)); pop.onclick=show; document.body.append(pop); popT=setTimeout(hush,6000) } } } })();
+/* ---- test mode ---- for trying things out: a guild that owns everything, and a console that changes a running match.
+   Nothing on the site leads here. The address #backstage turns it on and off for this browser. The console itself only works through Net.bench(). */
+const Desk=(()=>{ let box=null, who=0, find='', to='hand', look=false;
+  const PLACES=[['hand','Hand'],['play','In play, ready'],['pro','Hidden ruse'],['sup','Supplies'],['deck','Top of the deck'],['grave','Graveyard']];
+  const b=(l,d,k='',x='')=>`<button type="button" class="btn sm ${k}" data-t='${E(JSON.stringify(d))}' ${x}>${E(l)}</button>`;
+  const turn=on=>{ if(on){ try{ const m=localStorage.getItem('gf-me'); localStorage.setItem('gf-test','1'); if(m&&!localStorage.getItem('gf-test-me')) localStorage.setItem('gf-test-me',JSON.stringify({...JSON.parse(m),own:''})) }catch{} } else try{ localStorage.removeItem('gf-test') }catch{} location.reload() };
+  const wipe=()=>{ try{ Object.keys(localStorage).filter(k=>k.startsWith('gf-test-')).forEach(k=>localStorage.removeItem(k)) }catch{} location.reload() };
+  const page=()=>`<main class="start setup paper"><header>${btn('Back',{x:'go2',h:''},'sm')}<h1>Backstage</h1></header>${Net.test?`<p><b>Test mode is on in this browser.</b> You own every card, dungeon and guildmaster, and every campaign step is open. Your real guild and your real matches are kept apart and come back when you turn this off.</p>
+    <div class="row">${btn('Build decks',{x:'go2',h:'#my-guild/decks'},'go')}${btn('Practice',{x:'go2',h:'#practice'},'go')}${btn('Campaigns',{x:'go2',h:'#my-guild'})}</div><p>Your test decks are also in Practice, under “Your own decks”. In a match against the computer or when you play both sides, “Test” at the top opens the console. Rooms with friends have no console.</p>
+    <div class="row">${btn('Turn test mode off',{x:'testmode',on:0},'hot')}${btn('Delete my test decks and start fresh',{x:'testclean'})}</div>`:`<p>Test mode gives you a second guild that owns everything, and a console for matches against the computer. Your real guild stays as it is.</p><div class="row">${btn('Turn test mode on',{x:'testmode',on:1},'go')}</div>`}</main>`;
+  const names=l=>l.length?l.map(c=>E(CARDS[c.real||c.id].n)).join(', '):'nothing', ids=Object.keys(CARDS).filter(id=>CARDS[id].t!=='Guildmaster').sort((x,y)=>CARDS[x].n.localeCompare(CARDS[y].n));
+  const hits=()=>{ const q=find.trim().toLowerCase(), l=ids.filter(id=>`${CARDS[id].n} ${CARDS[id].p} ${CARDS[id].t} ${CARDS[id].s}`.toLowerCase().includes(q)); return l.map(id=>b(`${CARDS[id].n} (${CARDS[id].c})`,{give:id})).join('')||'<p class="soft">No card fits.</p>' };
+  function top(){ const h=Net.bench(), st=h.st, x=st.players[who], z=k=>Engine._.zone(st,k,who); return `<div class="row" role="group" aria-label="Which guild">${st.players.map((p,i)=>b(p.name,{who:i},i===who?'go':'',`aria-pressed="${i===who}"`)).join('')}</div>
+    <p>${x.prestige} prestige, ${z('sup').filter(c=>!c.ex).length} of ${z('sup').length} supplies ready, ${z('hand').length} cards in hand, ${z('deck').length} in the deck</p>
+    <div class="row">${b('+1 prestige',{a:'prestige',n:1})}${b('−1 prestige',{a:'prestige',n:-1})}${b('+1 supply',{a:'supply',n:1})}${b('+5 supplies',{a:'supply',n:5})}${b('Draw a card',{a:'draw'})}${b('Ready everything',{a:'ready'})}${b('Heal everyone',{a:'heal'})}${b('Win the match',{a:'win'})}${h.bot?b(h.hold?'Let the computer go on':'Pause the computer',{hold:1},h.hold?'hot':''):''}${b(look?'Hide their cards':'See their cards',{look:1},look?'go':'')}</div>
+    ${look?`<p><b>Hand:</b> ${names(z('hand'))}</p><p><b>Ruses:</b> ${names(z('pro'))}</p><p><b>Supplies:</b> ${names(z('sup'))}</p><p><b>Next in the deck:</b> ${names(z('deck').slice(0,8))}</p>`:''}` }
+  const low=()=>Net.bench().st.slots.map((x,s)=>x?`<label>Dungeon ${s+1}<select data-site="${s}">${Object.keys(DUNGEONS).map(id=>`<option value="${id}" ${id===x.id?'selected':''}>${E(DUNGEONS[id].n)}</option>`).join('')}</select></label>`:'').join('');
+  const part=(k,h)=>{ const e=box.querySelector('.'+k); if(e.was!==h){ e.was=h; e.innerHTML=h } }; // only what changed is drawn again, so the search field and open lists stay as they are
+  const fill=()=>{ if(who>=Net.bench().st.players.length) who=0; part('dk1',top()); part('dk2',PLACES.map(([k,l])=>b(l,{to:k},k===to?'go':'',`aria-pressed="${k===to}"`)).join('')); part('dk3',hits()); part('dk4',low()) };
+  function shut(){ box?.remove(); box=null }
+  function show(){ if(box) return shut(); if(!Net.bench()) return; box=document.createElement('section'); box.className='talk desk paper'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','Test console');
+    box.innerHTML='<header><h2>Test console</h2><button class="btn sm" type="button" data-t=\'{"shut":1}\'>Close</button></header><div class="msgs"><div class="dk1"></div><h3>Give a card</h3><div class="row dk2" role="group" aria-label="Where it goes"></div><input type="search" autocomplete="off" placeholder="Name, principle or type" aria-label="Find a card"><div class="row dk3"></div><h3>Dungeons</h3><div class="dk4"></div></div>';
+    const f=box.querySelector('input'); f.value=find; f.oninput=()=>{ find=f.value; fill() }; box.onkeydown=e=>{ if(e.key==='Escape'){ e.stopPropagation(); shut() } };
+    box.onchange=e=>{ const s=e.target.dataset.site; if(s!=null){ const x=box.querySelector('.dk4'); x.was=''; Net.cheat(who,{a:'site',s:+s,id:e.target.value}); if(box) fill() } };
+    box.onclick=e=>{ const t=e.target.closest('[data-t]'); if(!t) return; const d=JSON.parse(t.dataset.t);
+      if(d.shut) return shut(); if(d.who!=null) who=d.who; else if(d.to) to=d.to; else if(d.look) look=!look; else if(d.hold){ Net.hold(); render() } else if(d.give) Net.cheat(who,{a:'give',id:d.give,z:to}); else { if(d.a==='win') shut(); Net.cheat(who,d) } if(box) fill() };
+    document.body.append(box); fill() }
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-desk]')) show() });
+  return { page, turn, wipe, button:()=>Net.bench()?`<button class="btn sm ${Net.bench().hold?'hot':''}" data-desk="1">${Net.bench().hold?'Paused':'Test'}</button>`:'',
+    sync(){ if(box) V&&Net.bench()?fill():shut(); let p=document.querySelector('.testing'); if(!Net.test||V){ p?.remove(); return } if(!p){ p=document.createElement('a'); p.className='testing'; p.href='#backstage'; p.textContent='Test mode'; document.body.append(p) } } } })();
 Net.init({ held:()=>!!lesson()?.next, lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
     // what the computer just did: its cards that moved glow, and a card it used is shown large
     if(L?.bot&&old){ fresh=new Set(v.did?Object.values(v.cards).filter(c=>c.own!==v.me&&['hall','dun','bp','pro','on','sup'].includes(c.z)&&(old.cards[c.u]?.z!==c.z||old.cards[c.u]?.s!==c.s)).map(c=>c.u):[]);
