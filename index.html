@@ -728,25 +728,25 @@ const ODD = {
   market: {n:'Market Day', x:'Each guild draws 1 more card when its turn starts.', art:'fair'},
   heirlooms: {n:'Heirlooms', x:'Each guild starts with a random blueprint in play.', art:'walls'}
 };
-/* "One dungeon": a mode to try other base rules, for two guilds. newGame(…,{lone:true}) turns it on, look for st.lone in the Engine: one dungeon that closes after SHUT rounds
-   without a delve, a guildhall for every guild (HALLS), a goal of LONEGOAL prestige, and everyone plays the deck of their guildmaster with 20 more cards (MORE).
+/* "One dungeon": a mode to try other base rules, for two guilds. newGame(…,{lone:true}) turns it on, look for st.lone in the Engine: one dungeon,
+   a guildhall for every guild (HALLS), a goal of LONEGOAL prestige, and everyone plays the deck of their guildmaster with 20 more cards (MORE).
    To take it out again: delete this block and everything with "lone" or "hall" as a guildhall in this file. */
-const LONEGOAL = 5, SHUT = 3;
-const LONE = {n:'One dungeon', x:`There is only one dungeon, for both guilds. If nobody delves there for ${SHUT} rounds, it closes and another one opens. Every guild has a guildhall with its own ways to gain prestige. Everyone plays with 60 cards, and the first guild with ${LONEGOAL} prestige wins.`};
+const LONEGOAL = 5;
+const LONE = {n:'One dungeon', x:`There is only one dungeon, for both guilds. Every guild has a guildhall with its own ways to gain prestige. Everyone plays with 60 cards, and the first guild with ${LONEGOAL} prestige wins.`};
 /* Guildhalls: p the principle (none: every guildmaster can have it). Each has two ways to gain prestige: x can happen again and again and gives pr prestige, d happens once per match,
-   when the guild's turn starts, and gives DEED prestige. n1 is what x needs, pay how many cards it costs, dn what d needs. The rules are in the Engine: bonus(), reward(), feats(), dues(). */
+   when the guild's turn starts, and gives DEED prestige. n1 is what x needs, pay how many cards it costs, hold: x only pays while you hold a dungeon, dn what d needs. The rules are in the Engine: bonus(), reward(), feats(), dues(). */
 const DEED = 2;
 const HALLS = {
   table: {n:'Long Table', p:'Loyalty', pr:3, dn:5, x:'When you delve with a full party, gain 3 more prestige.', d:'you have at least 5 creatures in play'},
-  archive: {n:'Archive', p:'Wisdom', pr:1, n1:6, pay:3, dn:8, x:'When your turn starts, if you have at least 6 cards in hand, you may discard 3 of them. If you do, gain 1 prestige.', d:'you have at least 8 supplies'},
-  stage: {n:'Theatre', p:'Inspiration', pr:1, n1:3, dn:6, x:'Once each turn, when you have played a creature, a spell and a relic in that turn, gain 1 prestige.', d:'at least 6 spells and relics are in your graveyard'},
+  archive: {n:'Archive', p:'Wisdom', pr:1, n1:5, pay:2, hold:1, dn:8, x:'When your turn starts, if you hold a dungeon and have at least 5 cards in hand, you may discard 2 of them. If you do, gain 1 prestige.', d:'you have at least 8 supplies'},
+  stage: {n:'Theatre', p:'Inspiration', pr:1, n1:3, hold:1, dn:6, x:'Once each turn, when you have played a creature, a spell and a relic in that turn and hold a dungeon, gain 1 prestige.', d:'at least 6 spells and relics are in your graveyard'},
   spring: {n:'Healing Spring', p:'Renewal', pr:2, dn:20, x:'When you delve and no creature in the party is wounded, gain 2 more prestige.', d:'your creatures without wounds have at least 20 will together'},
   war: {n:'War Room', p:'Dominion', pr:1, dn:8, x:'When you attack and take the dungeon from a rival, gain 1 prestige.', d:'at least 8 creatures are in your rival’s graveyard'},
   trap: {n:'Trapdoor', p:'Deceit', pr:1, n1:3, dn:5, x:'Every third time you spring a ruse, gain 1 prestige.', d:'you have sprung at least 5 ruses in this match'},
   tower: {n:'Lonely Tower', p:'Obsession', pr:3, dn:7, x:'When you delve with a single creature, gain 3 more prestige.', d:'one of your creatures has at least 7 might'},
-  works: {n:'Workshop', p:'Obsession', pr:1, n1:3, pay:1, dn:4, x:'When your turn starts, if you have at least 3 relics in play, you may destroy one of them. If you do, gain 1 prestige.', d:'you have at least 4 relics in play'},
-  crypt: {n:'Crypt', p:'Decay', pr:1, n1:5, pay:3, dn:8, x:'When your turn starts, if at least 5 creatures are in your graveyard, you may put 3 of them under your deck. If you do, gain 1 prestige.', d:'at least 8 creatures are in your graveyard'},
-  empty: {n:'Last Page', pr:1, n1:4, dn:36, x:'Once each turn, when you draw your fourth card in that turn, gain 1 prestige.', d:'your deck has 36 cards or fewer'}
+  works: {n:'Workshop', p:'Obsession', pr:1, n1:3, pay:1, hold:1, dn:4, x:'When your turn starts, if you hold a dungeon and have at least 3 relics in play, you may destroy one of them. If you do, gain 1 prestige.', d:'you have at least 4 relics in play'},
+  crypt: {n:'Crypt', p:'Decay', pr:1, n1:4, pay:2, hold:1, dn:8, x:'When your turn starts, if you hold a dungeon and at least 4 creatures are in your graveyard, you may put 2 of them under your deck. If you do, gain 1 prestige.', d:'at least 8 creatures are in your graveyard'},
+  empty: {n:'Last Page', pr:1, n1:3, hold:1, dn:36, x:'Once each turn, when you draw your third card in that turn while you hold a dungeon, gain 1 prestige.', d:'your deck has 36 cards or fewer'}
 };
 const FIRSTHALL = {tove:'table',nix:'trap',grusk:'war',linnet:'stage',morrow:'trap',bram:'spring',fenna:'works',pell:'stage',avenor:'archive',corvane:'tower',maerith:'crypt',virelai:'spring'}; // the choice you start with
 const hallsOf = deck => Object.keys(HALLS).filter(h=>!HALLS[h].p||CARDS[DECKS[deck].gm].p.split(' + ').includes(HALLS[h].p));
@@ -811,7 +811,7 @@ const Engine = (() => {
       add(st,dk.gm,p,'guild'); const mine=shuffle([...dk.dungeons]); st.slots.push({id:mine[0],by:p,holder:null}); // one of the three, drawn blind, stays for the whole match
     });
     if(st.odd) say(st,`This week’s rule, ${ODD[st.odd].n}: ${ODD[st.odd].x}`);
-    if(st.lone){ const l=Object.keys(DUNGEONS); st.slots=[{id:l[Math.random()*l.length|0],by:null,holder:null,ch:1}]; say(st,`${LONE.n}: ${LONE.x}`); st.players.forEach((x,p)=>say(st,`${name(st,p)}’s guildhall is the ${HALLS[x.hall].n}.`)) }
+    if(st.lone){ const l=Object.keys(DUNGEONS); st.slots=[{id:l[Math.random()*l.length|0],by:null,holder:null}]; say(st,`${LONE.n}: ${LONE.x}`); st.players.forEach((x,p)=>say(st,`${name(st,p)}’s guildhall is the ${HALLS[x.hall].n}.`)) }
     st.players.forEach((_,p)=>draw(st,p,5));
     st.turn=Math.random()*players.length|0;
     st.first=st.turn;
@@ -1210,7 +1210,7 @@ const Engine = (() => {
     if(x.prestige>=goal(st)){ st.winner=p; say(st,`${name(st,p)} wins with ${x.prestige} prestige.`) } }
   const relics=(st,p)=>all(st).filter(c=>c.own===p&&['bp','on','dun'].includes(c.z)&&D(c).t==='Relic'), fallen=(st,p)=>zone(st,'grave',p);
   /* cards somebody drew in this turn, for the Last Page */
-  function drew(st,p,k){ const x=st.players[p], was=x.drawn?.t===st.turnNo?x.drawn.n:0, H=HALLS.empty; x.drawn={t:st.turnNo,n:was+k}; if(x.hall==='empty'&&was<H.n1&&was+k>=H.n1) reward(st,p,H.pr,`${H.n1} cards drawn in one turn`) }
+  function drew(st,p,k){ const x=st.players[p], was=x.drawn?.t===st.turnNo?x.drawn.n:0, H=HALLS.empty; x.drawn={t:st.turnNo,n:was+k}; if(x.hall==='empty'&&was<H.n1&&was+k>=H.n1&&inside(st,p)) reward(st,p,H.pr,`${H.n1} cards drawn in one turn`) }
   const WAY={archive:(st,p)=>zone(st,'hand',p).length,stage:(st,p)=>['Creature','Spell','Relic'].filter(t=>st.players[p].plays?.[t]).length,trap:(st,p)=>(st.players[p].ruses||0)%HALLS.trap.n1,works:(st,p)=>relics(st,p).length,crypt:(st,p)=>fallen(st,p).filter(isCre).length,empty:(st,p)=>(d=>d?.t===st.turnNo?d.n:0)(st.players[p].drawn)};
   const FEAT={table:(st,p)=>troop(st,p).length,archive:(st,p)=>zone(st,'sup',p).length,stage:(st,p)=>fallen(st,p).filter(c=>!isCre(c)).length,spring:(st,p)=>troop(st,p).filter(c=>!c.dmg).reduce((a,c)=>a+eff(st,c).w,0),war:(st,p)=>fallen(st,1-p).filter(isCre).length,trap:(st,p)=>st.players[p].ruses||0,
     tower:(st,p)=>Math.max(0,...troop(st,p).map(c=>eff(st,c).m)),works:WAY.works,crypt:WAY.crypt,empty:(st,p)=>zone(st,'deck',p).length};
@@ -1220,13 +1220,10 @@ const Engine = (() => {
   /* the guildhall when a turn starts, after the delves: the deed, then the choice to pay. true: somebody has to answer first */
   function feats(st,p){ const x=st.players[p], h=x.hall, H=HALLS[h], n=hallN(st,p);
     if(!x.feat&&reached(h,n.deed)){ x.feat=true; reward(st,p,DEED,'its one-time goal is reached') }
-    if(st.winner!=null||!H.pay||n.way[0]<H.n1) return false; st.ask={k:'toll',p,n:H.pay}; return true }
+    if(st.winner!=null||!H.pay||n.way[0]<H.n1||!inside(st,p)) return false; st.ask={k:'toll',p,n:H.pay}; return true }
+  const inside=(st,p)=>!HALLS[st.players[p].hall]?.hold||st.slots.some((_,s)=>holds(st,s,p)); // hold: this hall only pays a guild that holds a dungeon
   const dues=(st,p)=>(h=>h==='works'?relics(st,p):h==='crypt'?fallen(st,p).filter(isCre):zone(st,'hand',p))(st.players[p].hall); // what can be paid
-  /* nobody delved for SHUT rounds: another dungeon opens. Parties and outposts stay. Not while a party is about to delve */
-  function shut(st){ const sl=st.slots[0]; if(st.winner!=null||st.round-(sl.ch||1)<SHUT||met(st,0)) return; const old=DUNGEONS[sl.id].n, l=Object.keys(DUNGEONS).filter(d=>d!==sl.id);
-    sl.id=l[Math.random()*l.length|0]; sl.ch=st.round; if(sl.id==='fair') for(const c of party(st,0)) c.l='f';
-    const t=`${old} closes, ${DUNGEONS[sl.id].n} opens`; say(st,`${t}. Nobody delved for ${SHUT} rounds.`); if(st.big?.on!==st.turnNo) st.big={i:++st.li,t,s:`Nobody delved for ${SHUT} rounds`,ids:[sl.id]} }
-  function closeSlot(st,s,p){ const sl=st.slots[s]; if(st.lone) sl.ch=st.round; for(const c of party(st,s,p)) put(st,c,'grave'); sl.holder=null; return sl }
+  function closeSlot(st,s,p){ const sl=st.slots[s]; for(const c of party(st,s,p)) put(st,c,'grave'); sl.holder=null; return sl }
   // +1 prestige each: the whole party counts, also creatures that will return home
   function bonus(st,s){ const h=st.slots[s]?.holder, pt=h==null?[]:party(st,s,h); if(st.lone){ const x=st.players[h]?.hall, y=(k,ok)=>x===k&&ok?HALLS[k].pr:0; return {full:y('table',full(pt)),solo:y('tower',pt.length===1),hale:y('spring',pt.length>0&&pt.every(c=>!c.dmg))} } return {full:+full(pt),solo:+(pt.length===1),hale:+(pt.length>0&&pt.every(c=>!c.dmg))} }
   // what a delve there is worth right now
@@ -1235,7 +1232,7 @@ const Engine = (() => {
   const prize=(st,s)=>{ const b=bonus(st,s); return DUNGEONS[st.slots[s].id].pr+b.full+b.solo+b.hale };
   /* Nobody can draw any more: after two whole rounds without a delve the most prestige wins, a tie goes to whoever delved last */
   function dried(st){ st.dry=!st.claimedNow&&st.players.every((_,q)=>!zone(st,'deck',q).length)?(st.dry||0)+1:0;
-    if(!st.dry||!st.claimedAny) return false;
+    if(!st.dry||!st.claimedAny&&!(st.lone&&st.players.some(x=>x.prestige))) return false;
     if(st.dry<2){ st.big={i:++st.li,t:'Every deck is empty',s:'If nobody delves in this round, the most prestige wins.'}; say(st,'Every deck is empty. If nobody delves in this round, the most prestige wins.'); return false }
     st.winner=st.players.map((x,q)=>q).sort((a,b)=>st.players[b].prestige-st.players[a].prestige||(st.players[b].delved||0)-(st.players[a].delved||0))[0];
     say(st,`Every deck is empty and two rounds passed without a delve. ${name(st,st.winner)} wins with ${st.players[st.winner].prestige} prestige.`); return true }
@@ -1307,7 +1304,7 @@ const Engine = (() => {
     if(st.winner!=null) say(st,`${name(st,st.winner)} wins with ${st.players[st.winner].prestige} prestige.`);
     if(pl.hall&&st.winner==null&&feats(st,p)) return; noon(st,p) }
   // the end of a turn's start
-  function noon(st,p){ if(st.lone) shut(st); draw(st,p,st.odd==='market'?3:2) }
+  function noon(st,p){ draw(st,p,st.odd==='market'?3:2) }
 
   function sprouts(st,p,c){ put(st,c,'sup'); say(st,`${D(c).n} becomes a supply for ${name(st,p)}.`) }
   const resume=(st,q)=>{ st.ask=null; if(q.won) claims(st,{p:q.p,won:q.won,gain:q.gain,plus:q.plus,keep:[]}); sweep(st); settle(st) };
@@ -1499,7 +1496,7 @@ const Engine = (() => {
     if(!ty.includes(kindOf(c))&&ty.push(kindOf(c))===2){ const n=zone(st,'bp',p).filter(k=>k.id==='stage').length; may(st,p,'draw',n,'The Open Stage') }
     if(c.id==='painter'&&!fl) delete d.t; // no Flourish, no target
     if(told&&me.hall){ me.ruses=(me.ruses||0)+1; if(me.hall==='trap'&&me.ruses%HALLS.trap.n1===0) reward(st,p,HALLS.trap.pr,`${me.ruses} ruses sprung`) }
-    if(me.hall==='stage'&&me.act3!==st.turnNo&&WAY.stage(st,p)===HALLS.stage.n1){ me.act3=st.turnNo; reward(st,p,HALLS.stage.pr,'a creature, a spell and a relic in one turn') }
+    if(me.hall==='stage'&&me.act3!==st.turnNo&&WAY.stage(st,p)===HALLS.stage.n1&&inside(st,p)){ me.act3=st.turnNo; reward(st,p,HALLS.stage.pr,'a creature, a spell and a relic in one turn') }
     push(st,{k:'card',u:c.u,by:p,d,fl,...(feed&&{n:feed}),label:cd.n}) }
 
   const AFTER=['mask','unmask','unearth','war','cool','play','hide','unhide','pack','rest','use','levy','encore','fuse','help','raid','home','attack'];
@@ -1609,9 +1606,10 @@ const Bot = (() => {
   /* what a guildhall is about to give, in prestige */
   const near=(a,b,k)=>Math.max(0,Math.min(1,a/b))**k;
   function hope(st,p){ const h=st.players[p].hall, H=HALLS[h], n=hallN(st,p), w=n.way?.[0]; let v=n.done?0:DEED*.5*(h==='empty'?near(12,12+Math.max(0,n.deed[0]-H.dn),1):near(...n.deed,2));
+    const at=H.hold&&!st.slots.some((_,s)=>holds(st,s,p))?.4:1;
     if(h==='trap') v+=.6*w/H.n1+.35/H.n1*zone(st,'pro',p).filter(c=>D(c).ph!=null).length;
-    if(h==='archive') v+=.7*near(w,H.n1,2); if(h==='works') v+=[0,.15,.4,.9,1][Math.min(4,w)];
-    if(h==='crypt') v+=.6*near(w,H.n1,2); return v }
+    if(h==='archive') v+=at*.7*near(w,H.n1,2); if(h==='works') v+=at*[0,.15,.4,.9,1][Math.min(4,w)];
+    if(h==='crypt') v+=at*.6*near(w,H.n1,2); return v }
   function worth(st,p){ if(st.winner!=null) return pal(st,st.winner,p)?1000:-1000;
     const pl=st.players[p], sup=zone(st,'sup',p).filter(c=>!c.seed).length, seeds=zone(st,'sup',p).length-sup, graves=zone(st,'grave',p).filter(isCre).length;
     let v=PRESTIGE*pl.prestige-pl.tax+seeds*1.6+Math.min(sup,6)*3+Math.max(0,Math.min(sup,9)-6)*1.4+Math.min(graves,4)*.5;
@@ -2748,7 +2746,7 @@ const SECTIONS=[
  <ul><li>${PLUS} −3/−0 is 3 less might.</li><li>${COUNTER} It stays when the creature moves between your hall and a dungeon.</li><li>${DESTROY}</li><li><b>Until end of turn:</b> the bonus is gone when the turn ends, so it doesn’t help with a trial.</li><li><b>Return to your hall:</b> the creature keeps its wounds, gear and counters.</li></ul>`],
 ['more','Three or four guilds',()=>`<ul><li>Everyone plays for themselves.</li><li>In a room, the host can give free seats to computers.</li><li>Each guild brings one dungeon, so there are three or four.</li><li>You can attack any rival, and every rival can answer what you do.</li><li>A fight is always between two guilds.</li></ul>`],
 ['one',LONE.n,()=>`<p>A mode to try out other rules, for two guilds. You find it in Practice against one rival, when you play both sides, and in a room with two players.</p>
- <ul><li><b>One dungeon.</b> It is drawn from all ${Object.keys(DUNGEONS).length} dungeons, and both guilds fight over it.</li><li><b>It can close.</b> If nobody delves for ${SHUT} rounds, another dungeon opens in its place. Parties and outposts stay. A party that clears the trial still completes its delve first.</li><li><b>Guildhalls.</b> Before the match you choose a guildhall that fits a principle of your guildmaster. Everyone can see it. It says how your guild gains prestige besides delving: one way that works again and again, and one that works once per match. A full party, delving alone and having no wounds only give more prestige with the guildhall that says so.</li><li><b>You may pay.</b> Three guildhalls let you pay with cards for prestige. You choose what you give up, or you keep everything.</li><li><b>60 cards.</b> Everyone plays the deck of their guildmaster with 20 more cards. Your own decks rest in this mode.</li></ul><p>Everything else stays the same. The first guild with ${LONEGOAL} prestige wins.</p>
+ <ul><li><b>One dungeon.</b> It is drawn from all ${Object.keys(DUNGEONS).length} dungeons, and both guilds fight over it.</li><li><b>Guildhalls.</b> Before the match you choose a guildhall that fits a principle of your guildmaster. Everyone can see it. It says how your guild gains prestige besides delving: one way that works again and again, and one that works once per match. A full party, delving alone and having no wounds only give more prestige with the guildhall that says so.</li><li><b>You may pay.</b> Three guildhalls let you pay with cards for prestige. You choose what you give up, or you keep everything.</li><li><b>60 cards.</b> Everyone plays the deck of their guildmaster with 20 more cards. Your own decks rest in this mode.</li></ul><p>Everything else stays the same. The first guild with ${LONEGOAL} prestige wins.</p>
  <h3>The guildhalls</h3>${Object.entries(HALLS).map(([h,H])=>`<p class="hrule"><b>${hsign(h)} ${E(H.n)}</b>, ${H.p||'for every guildmaster'}. ${E(H.x)} <b>Once per match:</b> ${E(onceText(h))}</p>`).join('')}`],
 ['pairs','Two against two',()=>`<p>Two pairs play against each other. Partners sit opposite each other, so a rival’s turn always comes between yours and your partner’s. You can play it in Practice with a computer as your partner, or in a room with friends. Two friends can also play together against two computers.</p>
  <ul><li><b>One prestige pot.</b> Everything you and your partner collect counts for both. The first pair with ${PAIRGOAL} prestige wins.</li>
@@ -3108,7 +3106,7 @@ function tally(id,pt){ const n=DUNGEONS[id].need, w=[...new Set(pt.filter(c=>c.i
 function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl.id], hold=sl.holder, seats=[...new Set(party(s).map(c=>pal(c.own,hold)?hold:c.own))].filter((p,i,a)=>a.findIndex(q=>pal(p,q))===i).sort((a,b)=>(b===hold)-(a===hold)), extra=zone('dun').filter(c=>c.s===s&&!cre(c));
   const by=sl.due??hold, me=by===V.me, all=d.pr+sl.full+sl.solo+sl.hale, ends=sl.met&&V.players[by].prestige+all>=goal(), soon=many()?[sl.full&&'full party',sl.solo&&'alone',sl.hale&&'no wounds'].filter(Boolean).join(', '):(me?'Yours next turn':'Theirs next turn')+(sl.full||sl.solo||sl.hale?`, with ${[[sl.full,'a full party'],[sl.solo,'delving alone'],[sl.hale,'no wounds']].filter(x=>x[0]).map(([n,t])=>`+${n} for ${t}`).join(' and ')}`:'')+'.', told=!sl.met?'':many()?`<b>${me?`You ${ends?'win':'delve'}`:`${E(nm(by))} ${ends?'wins':'delves'}`} ${sl.late?'the turn after next':'next turn'}</b>${soon?`<i>${soon}</i>`:''}<em>${party(s,hold).reduce((a,c)=>a+c.e.m,0)} might</em>`:`<b>${me?'You are':E(nm(hold))+' is'} clearing the trial</b><br>${E(soon)}${me?'':' Stop them!'}`;
   return `<section data-drop="dun:${s}" data-s="${s}" class="dun ${sl.met?'claim':''} ${sl.met&&!ours(by)?'risk':''}"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'>${site(sl.id)}<small><b>Trial</b>${E(d.trial)}</small></button>
-  ${V.lone&&sl.ch?`<span class="lab whose">${V.round>=sl.ch+SHUT?'Closes as soon as nobody clears the trial':`Closes in round ${sl.ch+SHUT} if nobody delves`}</span>`:''}${sl.met?`<div class="met" role="status"><span class="pls f">+${all}</span><span>${told}</span></div>`:''}
+  ${sl.met?`<div class="met" role="status"><span class="pls f">+${all}</span><span>${told}</span></div>`:''}
   ${V.slots.some((y,i)=>i!==s&&y?.id===sl.id)&&sl.by!=null?`<span class="lab whose">${many()?`${E(nm(sl.by))}’s`:`Brought by ${E(nm(sl.by))}`}</span>`:''}${extra.length&&!seats.length?`<div class="pt2"><div class="zr fan" style="--n:${extra.length}">${extra.map(c=>card(c)).join('')}</div></div>`:''}${seats.length?seats.map((p,i)=>{const pt=party(s,p), ls=['f','b'].filter(l=>pt.some(c=>c.l===l)), more=i?[]:extra; return `<div class="pt2"><span class="lab">${(o=>o.map(badge).join('')+E(listed(o.map(nm)))+(p===hold?o.length>1?' hold':' holds':o.length>1?' are attacking':' is attacking'))([...new Set(pt.map(c=>c.own))])} · ${pt.reduce((a,c)=>a+c.e.m,0)} might${E(tally(sl.id,pt))}</span>${['f','b'].map(l=>{const q=pt.filter(c=>c.l===l); return q.length?`<div class="ln" style="--k:${q.length+(l===ls.at(-1)?more.length:0)}"><span class="lab">${l==='f'?'Front':'Back'}</span><div class="zr fan" ${q.length>3&&!many()?'data-many':''} style="--n:${q.length+(l===ls.at(-1)?more.length:0)}" data-k="d${s}${p}${l}">${q.map(c=>card(c,{foe:!ours(p),ally:c.own!==V.me&&ours(c.own)})).join('')}${l===ls.at(-1)?more.map(c=>card(c)).join(''):''}</div></div>`:''}).join('')}</div>`}).join(''):`<div class="vac">Nobody is here yet.</div>`}
   </section>` }
 /* ---- the tutorial: what Tove says now, and what glows. The steps are in Lesson ---- */
