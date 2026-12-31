@@ -2568,7 +2568,7 @@ const Lesson = (() => {
   const join=(id,l,t,no)=>play(id,t,v=>at(v,id),d=>d.s===SITE&&(!l||d.l===l),no);
   const FIRST_MATCH=[
     {t:'I am Tove, and this is your first match. Your rival is Nix. This one is short: the first guild with 4 prestige wins.',next:1,sel:'.mine .gh .pr'},
-    {t:'You win prestige in the dungeon. There is only one, so you will have to share it or fight for it. It has a trial: the Watchfire Wall asks for a full party, which is 5 of your creatures.',next:1,sel:SPOT},
+    {t:'You win prestige by clearing a dungeon’s trial and staying there for a round. That is called a delve, and it brings 1 prestige in every dungeon. There is only one here, so you will have to fight for it. Its trial: the Watchfire Wall asks for a full party, which is 5 of your creatures.',next:1,sel:SPOT},
     pack(1,'You pay for cards with supplies, and any card can become one. Pack a card now: you may do that once per turn. The Hearthwyrm costs 6, so it is a good choice. Drag it to your supplies, or tap it.'),
     play('recruit','You have 1 supply, so you can pay for a card that costs 1. Play the Gate Recruit into your hall.',v=>!!mine(v,'recruit','hall'),d=>d.s==null,'Play the Gate Recruit into your hall.'),
     {t:'The left number is might: the damage it deals. The right number is will: the damage it can take. New creatures arrive exhausted. They can act from your next turn on.',next:1,hi:c=>c.id==='recruit'&&c.z==='hall'},
@@ -2576,7 +2576,7 @@ const Lesson = (() => {
     wait(3,'Nix plays by the same rules as you: pack a supply, then play a card.'),
     pack(2,'Your turn. Your supplies are ready again, and you drew 2 cards. Pack another card first.'),
     play('shield','Now use your 2 supplies. Play the Shieldbearer into your hall.',v=>!!mine(v,'shield','hall'),d=>d.s==null,'Play the Shieldbearer into your hall.'),
-    {t:'This is your guildhall, the Long Table. Every guild has one, and it is a second way to prestige. Yours likes company: a delve with a full party brings 3 more. Tap a guildhall at any time to read it.',next:1,sel:HALL},
+    {t:'This is your guildhall, the Long Table. Every guild has one, and it is your way to more prestige. Yours likes company: a delve with a full party brings 3 more, so 4 instead of 1. Tap a guildhall at any time to read it.',next:1,sel:HALL},
     end(3,'So you need 5 creatures, and you have 2. End your turn.'),
     wait(5,'Nix is playing.'),
     pack(3,'A Willing Vessel holds the Wall for Nix now. You will drive it out. Pack a card first.'),
@@ -2628,7 +2628,7 @@ const Lesson = (() => {
     {t:'You are clearing the trial of the Barrow Fields: your graveyard has at least 4 creatures. Tap a dungeon at any time to read its trial, its loot, and its hazard, a rule that only counts there.',next:1,sel:SPOT},
     end(5,'End your turn, and the delve will be complete.'),
     wait(7,'Grusk is playing.'),
-    {t:'The delve is complete, and the party would retire now. But your Infirmary brings 1 creature home. Choose the Drill Captain: it keeps its gear and its counter.',done:v=>!v.ask,ok:(a,v)=>a.a==='save'&&is(a,v,'captain'),no:'Choose the Drill Captain.'},
+    {t:'The delve is complete and brings you 1 prestige. The party would retire now, but your Infirmary brings 1 creature home. Choose the Drill Captain: it keeps its gear and its counter.',done:v=>!v.ask,ok:(a,v)=>a.a==='save'&&is(a,v,'captain'),no:'Choose the Drill Captain.'},
     {t:'Now the loot. Some loot happens by itself, such as drawing cards. Here you choose: return a creature from your graveyard to your hand. The Hearthwyrm is the strongest.',done:v=>v.players[v.me].note?.k!=='raise',ok:(a,v)=>a.x==='loot'||a.a==='to'&&a.z==='hand'&&v.cards[a.u]?.z==='grave',no:'Take your loot first.'},
     {t:'The Captain is home with the Blade. The Siege Camp stayed at the dungeon and waits for the next party, yours or a rival’s. If a creature with gear dies in a party, an ally there picks the gear up.',next:1,sel:SPOT,hi:c=>c.id==='captain'}];
 
@@ -3287,7 +3287,7 @@ function leaf(){ const id=B.id, use=Object.keys(DECKS).filter(k=>copies(k,id)).m
 const LOOKSLIKE=(id,z='dun')=>card({...bare(id),z}).replace('<button','<span').replace(/<\/button>$/,'</span>').replace(/ data-u="[^"]*"/,''); // a small card that can't be tapped
 const SECTIONS=[
 ['start','In short',()=>`<p>You lead a guild of adventurers. Send your creatures into the dungeons, hold them against your rivals, and collect prestige. <b>The first guild with ${V?goal():GOAL} prestige wins.</b></p>
- <ol><li>Play creatures. They arrive in your hall and are ready on your next turn.</li><li>Send them to a dungeon. Your creatures there are your party, and you hold the dungeon.</li><li>There is always one dungeon fewer than guilds, so in a duel both of you fight over the same one. Every dungeon has a trial, such as “Your party has at least 10 might”. Meet it, and keep your party there. This is called clearing the trial.</li><li>If you still meet the trial when your next turn starts, you complete a delve. You get prestige and loot, and the party retires to the graveyard.</li></ol>
+ <ol><li>Play creatures. They arrive in your hall and are ready on your next turn.</li><li>Send them to a dungeon. Your creatures there are your party, and you hold the dungeon.</li><li>There is always one dungeon fewer than guilds, so in a duel both of you fight over the same one. Every dungeon has a trial, such as “Your party has at least 10 might”. Meet it, and keep your party there. This is called clearing the trial.</li><li>If you still meet the trial when your next turn starts, you complete a delve. You get ${DELVE} prestige and the dungeon’s loot, and the party retires to the graveyard.</li></ol>
  <p>Your rivals have one round to stop you. They can attack your party or spring a hidden card.</p><p>Your <b>guildhall</b> gives you more ways to gain prestige. Everyone can see it, so plan with it, and watch those of your rivals.</p>`],
 ['cards','Reading a card',()=>`<div class="rfig">${face({id:'shield'})}<ul><li><b>The bright gem</b> is the cost: how many supplies you tap to play the card.</li><li><b>The number on the left</b> is might, the damage a creature deals.</li><li><b>The number on the right</b> is will, the damage it takes to kill it.</li><li><b>Below the name</b> are the card type, its race and its home world. People come from a world behind the gates. Many monsters come from a dungeon, and that counts as their home world. The colour and sign show its principle.</li><li><b>Bold words</b> such as Guard are keywords. Small signs say when something happens. Tap any card in the game to read what its signs and keywords mean.</li></ul></div>
  <div class="rfig">${face({id:'blade'})}<ul><li><b>Ruse</b> means you may hide this card first and play it later for the price behind the word, even on a rival’s turn. See Ruses.</li><li><b>A dark, broken gem</b> is a second price: how many supplies you use up. They go to your graveyard.</li></ul></div>
