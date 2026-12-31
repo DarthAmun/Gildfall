@@ -2204,7 +2204,7 @@ const Lesson = (() => {
     {t:'I am Tove, and this is your first match. Your rival is Nix. The first guild with 5 prestige wins.',next:1,sel:'.mine .gh .pr'},
     {t:'You win prestige in the dungeon. There is only one, so you will have to share it or fight for it. It has a trial: the Watchfire Wall asks for a full party, which is 5 of your creatures.',next:1,sel:SPOT},
     pack(1,'You pay for cards with supplies, and any card can become one. Pack a card now: you may do that once per turn. The Hearthwyrm costs 6, so it is a good choice. Drag it to your supplies, or tap it.'),
-    play('recruit','You have 1 supply, so you can pay for a card that costs 1. Play the Gate Recruit into your hall.',v=>!!mine(v,'recruit','hall'),d=>d.s==null),
+    play('recruit','You have 1 supply, so you can pay for a card that costs 1. Play the Gate Recruit into your hall.',v=>!!mine(v,'recruit','hall'),d=>d.s==null,'Play the Gate Recruit into your hall.'),
     {t:'The left number is might: the damage it deals. The right number is will: the damage it can take. New creatures arrive exhausted. They can act from your next turn on.',next:1,hi:c=>c.id==='recruit'&&c.z==='hall'},
     end(1,'That is all for now. End your turn.'),
     wait(3,'Nix plays by the same rules as you: pack a supply, then play a card.'),
