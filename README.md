@@ -45,7 +45,7 @@ Quests are in `QUESTS` and achievements in `AIMS`, both in `Guild`; `count()` ad
 
 ## Working on it
 
-Every large card shows the symbol of its set after its type. Sets are in `SETS`; a card without `set` belongs to the first one, The Gates Stand Open.
+Every large card shows the symbol of its set after its type. Sets are in `SETS`; a card without `set` belongs to the first one, The Gates Stand Open. The second one, Lowtide, is being built card by card: its cards stand in a list of their own below `CARDS` (`set:'lowtide'`), and its tide is `tide()` in `Engine`.
 
 New cards and decks work with the computer player right away. To teach it how to use them better, see the comment above `Bot` in `index.html`.
 

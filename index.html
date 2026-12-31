@@ -575,9 +575,7 @@ const KEYWORDS = {
 };
 /* After this, k holds the names, kx the numbers and kl the words in front that say when it happens.
    The rules know each keyword only with the words it has now: a new combination also needs a line in the rules. */
-/* The second set, Lowtide. Until it is done, its cards are only listed (gallery, packs, deck builder) in the test mode: SEA. Everywhere else they exist, but no list shows them.
-   When it goes live: move them up into CARDS, the rarities into RARITY, and take SEA out. The Tide itself is tide() in the rules. */
-const SEA=(()=>{ try{ return localStorage.getItem('gf-test')==='1' }catch{ return typeof globalThis!=='undefined'&&!!globalThis.LOWTIDE } })();
+/* The second set, Lowtide. More cards join as they are built. The Tide itself is tide() in the rules. */
 for(const [id,d] of Object.entries({
   ropekeeper: {n:'Ropekeeper', p:'Loyalty', c:2, t:'Creature', s:'Human', h:'Lowtide', m:1, w:3, q:'Common', k:['Rope 1'], x:'At high tide, this creature’s Rope works from the front line too.'},
   bosun: {n:'Old Bosun', p:'Loyalty', c:3, t:'Creature', s:'Dwarf', h:'Lowtide', m:2, w:4, q:'Common', k:['While this is in the front line: Guard','Rope 1'], x:''},
@@ -589,9 +587,9 @@ for(const [id,d] of Object.entries({
   cutloose: {n:'Nobody Is Cut Loose', p:'Loyalty', c:4, t:'Spell', s:'Sorcery', q:'Rare', k:[], x:'Put up to 2 creatures that cost 2 or less from your graveyard into your hall. They arrive exhausted.\nAt high tide, up to 3 instead.'},
   longrope: {n:'The Long Rope', p:'Loyalty', c:1, t:'Relic', s:'Gear', q:'Common', k:[], x:'The bearer has +0/+1 and Rope 1.'},
   ropebridge: {n:'Rope Bridge', p:'Loyalty', c:2, t:'Relic', s:'Blueprint', q:'Uncommon', k:[], x:'Once per turn, when one of your ready creatures returns home from a dungeon, it arrives ready.'}
-})) Object.defineProperty(CARDS,id,{value:{set:'lowtide',...d},enumerable:SEA});
+})) CARDS[id]={set:'lowtide',...d};
 const LOWTIDE=Object.getOwnPropertyNames(CARDS).filter(id=>CARDS[id].set==='lowtide');
-[...new Set([...Object.keys(CARDS),...LOWTIDE])].map(id=>CARDS[id]).forEach(d=>{ d.kx={}; d.kl={}; d.k=d.k.map(t=>{ const [,l,w,x]=t.match(/^(?:(.+): )?(\w+)(?: (\d+))?$/); if(x) d.kx[w]=+x; if(l) d.kl[w]=l; return w }) });
+Object.values(CARDS).forEach(d=>{ d.kx={}; d.kl={}; d.k=d.k.map(t=>{ const [,l,w,x]=t.match(/^(?:(.+): )?(\w+)(?: (\d+))?$/); if(x) d.kx[w]=+x; if(l) d.kl[w]=l; return w }) });
 /* What Pell plays face down. It is no card of its own, so no list shows it: not the gallery, not the packs, not the deck builder */
 Object.defineProperty(CARDS,'mask',{value:{n:'Mask', p:'Deceit', c:2, t:'Creature', s:'Mask', m:2, w:2, k:[], kx:{}, kl:{}, q:'Common', x:'A card played face down. Reveal it when it leaves play.'}});
 /* Cards that change a dungeon. For now they are only in the "One dungeon" mode (LONERS, MORE), so no list shows them either: not the gallery, not the packs, not the deck builder.
@@ -783,7 +781,7 @@ const HALLS = {
   empty: {n:'Last Page', pr:1, n1:3, hold:1, dn:36, x:'Once each turn, when you draw your third card in that turn while you hold a dungeon, gain 1 prestige.', d:'your deck has 36 cards or fewer'}
 };
 const FIRSTHALL = {tove:'table',nix:'trap',grusk:'war',linnet:'stage',morrow:'trap',bram:'spring',fenna:'works',pell:'stage',avenor:'archive',corvane:'tower',maerith:'crypt',virelai:'spring',hollin:'spring'}; // the choice you start with
-const hallsOf = deck => Object.keys(HALLS).filter(h=>(SEA||!HALLS[h].set)&&(!HALLS[h].p||CARDS[DECKS[deck].gm].p.split(' + ').includes(HALLS[h].p)));
+const hallsOf = deck => Object.keys(HALLS).filter(h=>!HALLS[h].p||CARDS[DECKS[deck].gm].p.split(' + ').includes(HALLS[h].p));
 const MORE = {
   tove:{banner:3,redrawn:3,owl:3,mason:3,innkeeper:2,seercat:2,wyrm:1,blade:1,shoulder:1,oath:1},
   nix:{seller:3,runner:2,mechanic:2,wrench:3,wine:3,prize:2,mirror:2,wrongdoor:3},
@@ -800,9 +798,9 @@ const MORE = {
   hollin:{innkeeper:2,wyrm:2,mason:2,yard:2,kitchen:2,acorn:3,spring:2,ox:3,shoulder:1,compost:1}
 };
 /* the test mode plays Lowtide's Loyalty cards with Tove in One dungeon */
-if(SEA) FIRSTHALL.tove='ship', MORE.tove={ropekeeper:3,bosun:3,rower:3,hermit:2,marn:1,haul:2,heave:2,cutloose:1,longrope:2,ropebridge:1};
+FIRSTHALL.tove='ship', MORE.tove={ropekeeper:3,bosun:3,rower:3,hermit:2,marn:1,haul:2,heave:2,cutloose:1,longrope:2,ropebridge:1};
 const listOf = (deck,lone) => { const l={...DECKS[deck].list}; if(lone) for(const id in MORE[deck]) l[id]=(l[id]||0)+MORE[deck][id]; return l };
-if (typeof module !== 'undefined') module.exports = {SEA,LOWTIDE,LONERS,LONE,HALLS,MORE,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
+if (typeof module !== 'undefined') module.exports = {LOWTIDE,LONERS,LONE,HALLS,MORE,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
 </script>
 <!-- RULES -->
 <script>
@@ -2016,7 +2014,7 @@ const Guild = (() => {
     g.cur=g.decks.some(d=>d.id===x.cur)?x.cur:g.decks[0]?.id||''; return g }
   function found(k){ const d=DECKS[k]; return clean({start:k,cards:d.list,dungeons:d.dungeons,decks:[{id:nid(),n:`${CARDS[k].n.split(/,| the/)[0]}’s first guild`,gm:k,list:d.list,dungeons:d.dungeons}]}) }
   /* the guild of the test mode: everything there is, again on every visit, so new cards are in it by themselves. Your own test decks stay */
-  function rich(x){ const all=Object.keys(CARDS), t=x||{decks:Object.keys(DECKS).map(k=>({id:nid(),n:`${CARDS[k].n.replace(/^Sister /,'').split(/[ ,]/)[0]}, starter list`,gm:k,list:DECKS[k].list,dungeons:DECKS[k].dungeons}))}; if(SEA&&!(t.decks||[]).some(d=>d.n==='Tove, Lowtide')){ t.decks=[{id:nid(),n:'Tove, Lowtide',gm:'tove',list:{ropekeeper:3,bosun:3,rower:3,hermit:2,marn:1,haul:2,heave:1,cutloose:1,longrope:2,ropebridge:1,captain:3,shield:3,warden:2,recruit:1,archivist:3,scout:3,seer:3,foretold:3},dungeons:DECKS.tove.dungeons},...t.decks||[]] }
+  function rich(x){ const all=Object.keys(CARDS), t=x||{decks:Object.keys(DECKS).map(k=>({id:nid(),n:`${CARDS[k].n.replace(/^Sister /,'').split(/[ ,]/)[0]}, starter list`,gm:k,list:DECKS[k].list,dungeons:DECKS[k].dungeons}))}; if(!(t.decks||[]).some(d=>d.n==='Tove, Lowtide')){ t.decks=[{id:nid(),n:'Tove, Lowtide',gm:'tove',list:{ropekeeper:3,bosun:3,rower:3,hermit:2,marn:1,haul:2,heave:1,cutloose:1,longrope:2,ropebridge:1,captain:3,shield:3,warden:2,recruit:1,archivist:3,scout:3,seer:3,foretold:3},dungeons:DECKS.tove.dungeons},...t.decks||[]] }
     return clean({...t,start:'tove',cores:99999,cards:Object.fromEntries(all.filter(id=>!isGm(id)).map(id=>[id,MAX])),gms:Object.keys(DECKS),dungeons:Object.keys(DUNGEONS),beat:Object.fromEntries(Object.keys(DECKS).map(k=>[k,PRIZES])),camp:Object.fromEntries(Object.keys(CAMPS).map(k=>[k,CAMPS[k].steps.length]))}) }
   const has=(g,id)=>isGm(id)?+g.gms.includes(id):g.cards[id]||0;
   /* a special card is never turned into cores: you keep its look, for all your copies of the card, and it is the one you play with until you choose another */
@@ -2809,7 +2807,7 @@ function gallery(){ const chip=(k,v,l)=>btn(l,{x:'only',k,v},`sm ${only[k]===v?'
   <div class="row" role="group" aria-label="Deck">${chip('deck','','All decks')}${Object.keys(DECKS).map(k=>chip('deck',k,first(DECKS[k].gm))).join('')}</div>
   <div class="row" role="group" aria-label="Principle">${chip('path','','All principles')}${PATHS.map(k=>chip('path',k,k).replace('>',` style="--ic:var(--${k}-l)">${sign(k)}`)).join('')}</div>
   <div class="row" role="group" aria-label="Card type">${chip('type','','All types')}${TYPES.map(t=>chip('type',t,t+'s')).join('')}</div>
-  ${SEA?`<div class="row" role="group" aria-label="Set">${chip('set','','Both sets')}${Object.keys(SETS).map(k=>chip('set',k,SETS[k].n)).join('')}</div>`:''}
+  <div class="row" role="group" aria-label="Set">${chip('set','','Both sets')}${Object.keys(SETS).map(k=>chip('set',k,SETS[k].n)).join('')}</div>
   ${list.length?'':`<p class="soft">No card fits all of these filters.</p>`}${list.map(([t,l])=>`<section><h2>${t}s <small>${l.length}</small></h2><div class="gal ${t==='Dungeon'?'wd':''}">${l.map(id=>`<div>${small(id)}${only.deck&&copies(only.deck,id)>1?`<span class="lab">${copies(only.deck,id)} copies</span>`:''}</div>`).join('')}</div></section>`).join('')}</main>` }
 function leaf(){ const id=B.id, use=Object.keys(DECKS).filter(k=>copies(k,id)).map(k=>`${first(DECKS[k].gm)}’s deck${copies(k,id)>1?` (${copies(k,id)} copies)`:''}`);
   return wrap(`${DUNGEONS[id]?siteWrit(id):writ({id})+how({id})}${CARDS[id]||use.length?`<p class="soft use">${[CARDS[id]?.q,use.length?`${CARDS[id]?'in':'In'} ${E(use.join(' and '))}`:''].filter(Boolean).join(', ')}<br>Set: ${setOf(CARDS[id]||{}).n}</p>`:''}<div class="flip">${btn('Previous',{x:'flip',n:-1},'','id="prev"')}${btn('Close',{x:'back'})}${btn('Next',{x:'flip',n:1},'','id="next"')}</div>`,'leaf') }
@@ -2848,6 +2846,9 @@ const SECTIONS=[
  <h3>An example</h3><div class="rfig"><div class="rside"><b>You attack</b><div>${LOOKSLIKE('captain')}${LOOKSLIKE('scout')}</div><span class="soft">In front: Drill Captain. Behind: Longbow Scout.</span></div><div class="rside"><b>Your rival defends</b><div>${LOOKSLIKE('shield')}${LOOKSLIKE('golem')}</div><span class="soft">Both stand in front.</span></div></div>
  <ul><li>You deal 4: 2 from the Captain, and 2 from the Scout, who has Ranged. The Shieldbearer has Guard, so it comes first and dies from 2. The other 2 wound the Golem.</li><li>Your rival deals 4: 2 from each of them. Your front line is hit first, so the Captain dies.</li><li>The Golem survived with 2 of 4 will. Your rival still holds the dungeon, and your Scout goes home exhausted.</li></ul>
  <h3>Fights in a hall</h3><p>A creature with Infiltrate can raid a rival’s hall. Only one of yours can be in the same hall. It fights everyone there, and there are no lines. If the hall is empty, it stays until its first fight. On their own turn, the owner may play or bring home creatures first. Raiders go home exhausted after the fight, even if they won. Halls give no prestige.</p>`],
+['tide','The tide',()=>`<p>The tide belongs to the second set, Lowtide. It only runs in a match when at least one deck has Lowtide cards in it, and then it counts for everyone.</p>
+ <ul><li>The first round is <b>high tide</b>. The tide changes whenever a new round starts, so the second round is <b>low tide</b>, the third is high tide again, and so on.</li><li>A round is over when every guild has had a turn. The button beside the round shows the tide, and a tap tells you what comes next.</li><li>“When the tide rises” means when a round with high tide starts. This does not happen in the first round.</li></ul>
+ <h3>Rope</h3><p>${gems(E(KEYWORDS.Rope))} ${KEYNOTE.Rope} The creature leaves the fight after both sides have dealt their damage.</p>`],
 ['ruses','Ruses',()=>`<p>A ruse is a card you hide now and play later. Apart from the keyword Vigil, it is the only way to act on a rival’s turn.</p>
  <ul><li><b>Hide.</b> On your turn, tap 1 supply to put any card from your hand face down in your hall. You may have 2 ruses.</li><li><b>Spring.</b> When a rival does what the card’s Ruse line says, you may pay the price on that line and play the card right away.</li><li><b>Wait.</b> You never have to spring a ruse. It stays hidden for the next chance.</li><li><b>Bluff.</b> You may hide a card without Ruse. It can’t be sprung, but your rivals don’t know that.</li><li><b>Take back.</b> On your turn, you may return a ruse to your hand. You don’t get back the supply you paid.</li></ul>
  <h3>When a ruse can be sprung</h3><ul>${[...new Set(Object.values(CARDS).map(d=>d.on).filter(Boolean))].map(k=>`<li><b>${E(WHEN[k][0].toUpperCase()+WHEN[k].slice(1))}.</b> ${E(Object.values(CARDS).filter(d=>d.on===k).map(d=>d.n).join(' · '))}</li>`).join('')}</ul>
@@ -2863,14 +2864,14 @@ const SECTIONS=[
  <h3>Principles</h3><p>Every card belongs to a principle, and your guildmaster decides which ones your deck may use. They come in pairs of opposites.</p>
  <div class="prn">${[['Loyalty','stronger together'],['Wisdom','sees what is hidden and what is coming'],['Inspiration','many different cards in one turn'],['Renewal','heals, and brings cards back']].map(([k,t])=>`<div>${[[k,t],[Guild.OPPOSITE[k],PRINC[Guild.OPPOSITE[k]]]].map(([k,t])=>`<span style="--pd:var(--${k}-d)">${sign(k)}<span><b>${k}:</b> ${t}</span></span>`).join('')}</div>`).join('')}</div>`],
 ['keywords','Keywords',()=>`<p>A keyword only counts for the card that has it. X is the number behind it, so with Overrun 2, X is 2. The words in front of a keyword say when it happens.</p>
- <div class="defs">${Object.keys(KEYWORDS).filter(k=>SEA||k!=='Rope').sort().map(k=>`<div><b>${k}${/\bX\b/.test(KEYWORDS[k])&&k!=='Hearth'?' X':''}</b><span>${gems(E(KEYWORDS[k]))}</span>${KEYNOTE[k]?`<small>${KEYNOTE[k]}</small>`:''}</div>`).join('')}</div>`],
-['signs','Signs and fixed words',()=>`<p class="sg">${Object.keys(SIGNS).filter(k=>SEA||!['front','high','low'].includes(k)).map(meaning).join('')}</p>
+ <div class="defs">${Object.keys(KEYWORDS).sort().map(k=>`<div><b>${k}${/\bX\b/.test(KEYWORDS[k])&&k!=='Hearth'?' X':''}</b><span>${gems(E(KEYWORDS[k]))}</span>${KEYNOTE[k]?`<small>${KEYNOTE[k]}</small>`:''}</div>`).join('')}</div>`],
+['signs','Signs and fixed words',()=>`<p class="sg">${Object.keys(SIGNS).map(meaning).join('')}</p>
  <p>Two signs next to each other belong together: Hall and Exhaust mean “exhaust this in your hall”.</p>
  <ul><li>${PLUS} −3/−0 is 3 less might.</li><li>${COUNTER} It stays when the creature moves between your hall and a dungeon.</li><li>${DESTROY}</li><li><b>Until end of turn:</b> the bonus is gone when the turn ends, so it doesn’t help with a trial.</li><li><b>Return to your hall:</b> the creature keeps its wounds, gear and counters.</li></ul>`],
 ['more','Three or four guilds',()=>`<ul><li>Everyone plays for themselves.</li><li>In a room, the host can give free seats to computers.</li><li>Each guild brings one dungeon, so there are three or four.</li><li>You can attack any rival, and every rival can answer what you do.</li><li>A fight is always between two guilds.</li></ul>`],
 ['one',LONE.n,()=>`<p>A mode to try out other rules, for two guilds. You find it in Practice against one rival, when you play both sides, and in a room with two players.</p>
  <ul><li><b>One dungeon.</b> It is drawn from all ${Object.keys(DUNGEONS).length} dungeons, and both guilds fight over it.</li><li><b>Guildhalls.</b> Before the match you choose a guildhall that fits a principle of your guildmaster. Everyone can see it. It says how your guild gains prestige besides delving: one way that works again and again, and one that works once per match. A full party, delving alone and having no wounds only give more prestige with the guildhall that says so.</li><li><b>You may pay.</b> Three guildhalls let you pay with cards for prestige. You choose what you give up, or you keep everything.</li><li><b>60 cards.</b> Everyone plays the deck of their guildmaster with 20 more cards. Your own decks rest in this mode.</li><li><b>Dungeons can change.</b> ${CARDS.redrawn.n} (Wisdom), ${CARDS.wrongdoor.n} (Deceit) and the guildmaster ${CARDS.hollin.n.split(',')[0]} turn a dungeon into another one. Parties and outposts stay, and only the new trial, hazard and loot count.</li></ul><p>Everything else stays the same. The first guild with ${LONEGOAL} prestige wins.</p>
- <h3>The guildhalls</h3>${Object.entries(HALLS).filter(([,H])=>SEA||!H.set).map(([h,H])=>`<p class="hrule"><b>${hsign(h)} ${E(H.n)}</b>, ${H.p||'for every guildmaster'}. ${E(H.x)} <b>Once per match:</b> ${E(onceText(h))}</p>`).join('')}`],
+ <h3>The guildhalls</h3>${Object.entries(HALLS).map(([h,H])=>`<p class="hrule"><b>${hsign(h)} ${E(H.n)}</b>, ${H.p||'for every guildmaster'}. ${E(H.x)} <b>Once per match:</b> ${E(onceText(h))}</p>`).join('')}`],
 ['pairs','Two against two',()=>`<p>Two pairs play against each other. Partners sit opposite each other, so a rival’s turn always comes between yours and your partner’s. You can play it in Practice with a computer as your partner, or in a room with friends. Two friends can also play together against two computers.</p>
  <ul><li><b>One prestige pot.</b> Everything you and your partner collect counts for both. The first pair with ${PAIRGOAL} prestige wins.</li>
  <li><b>One party.</b> You can both send creatures to the same dungeon. They are one party of at most 5: they meet the trial, defend and retire together.</li>
@@ -2984,7 +2985,7 @@ function goals(){ const got=Guild.reached(g), l=Object.keys(Guild.AIMS), on=k=>{
 function gilding(){ const look=g.gild[0], l=Guild.gildable(g,look).filter(id=>!sift||paths(id).includes(sift)).sort(byCost), none=!Guild.gildable(g,look).length;
   return `<main class="book"><header>${btn('Back',{x:'go2',h:'#my-guild/goals'},'sm')}<h1>Choose a card</h1></header><p>The card you choose gets <b>${LOOKED[look]}</b>, for all your copies. It is only a different look.</p>${none?`<p>All of your cards already have it.</p><div>${btn(`Take cores instead`,{x:'gild'},'go')}</div>`:`${sieve(sift,'sift')}${l.length?`<div class="gal">${l.map(id=>`<div>${plain(`aria-label="${E(CARDS[id].n)}">`,{x:'gildask',id})}${still(bare(id))}</button></div>`).join('')}</div>`:'<p class="soft">None of your cards of this principle can take it.</p>'}`}</main>` }
 const SEAPACK=`<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><defs><linearGradient id="lt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1c33"/><stop offset=".55" stop-color="#1c5470"/><stop offset="1" stop-color="#e2b36a"/></linearGradient></defs><rect width="120" height="160" fill="url(#lt1)"/><circle cx="82" cy="40" r="20" fill="#fdf3cf"/><circle cx="82" cy="40" r="29" fill="#fdf3cf" opacity=".16"/><circle cx="28" cy="24" r="7" fill="#d9e8ee" opacity=".7"/><path d="M0 104Q20 92 44 100T88 98T120 102V160H0Z" fill="#15586b" opacity=".85"/><g transform="translate(24 34) scale(.72)"><path d="M50 4A8 8 0 0 1 57 15C72 19 78 32 78 46V92H22V46C22 32 28 19 43 15A8 8 0 0 1 50 4Z" fill="#f0c56a" stroke="#4a2c0c" stroke-width="2.5"/><path d="M34 34C35 27 39 23 45 21M30 62H70M28 70H72" fill="none" stroke="#fff0c0" stroke-width="3" stroke-linecap="round" opacity=".75"/></g><path d="M0 128Q24 116 52 126T120 122V160H0Z" fill="#0e3d50" opacity=".93"/><path d="M0 144Q30 134 62 142T120 138V160H0Z" fill="#d9a55c"/></svg>`;
-const KINDS=()=>[...SEA?['lowtide']:[],'mixed',...Object.keys(CAMPS)], packName=k=>k==='lowtide'?'Lowtide pack':k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
+const KINDS=()=>['lowtide','mixed',...Object.keys(CAMPS)], packName=k=>k==='lowtide'?'Lowtide pack':k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
 const packLook=k=>k==='lowtide'?'--pc:#1f6f86;--pd:#0a2433;--pl:#bfe9ef':k==='mixed'?'--pc:#b3541e;--pd:#3a1408;--pl:#ffd9a3':col({id:k});
 const foil=k=>`<div class="foil" style="${packLook(k)}">${k==='lowtide'?SEAPACK:pic(k==='mixed'?'fair':k)}<span class="sg2">${k==='lowtide'?icon('high'):k==='mixed'?CORE:CARDS[k].p.split(' + ').map(sign).join('')}</span></div>`;
 /* in test mode packs go into a collection of their own that starts with one deck, because a guild that owns everything never finds anything */
