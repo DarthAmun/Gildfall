@@ -53,7 +53,7 @@ input{min-height:46px;width:100%;padding:8px 14px;border-radius:10px;border:1.5p
 .duns{display:grid;gap:10px}
 .dun{border:1px solid var(--hair);border-radius:16px;overflow:hidden;background:var(--lift);display:grid;align-content:start}
 /* a dungeon is a card lying sideways, 7:5: picture, gold line, half sun with its prestige */
-.peaks{--pc:#c04a2e;--pd:#5a1a0e;--pl:#ffc2a3}.academy{--pc:#2f6cc0;--pd:#12305f;--pl:#b5d3ff}.court{--pc:#8a45a8;--pd:#3c1650;--pl:#e6c3f5}.barrow{--pc:#4f7a35;--pd:#223a14;--pl:#cfe8b4}.wall{--pc:var(--Loyalty);--pd:var(--Loyalty-d);--pl:var(--Loyalty-l)}.workshop{--pc:var(--Obsession);--pd:var(--Obsession-d);--pl:var(--Obsession-l)}.fair{--pc:var(--Inspiration);--pd:var(--Inspiration-d);--pl:var(--Inspiration-l)}.everwood{--pc:var(--Renewal);--pd:var(--Renewal-d);--pl:var(--Renewal-l)}
+.peaks{--pc:#c04a2e;--pd:#5a1a0e;--pl:#ffc2a3}.academy{--pc:#2f6cc0;--pd:#12305f;--pl:#b5d3ff}.court{--pc:#8a45a8;--pd:#3c1650;--pl:#e6c3f5}.barrow{--pc:#4f7a35;--pd:#223a14;--pl:#cfe8b4}.wall{--pc:var(--Loyalty);--pd:var(--Loyalty-d);--pl:var(--Loyalty-l)}.workshop{--pc:var(--Obsession);--pd:var(--Obsession-d);--pl:var(--Obsession-l)}.fair{--pc:var(--Inspiration);--pd:var(--Inspiration-d);--pl:var(--Inspiration-l)}.everwood{--pc:var(--Renewal);--pd:var(--Renewal-d);--pl:var(--Renewal-l)}.sunken{--pc:#1f8f8a;--pd:#0b3f49;--pl:#a9f0e2}
 .dh{display:flex;gap:12px;align-items:center;width:100%;border:0;padding:10px 12px 10px 10px;background:none;color:var(--ink);text-align:left}
 .dh small{flex:1;font-size:14.5px;line-height:1.25;font-weight:500}.dh small b{display:block;color:#f0cf7c}
 .side{--w:196px;--u:calc(var(--w)/140);position:relative;flex:none;display:block;width:var(--w);height:calc(var(--u)*100);border-radius:calc(var(--u)*5);overflow:hidden;background:#ecdcb8 url(art/parchment.webp) 50%/100% 100%;color:#2a1b12;box-shadow:0 0 0 1px #5a3a0c,0 3px 0 1px #0006}
@@ -579,7 +579,8 @@ const KEYWORDS = {
   Outpost:'Build this at a dungeon where you have a party. It works for whoever holds the dungeon.',
   Return:'When this would retire, you may pay X to return it to your hall instead. It arrives exhausted.',
   Rope:'While this is in the back line, when an ally here would die in a fight, you may pay X to return it to your hall instead, fully healed and exhausted.',
-  Shorewalk:'At low tide, you may play this from your graveyard. Then it arrives ready. When the tide rises, this goes to your graveyard.'
+  Shorewalk:'At low tide, you may play this from your graveyard. Then it arrives ready. When the tide rises, this goes to your graveyard.',
+  Flood:'Turn a dungeon into the Sunken Garden. It changes back after the next delve.'
 };
 /* After this, k holds the names, kx the numbers and kl the words in front that say when it happens.
    The rules know each keyword only with the words it has now: a new combination also needs a line in the rules. */
@@ -623,7 +624,18 @@ for(const [id,d] of Object.entries({
   undertow: {n:'Undertow', p:'Decay', c:2, ph:1, on:'attack', t:'Spell', s:'Sorcery', q:'Uncommon', k:['Rot 2'], x:'Deal 3 damage to a creature. If it dies: Rot 2.'},
   seagives: {n:'The Sea Gives Back', p:'Decay', c:3, t:'Spell', s:'Sorcery', q:'Rare', k:['Shorewalk'], x:'Creatures in your graveyard have Shorewalk until the tide rises. They keep it in play.'},
   wetboots: {n:'Wet Boots', p:'Decay', c:1, t:'Relic', s:'Gear', q:'Common', k:['When the bearer dies: Rot 1'], x:'The bearer has +1/+1.'},
-  drownedtable: {n:'A Table for the Drowned', p:'Decay', c:2, t:'Relic', s:'Blueprint', q:'Uncommon', k:[], x:'Cards you play from your graveyard cost 1 less.'}
+  drownedtable: {n:'A Table for the Drowned', p:'Decay', c:2, t:'Relic', s:'Blueprint', q:'Uncommon', k:[], x:'Cards you play from your graveyard cost 1 less.'},
+
+  polyp: {n:'Polyp Child', p:'Renewal', c:1, t:'Creature', s:'Reefkin', h:'Lowtide', m:1, w:1, q:'Common', k:[], x:'When the tide rises, put a +1/+1 counter on this creature.'},
+  nurse: {n:'Reef Nurse', p:'Renewal', c:3, t:'Creature', s:'Reefkin', h:'Lowtide', m:2, w:4, q:'Common', k:[], x:'While this is in the back line, when the tide rises, heal all damage from your creatures here.'},
+  turtle: {n:'Turtle with a Garden', p:'Renewal', c:4, t:'Creature', s:'Beast', h:'Lowtide', m:3, w:5, q:'Uncommon', k:[], x:'When the tide rises, return a creature that costs 2 or less from your graveyard to your hand.'},
+  tidehorse: {n:'Tide Horse', p:'Renewal', c:3, t:'Creature', s:'Beast', h:'Lowtide', m:3, w:4, q:'Rare', k:[], x:'At high tide, this arrives ready.\nWhen this goes to a dungeon, an exhausted creature from your hall may go with it.'},
+  leviathan: {n:'Leviathan Who Brings the Rain', p:'Renewal', c:6, t:'Creature', s:'Beast', h:'Lowtide', m:5, w:8, q:'Legendary', k:['Flood'], x:'When this goes to a dungeon, flood it.'},
+  washed: {n:'Washed Clean', p:'Renewal', c:1, t:'Spell', s:'Sorcery', q:'Common', k:[], x:'Heal all damage from your back-line creatures at one dungeon.\nAt high tide, from all your creatures there instead.'},
+  waterin: {n:'Let the Water In', p:'Renewal', c:2, t:'Spell', s:'Sorcery', q:'Uncommon', k:['Flood'], x:'Flood a dungeon.'},
+  springtide: {n:'Spring Tide', p:'Renewal', c:3, t:'Spell', s:'Sorcery', q:'Rare', k:[], x:'Put up to 2 creatures that retired this turn from your graveyard into your hall. They arrive exhausted.'},
+  livingshell: {n:'Living Shell', p:'Renewal', c:1, t:'Relic', s:'Gear', q:'Common', k:[], x:'The bearer has +0/+2. When the tide rises, heal all damage from the bearer.'},
+  tidepool: {n:'Tide Pool', p:'Renewal', c:1, t:'Relic', s:'Blueprint', q:'Uncommon', k:[], x:'When the tide rises, you may turn a card from your graveyard into an exhausted supply.'}
 })) CARDS[id]={set:'lowtide',...d};
 const LOWTIDE=Object.getOwnPropertyNames(CARDS).filter(id=>CARDS[id].set==='lowtide');
 Object.values(CARDS).forEach(d=>{ d.kx={}; d.kl={}; d.k=d.k.map(t=>{ const [,l,w,x]=t.match(/^(?:(.+): )?(\w+)(?: (\d+))?$/); if(x) d.kx[w]=+x; if(l) d.kl[w]=l; return w }) });
@@ -717,8 +729,11 @@ const DUNGEONS = {
   wall: {n:'Watchfire Wall', pr:2, need:5, sg:'Loyalty', trial:'You have a full party here', haz:'Exhausted creatures fight here at full might', loot:'Return 1 of your creatures here to your hall'},
   workshop: {n:'Sealed Workshop', pr:2, sg:'Obsession', trial:'Your party has exactly 1 creature', haz:'While fighting, a creature alone in its party has +2/+0', loot:'Look at your top 4 cards. Take 1 and put the rest under your deck'},
   fair: {n:'Wandering Fair', pr:2, need:3, sg:'Inspiration', trial:'Your party has creatures of at least 3 different home worlds. Your guildmaster counts as one more', haz:'There is no back line', loot:'Draw 1 card. Your top card becomes a supply'},
-  everwood: {n:'Everwood Grove', pr:2, need:14, sg:'Renewal', trial:'Your party has at least 14 will left', haz:'When your turn starts, heal 1 damage from each of your creatures here', loot:'2 cards from your graveyard become supplies'}
+  everwood: {n:'Everwood Grove', pr:2, need:14, sg:'Renewal', trial:'Your party has at least 14 will left', haz:'When your turn starts, heal 1 damage from each of your creatures here', loot:'2 cards from your graveyard become supplies'},
+  sunken: {n:'Sunken Garden', pr:1, need:3, sg:'Renewal', set:'lowtide', guest:true, trial:'Your party has at least 3 creatures and none of them is wounded', haz:'When the tide rises, heal all damage from the creatures here', loot:'1 card from your graveyard becomes a supply'}
 };
+/* guest: no deck can bring it, it only comes when a card turns another dungeon into it (Flood) */
+const BRINGABLE=Object.keys(DUNGEONS).filter(id=>!DUNGEONS[id].guest);
 /* Pictures that belong to the game, in the art folder. Cards also have a close-up, art/<id>-card.webp, for the small card.
    The value says which part stays in view when the picture is cropped. */
 const PICS = {marn:'50% 15%', ropekeeper:'50% 20%', bosun:'50% 18%', rower:'50% 20%', hermit:'50% 45%', haul:'50% 40%', heave:'50% 30%', cutloose:'50% 35%', longrope:'50% 50%', ropebridge:'50% 25%', greenhouse:'50% 45%', bough:'50% 30%', banner:'50% 25%', mason:'50% 35%', innkeeper:'50% 25%', shoulder:'50% 45%', morrow:'50% 15%', bram:'50% 15%', fenna:'50% 25%', pell:'50% 20%', coat:'50% 35%', props:'45% 50%', pikeman:'50% 25%', taker:'50% 15%', marshal:'50% 40%', general:'50% 25%', norest:'50% 30%', tear:'50% 40%', acorn:'50% 55%', keeper:'50% 20%', shepherd:'50% 25%', rain:'50% 40%', compost:'50% 40%', harvest:'50% 40%', herald:'50% 20%', widow:'50% 20%', bones:'50% 20%', badair:'50% 45%', rise:'50% 25%', shovel:'50% 50%', bell:'50% 40%', juggler:'50% 25%', painter:'50% 25%', poet:'50% 25%', conductor:'50% 30%', muse:'50% 20%', finale:'50% 35%', robber:'50% 20%', everything:'50% 25%', masterpiece:'50% 20%', professor:'50% 30%', mechanic:'50% 20%', wrench:'50% 40%', prize:'50% 25%', collector:'50% 25%', itwasme:'50% 20%', nobody:'50% 15%', mirror:'50% 45%', twin:'50% 25%', seller:'50% 25%', wine:'50% 20%', fox:'50% 20%', runner:'50% 15%', novice:'50% 15%', stars:'50% 20%', aside:'50% 15%', spyglass:'50% 35%', omens:'50% 15%', starroom:'50% 45%', seercat:'50% 20%', comet:'50% 15%', owl:'50% 10%', book:'50% 45%',
@@ -812,9 +827,11 @@ const READY = [
   {id:'r-grusk2', n:'Grusk, Lowtide', gm:'grusk', dungeons:DECKS.grusk.dungeons, hall:'war',
     list:{pressgang:3,racer:3,voice:2,conscript:3,drummer:3,breaker:3,peakwyrm:2,summons:3,rat:3,pilgrim:3,boar:3,cantor:3,bury:3,grasp:3,pikeman:3,marshal:3,widow:3,bones:3,herald:2,rise:3,badair:3}},
   {id:'r-maerith2', n:'Maerith, Lowtide', gm:'maerith', dungeons:DECKS.maerith.dungeons, hall:'crypt',
-    list:{visitor:4,grandfather:4,sunkcap:2,undertow:2,conscript:3,drummer:3,breaker:3,peakwyrm:3,summons:3,rat:3,pilgrim:3,boar:3,cantor:3,bury:3,grasp:3,general:2,widow:2,bones:2,robber:2,marshal:2,badair:3,bell:2}}
+    list:{visitor:4,grandfather:4,sunkcap:2,undertow:2,conscript:3,drummer:3,breaker:3,peakwyrm:3,summons:3,rat:3,pilgrim:3,boar:3,cantor:3,bury:3,grasp:3,general:2,widow:2,bones:2,robber:2,marshal:2,badair:3,bell:2}},
+  {id:'r-hollin2', n:'Hollin, Lowtide', gm:'hollin', dungeons:DECKS.hollin.dungeons, hall:'spring',
+    list:{leviathan:3,tidehorse:4,polyp:3,recruit:3,shield:3,warden:3,captain:3,banner:3,sprout:3,keeper:3,mender:3,shepherd:3,rally:3,rain:2,charm:2,infirmary:2,innkeeper:2,wyrm:2,kitchen:2,acorn:3,spring:2,ox:1,shoulder:1,compost:1}}
 ];
-if (typeof module !== 'undefined') module.exports = {LOWTIDE,HALLS,READY,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
+if (typeof module !== 'undefined') module.exports = {BRINGABLE,LOWTIDE,HALLS,READY,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
 </script>
 <!-- RULES -->
 <script>
@@ -875,6 +892,7 @@ const Engine = (() => {
   function clean(c){ delete c.back;delete c.ct;delete c.van;delete c.shore;c.ex=false;c.dmg=c.tm=c.mm=c.mw=c.prog=0;delete c.seen;delete c.sub;delete c.s;delete c.l;delete c.on }
   // put(): the only place where cards change zones
   function put(st,c,z,x={}) {
+    delete c.retired;
     const leaving = inPlay(c) && !['dun','hall'].includes(z), real = !['dun','hall','stack'].includes(z)&&c.real;
     if (leaving) for (const k of on(st,c.u)) {
       if (isCre(k) && pair(st,c.own).some(q=>st.players[q].deck==='corvane')) { put(st,k,'sup'); say(st,`${D(k).n}, fused under ${D(c).n}, becomes a supply.`); continue } // Corvane: nothing is wasted
@@ -906,13 +924,24 @@ const Engine = (() => {
     else for(;n>0;n--){ const c=zone(st,'deck',p)[0]; if(!c) return; seed(st,p,1); if(c.z==='grave'&&isCre(c)&&!warded(st,p)){ sprouts(st,p,c); c.ex=true } } }
   // when the computer says yes. Measured in 2,200 games per stopping point: drawing pays off up to 6 cards in hand, supplies up to 9. Saving the deck for later doesn't help
   const wise=(st,p,w)=>{ const h=zone(st,'hand',p).length; return w==='draw'?h<6&&!(!h&&st.slots.some(x=>x?.id==='academy'&&pal(st,x.holder,p))):zone(st,'sup',p).length<9&&zone(st,'deck',p).length>3 };
-  function offer(st){ while(!st.ask&&!st.fight&&st.winner==null&&st.mays?.length){ const q=st.mays.shift(); if(q.w==='grove'){ const sl=st.slots[q.s]; if(sl.holder===q.p&&sl.id!=='everwood') st.ask={k:'grove',p:q.p,s:q.s}; continue } if(q.w==='relief'){ const l=relief(st,st.cards[q.u]); if(l.length&&st.cards[q.u].own===q.p) st.ask={k:'relief',p:q.p,u:q.u,who:l.map(c=>c.u)}; continue } if(q.w==='gang'){ const who=pressed(st,q.p,q.who); if(who.length) st.ask={k:'gang',p:q.p,u:q.u,who}; continue } if(q.w==='echo'){ if(st.cards[q.u].z==='grave'&&st.players[q.p].gmTurn!==st.turnNo) st.ask={k:'echo',...q}; continue } q.n=Math.min(q.n,zone(st,'deck',q.p).length); if(q.n) st.ask={k:'may',...q} }
+  function offer(st){ while(!st.ask&&!st.fight&&st.winner==null&&st.mays?.length){ const q=st.mays.shift(); if(q.w==='grove'){ const sl=st.slots[q.s]; if(sl.holder===q.p&&sl.id!=='everwood') st.ask={k:'grove',p:q.p,s:q.s}; continue } if(q.w==='relief'){ const l=relief(st,st.cards[q.u]); if(l.length&&st.cards[q.u].own===q.p) st.ask={k:'relief',p:q.p,u:q.u,who:l.map(c=>c.u)}; continue } if(q.w==='ride'){ const c=st.cards[q.u], l=c.own===q.p?riders(st,c):[]; if(l.length) st.ask={k:'ride',p:q.p,u:q.u,who:l.map(c=>c.u)}; continue } if(q.w==='ebb'){ const l=washedUp(st,q.p,q.id); if(q.id==='turtle'&&new Set(l.map(c=>c.id)).size===1) washUp(st,q.p,q.id,l[0]); else if(l.length) st.ask={k:'ebb',p:q.p,id:q.id,who:l.map(c=>c.u)}; continue } if(q.w==='gang'){ const who=pressed(st,q.p,q.who); if(who.length) st.ask={k:'gang',p:q.p,u:q.u,who}; continue } if(q.w==='echo'){ if(st.cards[q.u].z==='grave'&&st.players[q.p].gmTurn!==st.turnNo) st.ask={k:'echo',...q}; continue } q.n=Math.min(q.n,zone(st,'deck',q.p).length); if(q.n) st.ask={k:'may',...q} }
     if(st.dawn&&!st.ask&&!st.fight&&st.winner==null){ const l=st.dawn; st.dawn=null; dawn(st,l); sweep(st); settle(st); offer(st) } }
   /* Relief Rower c: who may go home. The question comes from offer() */
   const relief=(st,c)=>c.z!=='dun'?[]:party(st,c.s,c.own).filter(k=>k!==c&&!crowned(st,k));
   /* Press Gang: which of the fallen it can still take */
   const pressed=(st,p,l)=>warded(st,p)?[]:l.filter(u=>{ const c=st.cards[u]; return c?.z==='grave'&&isCre(c)&&!veiled(st,p,c) });
-  function relieve(st,c){ if(c.id==='rower'&&relief(st,c).length) (st.mays??=[]).push({w:'relief',p:c.own,u:c.u}) }
+  /* a creature has just come to a dungeon */
+  function relieve(st,c){ if(c.id==='rower'&&relief(st,c).length) (st.mays??=[]).push({w:'relief',p:c.own,u:c.u});
+    if(c.id==='leviathan') flood(st,c.s,'The Leviathan brings the rain');
+    if(c.id==='tidehorse'&&riders(st,c).length) (st.mays??=[]).push({w:'ride',p:c.own,u:c.u}) }
+  function flood(st,s,by){ if(st.slots[s]&&st.slots[s].id!=='sunken') remake(st,s,'sunken',true,by) }
+  /* Tide Horse c: who may come along */
+  const riders=(st,c)=>c.z!=='dun'||party(st,c.s,c.own).length>4?[]:zone(st,'hall',c.own).filter(k=>isCre(k)&&k.own===c.own&&k.p===c.own&&k.ex);
+  /* When the tide rises: what Turtle with a Garden and Tide Pool can take from the graveyard of p. The questions come from offer() */
+  const washedUp=(st,p,id)=>id==='turtle'?zone(st,'grave',p).filter(c=>isCre(c)&&D(c).c<=2):warded(st,p)?[]:zone(st,'grave',p);
+  function washUp(st,p,id,c){ if(id==='turtle'){ put(st,c,'hand'); say(st,`${D(c).n} returns to ${name(st,p)}’s hand.`) } else{ sprouts(st,p,c); c.ex=true } }
+  const soaked=(st,p,s)=>st.slots[s]?party(st,s,p).filter(c=>high(st)||c.l==='b'):[]; // whom Washed Clean heals
+  const spared=(st,p)=>zone(st,'grave',p).filter(c=>isCre(c)&&c.retired===st.turnNo); // Spring Tide
   function counters(st,c,n){ c.ct=(c.ct||0)+n; say(st,`${D(c).n} gets ${n>1?`${n} +1/+1 counters`:'a +1/+1 counter'}.`) } // lost when the card leaves play, see clean()
   function mill(st,p,n){ const l=zone(st,'deck',p).slice(0,n); l.forEach(c=>put(st,c,'grave')); if(l.length) say(st,`${l.map(c=>D(c).n).join(' and ')} ${l.length>1?'go':'goes'} from ${name(st,p)}’s deck into the graveyard.`) }
   function topSupply(st,p,n){ for(let i=0;i<n;i++){const d=zone(st,'deck',p); if(d.length) put(st,d[0],'sup')} }
@@ -932,7 +961,7 @@ const Engine = (() => {
   const full=pt=>pt.length>=(pt.some(c=>c.id==='banner')?4:5);
   const plans=(st,p)=>3+2*all(st).filter(c=>c.id==='innkeeper'&&c.own===p&&inPlay(c)).length, crowded=(st,p)=>zone(st,'bp',p).length>=plans(st,p); // how many blueprints you may have
   const watch=(st,p)=>{ if(st.players[p].deck!=='avenor') return null; const l=st.slots.map((x,s)=>{ const up=x&&holds(st,s,p)?party(st,s,p).filter(c=>!c.ex):[]; return {s,n:up.length,full:full(up)} }).sort((a,b)=>b.full-a.full||b.n-a.n)[0]; return {...l,need:2} };
-  const GEAR={blade:[2,2],book:[2,2],spyglass:[1,0],shovel:[1,0],coat:[0,1],bough:[1,2],wrench:[1,1],dagger:[2,0],splitter:[2,0],crown:[4,4],longrope:[0,1],wetboots:[1,1]}; // might and will for the bearer
+  const GEAR={blade:[2,2],book:[2,2],spyglass:[1,0],shovel:[1,0],coat:[0,1],bough:[1,2],wrench:[1,1],dagger:[2,0],splitter:[2,0],crown:[4,4],longrope:[0,1],wetboots:[1,1],livingshell:[0,2]}; // might and will for the bearer
   function eff(st,c,flat) { // flat: without looking at other creatures, so that two Mirror Twins can face each other
     const d=D(c); if(!isCre(c)) return null;
     let m=d.m+c.tm+c.mm+(c.ct||0), w=d.w+c.mw+(c.ct||0);
@@ -965,7 +994,8 @@ const Engine = (() => {
     if(sl.id==='wall') return full(pt);
     if(sl.id==='workshop') return pt.length===1;
     if(sl.id==='fair') return worlds(pt)>=n;
-    if(sl.id==='everwood') return vigor(st,pt)>=n; }
+    if(sl.id==='everwood') return vigor(st,pt)>=n;
+    if(sl.id==='sunken') return pt.length>=n&&!pt.some(c=>c.dmg); }
   /* Pairs: both rivals get a turn before a delve. sl.since[q] is the turn in which the trial became true for q. If that was your partner's
      last turn, you can't complete it yet: your partner does. due() is who completes it next, with everything as it is now */
   const ripe=(st,s,p,no=st.turnNo)=>pal(st,st.slots[s]?.holder,p)&&met(st,s,p)&&!(st.teams&&st.slots[s].since?.[p]===no-2);
@@ -1084,6 +1114,7 @@ const Engine = (() => {
         const pt=d.s!=null?party(st,d.s,p):[];
         if(pt.length&&pt.length<5&&holds(st,d.s,p)){ put(st,c,'dun',{s:d.s,l:d.l||'f'}); c.ex=!(c.id==='juggler'&&it.fl); if(c.id==='wyrm') pt.forEach(q=>heal(st,q,99)); say(st,`${cd.n} joins the party at ${DUNGEONS[st.slots[d.s].id].n}.`); relieve(st,c) }
         else { put(st,c,'hall'); c.ex=!(c.id==='juggler'&&it.fl); say(st,`${cd.n} joins ${name(st,p)}’s hall.`) }
+        if(c.id==='tidehorse'&&high(st)) c.ex=false;
         if(it.wet){ c.ex=false; if(!wades(c)) c.shore=true }
         if(c.id==='painter'&&it.fl) hurt(st,d.t,2);
         enters(st,c);
@@ -1097,7 +1128,7 @@ const Engine = (() => {
       if(cd.s==='Ritual'){ if(party(st,d.s,p).length){put(st,c,'dun',{s:d.s,l:'x'}); say(st,`${cd.n} begins at ${DUNGEONS[st.slots[d.s].id].n}.`)} else put(st,c,'grave'); return }
       say(st,`${cd.n} happens.`); put(st,c,'grave');
       if(c.id==='redrawn'){ const id=mapped(st,p)[d.n]; if(st.slots[d.s]&&unseen(st,[id]).length) remake(st,d.s,id,false,cd.n) }
-      if(c.id==='wrongdoor'){ const t=st.stack.at(-1), l=unseen(st,Object.keys(DUNGEONS)); if(t?.k==='attack'&&t.h==null) remake(st,t.s,l[Math.random()*l.length|0],false,cd.n) }
+      if(c.id==='wrongdoor'){ const t=st.stack.at(-1), l=unseen(st,BRINGABLE); if(t?.k==='attack'&&t.h==null) remake(st,t.s,l[Math.random()*l.length|0],false,cd.n) }
       if(c.id==='coming') cancelItem(st,d.i);
       if(c.id==='empty'){ const t=st.stack.find(x=>x.i===d.i); if(t){ demand(st,t,'Empty Hands',3) } }
       if(c.id==='again'){ hurt(st,d.u,3); st.again={p,n:2} }
@@ -1127,6 +1158,9 @@ const Engine = (() => {
       if(c.id==='seakeeps'){ under(st,p,d.dig); draw(st,p,1) }
       if(c.id==='seagives'){ st.players[p].gives=true; say(st,`${name(st,p)}’s dead may walk ashore until the tide rises.`) }
       if(c.id==='undertow'){ const t=st.cards[d.u]; hurt(st,d.u,3); if(t&&inPlay(t)&&doomed(st).includes(t)) t.sunk=[p,kx(c,'Rot')] }
+      if(c.id==='washed') soaked(st,p,d.s).forEach(t=>{ if(t.dmg&&heal(st,t,99)) say(st,`${D(t).n} is healed.`) });
+      if(c.id==='waterin') flood(st,d.s,cd.n);
+      if(c.id==='springtide'&&!warded(st,p)) for(const u of d.dig||[]){ const t=spared(st,p).find(x=>x.u===u); if(t){ put(st,t,'hall'); t.ex=true; say(st,`${D(t).n} returns to ${name(st,p)}’s hall.`); enters(st,t) } }
       if(c.id==='haul') for(const u of d.dig||[]){ const t=st.cards[u]; if(t?.z==='dun'&&inPlay(t)&&pal(st,t.own,p)&&!crowned(st,t)){ put(st,t,'hall'); t.ex=!high(st); if(!t.ex) delete t.sub; sent(st,t); say(st,`${D(t).n} returns home${t.ex?' exhausted':' and is ready'}.`) } }
       if(c.id==='heave'){ const t=st.cards[d.u]; if(t?.z==='dun'&&inPlay(t)&&pal(st,t.own,p)) t.tm+=party(st,t.s,t.own).length-1 }
       if(c.id==='cutloose'&&!warded(st,p)) for(const u of (d.dig||[]).slice(0,high(st)?3:2)){ const t=st.cards[u]; if(t?.z==='grave'&&t.own===p){ put(st,t,'hall'); t.ex=true; say(st,`${D(t).n} returns to ${name(st,p)}’s hall.`) } }
@@ -1340,7 +1374,7 @@ const Engine = (() => {
     if(st.winner!=null||!H.pay||n.way[0]<H.n1||!inside(st,p)) return false; st.ask={k:'toll',p,n:H.pay}; return true }
   const inside=(st,p)=>!HALLS[st.players[p].hall]?.hold||st.slots.some((_,s)=>holds(st,s,p)); // hold: this hall only pays a guild that holds a dungeon
   const dues=(st,p)=>(h=>h==='works'?relics(st,p):h==='crypt'?fallen(st,p).filter(isCre):zone(st,'hand',p))(st.players[p].hall); // what can be paid
-  function closeSlot(st,s,p){ const sl=st.slots[s]; for(const c of party(st,s,p)) put(st,c,'grave'); sl.holder=null; return sl }
+  function closeSlot(st,s,p){ const sl=st.slots[s]; for(const c of party(st,s,p)){ put(st,c,'grave'); c.retired=st.turnNo } sl.holder=null; return sl }
   // +1 prestige each: the whole party counts, also creatures that will return home
   function bonus(st,s,p){ return {...extra(st,s,p),flag:flags(st,s,'firstflag').length} }
   function extra(st,s,p){ const h=st.slots[s]?.holder, pt=h==null?[]:party(st,s,h); if(st.halls){ const x=st.players[p??(st.teams?due(st,s):h)??h]?.hall, /* in a pair, the hall of whoever delves counts */ y=(k,ok)=>x===k&&ok?HALLS[k].pr:0; return {full:y('table',full(pt)),solo:y('tower',pt.length===1),hale:y('spring',pt.length>0&&pt.every(c=>!c.dmg)),back:y('ship',pt.filter(c=>c.l==='b').length>1)} } return {full:+full(pt),solo:+(pt.length===1),hale:+(pt.length>0&&pt.every(c=>!c.dmg))} }
@@ -1370,7 +1404,15 @@ const Engine = (() => {
   function turnTide(st){ const up=high(st); say(st,up?'The tide rises. It is high tide.':'The tide falls. It is low tide.');
     if(up){ const l=all(st).filter(c=>inPlay(c)&&wades(c)&&!all(st).some(k=>k.id==='sunkcap'&&k.own===c.own&&inPlay(k))); l.forEach(c=>put(st,c,'grave')); if(l.length) say(st,`${l.map(c=>D(c).n).join(', ').replace(/, (?=[^,]*$)/,' and ')} ${l.length>1?'go':'goes'} back into the sea.`); st.players.forEach(x=>delete x.gives); sweep(st) }
     else for(const c of all(st)) if(c.id==='letters'&&inPlay(c)) rot(st,c.own,kx(c,'Rot'));
-    if(up) for(const c of all(st)) if(c.id==='rower'&&c.z==='dun') relieve(st,c) }
+    if(!up) return;
+    const wash=(c,by,free)=>{ if(c?.dmg&&heal(st,c,99,free)) say(st,`${by} heals ${D(c).n}.`) };
+    st.slots.forEach((x,s)=>{ if(x?.id==='sunken') all(st).filter(c=>c.z==='dun'&&c.s===s&&isCre(c)).forEach(c=>wash(c,'The Sunken Garden',true)) });
+    for(const c of all(st)){ const n=D(c).n;
+      if(c.id==='rower'&&c.z==='dun') relieve(st,c);
+      if(c.id==='nurse'&&c.z==='dun'&&c.l==='b') party(st,c.s,c.own).forEach(q=>wash(q,n));
+      if(c.id==='livingshell'&&c.z==='on') wash(st.cards[c.on],n);
+      if(c.id==='polyp'&&inPlay(c)) counters(st,c,1);
+      if(c.id==='turtle'&&inPlay(c)||c.id==='tidepool'&&c.z==='bp') (st.mays??=[]).push({w:'ebb',p:c.own,id:c.id}) } }
   function nextTurn(st){
     giveBack(st); for(const c of all(st)) c.tm=0; st.players.forEach(x=>{ x.types=[]; delete x.plays });
     st.turn=(st.turn+1)%st.players.length; st.turnNo++; st.again=null;
@@ -1424,7 +1466,7 @@ const Engine = (() => {
       if(id==='barrow') note(st,p,'Loot: return a creature from your graveyard to your hand.','raise');
       if(id==='fair'){ draw(st,p,1); topSupply(st,p,1) }
       if(id==='workshop'){ const top=zone(st,'deck',p).slice(0,4).map(c=>c.u); if(top.length){ st.ask={...q,k:'dig',top}; return } }
-      if(id==='everwood'){ const l=zone(st,'grave',p); if(l.length>2){ st.ask={...q,k:'grow',n:2}; return } l.forEach(c=>sprouts(st,p,c)) } }
+      if(id==='everwood'||id==='sunken'){ const l=zone(st,'grave',p), n=id==='sunken'?1:2; if(l.length>n){ st.ask={...q,k:'grow',n,site:id}; return } l.forEach(c=>sprouts(st,p,c)) } }
     const gain=q.gain.map(id=>DUNGEONS[id]);
     if(gain.length) st.big={i:++st.li,t:`${name(st,p)} completes a delve at ${gain.map(d=>d.n).join(' and ')}`,s:`+${gain.reduce((a,d)=>a+d.pr,0)+q.plus.reduce((a,n)=>a+n,0)} prestige${extras(q.plus)}, now ${pl.prestige} of ${goal(st)}`,p,ids:[...q.gain],...(st.halls&&{on:st.turnNo,got:gain.reduce((a,d)=>a+d.pr,0)+q.plus.reduce((a,n)=>a+n,0)})};
     if(pl.prestige>=goal(st)) st.winner=p;
@@ -1477,6 +1519,9 @@ const Engine = (() => {
       if(a.u){ if(c.own!==p){ c.org??=c.own; if(c.org===p) delete c.org; c.own=p } put(st,c,'hall'); c.ex=true; say(st,`${D(c).n} now serves ${name(st,p)}.`); enters(st,c) } sweep(st); settle(st) },
     relief(st,p,a,c){ const q=st.ask; if(q?.k!=='relief'||q.p!==p||a.u&&!(c&&q.who.includes(c.u)&&c.z==='dun')) return 'Choose one of the creatures you see.'; st.ask=null;
       if(a.u){ put(st,c,'hall'); c.ex=false; delete c.sub; sent(st,c); say(st,`${D(c).n} returns home, relieved by ${D(st.cards[q.u]).n}.`) } sweep(st); settle(st) },
+    ride(st,p,a,c){ const q=st.ask; if(q?.k!=='ride'||q.p!==p||a.u&&!(c&&q.who.includes(c.u)&&c.z==='hall')) return 'Choose one of the creatures you see.'; st.ask=null; const h=st.cards[q.u];
+      if(a.u){ put(st,c,'dun',{s:h.s,l:h.l}); say(st,`${D(c).n} rides along to ${DUNGEONS[st.slots[h.s].id].n}.`); relieve(st,c) } sweep(st); settle(st) },
+    ebb(st,p,a,c){ const q=st.ask; if(q?.k!=='ebb'||q.p!==p||!(a.u?c&&q.who.includes(c.u)&&c.z==='grave':q.id==='tidepool')) return 'Choose one of the cards you see.'; st.ask=null; if(a.u) washUp(st,p,q.id,c); sweep(st); settle(st) },
     // Hermit Giant: somebody comes along in the shell
     shell(st,p,a,c){ const q=st.ask; if(q?.k!=='shell'||q.p!==p||!c||!q.who.includes(c.u)) return 'Choose one of the creatures you see.'; st.ask=null; claims(st,{p,won:q.won,gain:q.gain,plus:q.plus,keep:q.keep,paid:q.paid,shell:[...q.shell||[],c.u],done:true}); settle(st) },
     // Marn: d says how much damage each creature of the party takes
@@ -1515,8 +1560,8 @@ const Engine = (() => {
       const n=limit(st,p); if(zone(st,'pro',p).length>=n) return `You already have ${n} ruses.`; if(!pay(st,p,hideCost(st,p))) return 'Not enough ready supplies. It costs 1.'; pl.gmTurn=st.turnNo; put(st,c,'pro'); c.old=true; say(st,`${name(st,p)} hides a card from the graveyard.`) },
     go(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(st.stack.length) return BUSY; const sl=st.slots[a.s]; if(!sl||!c||c.own!==p||c.z!=='hall'||c.p!==p) return 'That creature is not in your hall.';
       if(c.ex) return 'It is exhausted.'; const pt=party(st,a.s,p); if(pt.length>=5) return 'A party has at most five creatures.';
-      put(st,c,'dun',{s:a.s,l:a.l==='b'?'b':'f'}); if(sl.holder==null) sl.holder=p; if(c.id==='wyrm') pt.forEach(q=>heal(st,q,99)); relieve(st,c);
-      say(st,`${D(c).n} goes to ${DUNGEONS[sl.id].n}.`) },
+      put(st,c,'dun',{s:a.s,l:a.l==='b'?'b':'f'}); if(sl.holder==null) sl.holder=p; if(c.id==='wyrm') pt.forEach(q=>heal(st,q,99));
+      say(st,`${D(c).n} goes to ${DUNGEONS[sl.id].n}.`); relieve(st,c) },
     home(st,p,a,c){ if(p!==st.turn) return NEED_TURN; if(!c||c.own!==p||!inPlay(c)) return; if(crowned(st,c)) return 'The crown does not let it return home.';
       const fresh=c.z==='dun'&&!holds(st,c.s,p); if(c.ex) return 'It is exhausted.'; const over=c.z==='dun'&&!fresh&&bridged(st,p); if(over) st.players[p].bridge=st.turnNo; put(st,c,'hall'); c.ex=!fresh&&!over; say(st,`${D(c).n} returns home${over?' over the Rope Bridge and is ready':''}.`) },
     line(st,p,a,c){ if(p!==st.turn) return 'You can only rearrange on your own turn.'; if(c&&c.own===p&&c.z==='dun'){ if(c.l==='f'&&st.slots[c.s]?.id==='fair') return 'There is no back line at the Wandering Fair.'; c.l=c.l==='f'?'b':'f' } },
@@ -1616,6 +1661,9 @@ const Engine = (() => {
     if(c.id==='haul'){ const l=[...new Set(Array.isArray(d.dig)?d.dig:[])].map(alive); if(!l.length||l.some(x=>!x||x.z!=='dun'||x.s!==l[0].s||!pal(st,x.own,p))) return 'Choose your creatures at one dungeon.'; if(l.some(x=>crowned(st,x))) return 'The crown does not let it return home.' }
     if(c.id==='heave'&&!(own(d.u)&&alive(d.u).z==='dun')) return 'Choose one of your creatures at a dungeon.';
     if(c.id==='cutloose'){ if(warded(st,p)) return 'A rival’s creature with Ward stops this.'; const l=[...new Set(Array.isArray(d.dig)?d.dig:[])].map(u=>buried(st,p,c).find(x=>x.u===u)); if(!l.length||l.length>(high(st)?3:2)||l.some(x=>!x||!isCre(x)||D(x).c>2)) return `Choose up to ${high(st)?3:2} creatures that cost 2 or less.` }
+    if(c.id==='washed'){ if(warded(st,p)) return 'A rival’s creature with Ward stops this.'; if(!soaked(st,p,d.s).some(x=>x.dmg)) return high(st)?'Choose a dungeon where you have a wounded creature.':'Choose a dungeon where you have a wounded creature in the back line.' }
+    if(c.id==='waterin'&&(!st.slots[d.s]||st.slots[d.s].id==='sunken')) return 'Choose a dungeon that is not the Sunken Garden.';
+    if(c.id==='springtide'){ if(warded(st,p)) return 'A rival’s creature with Ward stops this.'; const l=[...new Set(Array.isArray(d.dig)?d.dig:[])]; if(!l.length||l.length>2||l.some(u=>!spared(st,p).some(x=>x.u===u))) return 'Choose up to 2 creatures that retired this turn.'; d.dig=l }
     if(c.id==='charge'){ const l=[...new Set(Array.isArray(d.dig)?d.dig:[])], n=tide(st)==='low'?3:2; if(!l.length||l.length>n||l.some(u=>!own(u))) return `Choose up to ${n} of your creatures.`; d.dig=l }
     if(c.id==='nohide'&&!hiding(st,p,d.s).length) return 'Choose a dungeon where a rival has a back line.';
     if(c.id==='everyship'){ const l=[...new Set(Array.isArray(d.dig)?d.dig:[])]; if(!l.length||l.length>3||l.some(u=>!sails(st,p,alive(u)))) return 'Choose up to 3 creatures from your hall.'; if(!st.slots[d.s]||party(st,d.s,p).length+l.length>5) return 'There is not enough room at that dungeon.'; d.dig=l }
@@ -1652,7 +1700,7 @@ const Engine = (() => {
   const AFTER=['mask','unmask','unearth','war','cool','play','hide','unhide','pack','rest','use','levy','encore','fuse','help','raid','home','attack'];
   function act(st,p,a){ if(!st||!a||!Object.hasOwn(acts,a.a)||!st.players[p]) return 'Unknown action.';
     if(st.winner!=null&&a.a!=='art') return 'The game is over.';
-    if((st.fight||st.ask)&&!['unmask','order','hit','askpay','save','back','take','offer','dig','grow','gaze','name','finale','bless','raise','echo','may','toll','grove','rope','relief','gang','shell','share','opening','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
+    if((st.fight||st.ask)&&!['unmask','order','hit','askpay','save','back','take','offer','dig','grow','gaze','name','finale','bless','raise','echo','may','toll','grove','rope','relief','gang','ride','ebb','shell','share','opening','art'].includes(a.a)) return st.fight?'Finish the fight first.':'Waiting for an answer.';
     const top=st.stack[st.stack.length-1]; if(top&&pal(st,top.by,p)&&AFTER.includes(a.a)) return `${top.label} has not happened yet. ${st.solo?'Press “No answers, go on” first.':'Wait for your rivals first.'}`;
     const e=acts[a.a](st,p,a,typeof a.u==='string'&&Object.hasOwn(st.cards,a.u)?st.cards[a.u]:undefined); if(!e){ sweep(st); if(clash(st)) settle(st);
       for(let k=0;k<20;k++){ const open=!!st.mays?.length; offer(st); if(!open||st.ask||st.fight||!st.stack.length) break; settle(st) } mark(st) } return e } // an offer nobody can take any more (the deck is empty) must not hold up the stack
@@ -1697,7 +1745,7 @@ const Engine = (() => {
     v.unmask=Object.fromEntries((f?(f.a===p||f.d===p)&&!f.ok[p]?unmaskable(st,p,side(st,f,p)):[]:p===st.turn&&!st.stack.length&&!st.ask?unmaskable(st,p,all(st).filter(inPlay)):[]).map(c=>[c.u,rest(c)])); // what each would cost now
     if(st.fight&&!st.fight.over){ v.fight={...st.fight,A:split(st,st.fight,st.fight.a),D:split(st,st.fight,st.fight.d)} }
     return v }
-  return {newGame,act,cheat,view,eff,bout,lineups,_:{pal,pair,holds,due,targets,zone,party,put,sweep,draw,fits,mayAnswer,met,ready,inPlay,isCre,hits,guests,movable,canLevy,unmaskable,canEncore,canRise,shore,wades,flourishes,built,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,packMax,veiled,SEEDS,prize,ranged,canOwl,owls,books,crowned,full,crowded,wise,hallN,dues,wooded,tide,high,ropeX,bridged,guards,relief,sails,hiding}};
+  return {newGame,act,cheat,view,eff,bout,lineups,_:{pal,pair,holds,due,targets,zone,party,put,sweep,draw,fits,mayAnswer,met,ready,inPlay,isCre,hits,guests,movable,canLevy,unmaskable,canEncore,canRise,shore,wades,flourishes,built,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,packMax,veiled,SEEDS,prize,ranged,canOwl,owls,books,crowned,full,crowded,wise,hallN,dues,wooded,tide,high,ropeX,bridged,guards,relief,sails,hiding,soaked,spared}};
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 </script>
@@ -1710,7 +1758,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
    A new card or deck works without changes here, as far as its target is a creature or a dungeon. To teach the computer more:
    AIM what a card may be aimed at, LEADER the moves of a guildmaster, TRIAL how close a party is to clearing a dungeon. */
 const Bot = (() => {
-  const {pal,pair,holds,zone,party,ready,inPlay,isCre,met,fits,mayAnswer,guests,movable,canLevy,unmaskable,canEncore,canRise,shore,wades,flourishes,built,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,packMax,veiled,SEEDS,prize,ranged,canOwl,owls,books,crowned,full,crowded,wise,hallN,dues,tide,high,ropeX,bridged,sails,hiding}=Engine._, D=c=>CARDS[c.id];
+  const {pal,pair,holds,zone,party,ready,inPlay,isCre,met,fits,mayAnswer,guests,movable,canLevy,unmaskable,canEncore,canRise,shore,wades,flourishes,built,another,buried,cost,canVigil,fixes,watch,worlds,vigor,hideCost,packMax,veiled,SEEDS,prize,ranged,canOwl,owls,books,crowned,full,crowded,wise,hallN,dues,tide,high,ropeX,bridged,sails,hiding,soaked,spared}=Engine._, D=c=>CARDS[c.id];
   /* miss: how often it overlooks a card for a whole turn, blur: how wrong it judges one, ruse: how often it thinks of its ruses,
      ahead: it plays the best moves on to its next turn, against a rival it imagines */
   const LEVELS={
@@ -1753,7 +1801,8 @@ const Bot = (() => {
     wall:(st,p,pt)=>full(pt)?1:pt.length/DUNGEONS.wall.need,
     workshop:()=>.4, // a crowd there has to go home again
     fair:(st,p,pt)=>worlds(pt)/DUNGEONS.fair.need,
-    everwood:(st,p,pt)=>vigor(st,pt)/DUNGEONS.everwood.need };
+    everwood:(st,p,pt)=>vigor(st,pt)/DUNGEONS.everwood.need,
+    sunken:(st,p,pt)=>Math.min(1,pt.length/3)*(1-.6*pt.filter(c=>c.dmg).length/Math.max(1,pt.length)) };
   const PRESTIGE=13, PERSONAL=['academy','barrow']; // trials about a hand or a graveyard: in a pair each partner can meet them
   /* what a guildhall is about to give, in prestige */
   const near=(a,b,k)=>Math.max(0,Math.min(1,a/b))**k;
@@ -1769,7 +1818,7 @@ const Bot = (() => {
     for(const c of zone(st,'pro',p)) v+=D(c).ph!=null?2.5-(cost(st,p,c)>ready(st,p).length?.8:0):.3;
     zone(st,'bp',p).forEach((c,i,a)=>v+=a.findIndex(q=>q.id===c.id)===i?3:.1);
     if(pl.deck==='avenor'){ const w=watch(st,p); v+=w.full?4.5:w.n>=w.need?2.5:w.n*.3 } // a watch that will be kept
-    if(fixes(st,p)) v+=1; v+=st.quick.filter(c=>c.own===p&&inPlay(c)&&['acorn','shepherd'].includes(c.id)).length*1.2+.8*zone(st,'grave',p).filter(c=>c.id==='bones'||D(c).k.includes('Shorewalk')&&isCre(c)).length+(tide(st)==='low'&&zone(st,'grave',p).some(c=>c.id==='oldcrew')?1:0)+(pl.gives?1.2*Math.min(3,zone(st,'grave',p).filter(isCre).length):0)+2*owls(st,p)+1.5*books(st,p);
+    if(fixes(st,p)) v+=1; v+=st.quick.filter(c=>c.own===p&&inPlay(c)&&['acorn','shepherd'].includes(c.id)).length*1.2+(st.tide?st.quick.filter(c=>c.own===p&&(inPlay(c)&&['polyp','turtle'].includes(c.id)||c.id==='nurse'&&c.z==='dun'&&c.l==='b')).length:0)+.8*zone(st,'grave',p).filter(c=>c.id==='bones'||D(c).k.includes('Shorewalk')&&isCre(c)).length+(tide(st)==='low'&&zone(st,'grave',p).some(c=>c.id==='oldcrew')?1:0)+(pl.gives?1.2*Math.min(3,zone(st,'grave',p).filter(isCre).length):0)+2*owls(st,p)+1.5*books(st,p);
     if(st.turn===p&&!st.fight&&pl.deck==='pell'&&ready(st,p).length&&unmaskable(st,p,field(st,c=>c.z==='dun')).length) v+=1; // supplies kept for a surprise in a fight
     if(pl.deck==='morrow') v+=Math.min(zone(st,'grave',p).filter(c=>D(c).ph!=null).length,4)*.5; if(pl.war) v+=1.5; if(pl.heat) v-=pl.heat>1?2.5:.7;
     if(pl.deck==='virelai'){ v+=Math.min(buried(st,p).length,6)*.3; // cards she can play again, and a Flourish that waits in the hand
@@ -1792,7 +1841,7 @@ const Bot = (() => {
     const l=others(st,p).map(q=>worth(st,q)).sort((a,b)=>b-a); return worth(st,p)-sum(l.map((v,i)=>v*SHARE[l.length][i])) }
 
   /* ---- what can be done ---- */
-  const lane=(st,c,s)=>st.players[c.own].hall==='ship'&&s!=null&&(l=>l.some(k=>k.l==='f')&&l.filter(k=>k.l==='b').length<2)(party(st,s,c.own).filter(k=>k!==c))&&Engine.eff(st,c).m<4||ranged(st,c)||['drummer','ropekeeper'].includes(c.id)||(['bosun','voice'].includes(c.id)||on1(st,c,'longrope'))&&s!=null&&party(st,s,c.own).filter(k=>k!==c&&k.l==='f').length>1?'b':'f';
+  const lane=(st,c,s)=>st.players[c.own].hall==='ship'&&s!=null&&(l=>l.some(k=>k.l==='f')&&l.filter(k=>k.l==='b').length<2)(party(st,s,c.own).filter(k=>k!==c))&&Engine.eff(st,c).m<4||ranged(st,c)||['drummer','ropekeeper'].includes(c.id)||(['bosun','voice','nurse'].includes(c.id)||on1(st,c,'longrope'))&&s!=null&&party(st,s,c.own).filter(k=>k!==c&&k.l==='f').length>1?'b':'f';
   const on1=(st,c,id)=>st.quick.some(k=>k.z==='on'&&k.on===c.u&&k.id===id);
   const held=(st,p)=>st.slots.map((_,s)=>s).filter(s=>holds(st,s,p));
   const cheap=(st,p,n)=>zone(st,'sup',p).sort((a,b)=>!!b.seed-!!a.seed||b.ex-a.ex).slice(0,n).map(c=>c.u); // seeds and tapped supplies are used up first
@@ -1811,7 +1860,7 @@ const Bot = (() => {
     summons:(st,p)=>[...foes(st,p),...mine(st,p)].flatMap(c=>st.slots.map((_,s)=>s).filter(s=>movable(st,c,s)).map(s=>({u:c.u,s}))),
     tune:(st,p)=>{ const t=st.stack.at(-1), near=c=>t?.s==null||c.s===t.s; return foes(st,p).filter(near).flatMap(u=>mine(st,p).filter(near).map(q=>({u:u.u,t:q.u}))) },
     spring:(st,p)=>at(buried(st,p).filter(isCre)), burst:(st,p)=>at(foes(st,p)),
-    again:(st,p)=>at(foes(st,p)), floor:(st,p)=>at(foes(st,p)), foretold:(st,p)=>at(foes(st,p)), grasp:(st,p)=>at(foes(st,p)), undertow:(st,p)=>at(foes(st,p)), seakeeps:(st,p)=>[DIG.gardener(st,p)], seagives:(st,p)=>st.players[p].gives||!zone(st,'grave',p).some(isCre)?[]:[{}] };
+    again:(st,p)=>at(foes(st,p)), floor:(st,p)=>at(foes(st,p)), foretold:(st,p)=>at(foes(st,p)), grasp:(st,p)=>at(foes(st,p)), undertow:(st,p)=>at(foes(st,p)), seakeeps:(st,p)=>[DIG.gardener(st,p)], washed:(st,p)=>st.slots.map((_,s)=>s).filter(s=>soaked(st,p,s).some(c=>c.dmg)).map(s=>({s})), waterin:st=>st.slots.map((_,s)=>s).filter(s=>st.slots[s]&&st.slots[s].id!=='sunken').map(s=>({s})), springtide:(st,p)=>{ const l=spared(st,p).sort((a,b)=>D(b).c-D(a).c||D(b).m+D(b).w-D(a).m-D(a).w).slice(0,2); return l.length?[{dig:l.map(c=>c.u)}]:[] }, seagives:(st,p)=>st.players[p].gives||!zone(st,'grave',p).some(isCre)?[]:[{}] };
   const juiciest=l=>l.sort((a,b)=>isCre(b)-isCre(a)||D(b).c-D(a).c).slice(0,3), pick=l=>juiciest(l)[0];
   const DIG={painter:(st,p,c)=>{ if(!flourishes(st,p,c)) return; const l=foes(st,p).map(x=>({x,e:Engine.eff(st,x)})).sort((a,b)=>(b.e.w-b.x.dmg<=2)-(a.e.w-a.x.dmg<=2)||b.e.m-a.e.m); return l[0]&&{t:l[0].x.u} }, mechanic:(st,p,c)=>{ const t=pick(buried(st,p,c).filter(x=>D(x).t==='Relic')); return t&&{u:t.u} }, gardener:(st,p)=>({dig:(others(st,p).filter(q=>st.players[q].deck!=='morrow').map(q=>juiciest(buried(st,q))).sort((a,b)=>sum(b.map(x=>D(x).c+3*isCre(x)))-sum(a.map(x=>D(x).c+3*isCre(x))))[0]||[]).map(x=>x.u)}), ox:(st,p,c)=>{ const t=pick(buried(st,p,c).filter(x=>!isCre(x)))||pick(buried(st,p,c)); return t&&{u:t.u} }}; // creatures that take a card from a graveyard
   function aims(st,p,c){ const d=D(c), g=DIG[c.id]?.(st,p,c);
@@ -1892,7 +1941,8 @@ const Bot = (() => {
     if(q.k==='toll') return st.players[p].hall==='crypt'&&!st.players[p].feat&&dues(st,p).length>=HALLS.crypt.dn-2?{a:'toll',l:[]}:{a:'toll',l:dues(st,p).sort((a,b)=>q.n===1?D(a).c-D(b).c:use(a)-use(b)).slice(0,q.n).map(c=>c.u)}; // 1 prestige is worth it, unless the Crypt is almost full
     if(q.k==='rope') return {a:'rope',u:q.who.map(u=>st.cards[u]).sort((a,b)=>(D(b).t==='Guildmaster')-(D(a).t==='Guildmaster')||D(b).c-D(a).c||worthy(st,b)-worthy(st,a))[0].u};
     if(q.k==='gang') return {a:'gang',u:q.who.map(u=>st.cards[u]).sort((a,b)=>D(b).c-D(a).c||D(b).m+D(b).w-D(a).m-D(a).w)[0].u};
-    if(q.k==='relief'){ let top=-1e9, best=null; for(const u of [null,...q.who]){ const n=clone(st), a=u?{a:'relief',u}:{a:'relief'}; if(act(n,p,a)) continue; flow(n); const v=score(n,p)-(u?.05:0); if(v>top){ top=v; best=a } } return best }
+    if(q.k==='ebb') return {a:'ebb',u:q.who.map(u=>st.cards[u]).sort((a,b)=>q.id==='turtle'?D(b).c-D(a).c||D(b).m+D(b).w-D(a).m-D(a).w:isCre(a)-isCre(b)||use(a)-use(b))[0].u};
+    if(q.k==='relief'||q.k==='ride'){ let top=-1e9, best=null; for(const u of [null,...q.who]){ const n=clone(st), a=u?{a:q.k,u}:{a:q.k}; if(act(n,p,a)) continue; flow(n); const v=score(n,p)-(u?.05:0); if(v>top){ top=v; best=a } } return best }
     if(q.k==='shell') return {a:'shell',u:q.who.map(u=>st.cards[u]).sort((a,b)=>worthy(st,b)-worthy(st,a))[0].u};
     if(q.k==='bless') return {a:'bless',u:q.who.map(u=>st.cards[u]).sort((a,b)=>(b.id==='acorn')-(a.id==='acorn')||worthy(st,b)-worthy(st,a))[0].u};
     if(q.k==='finale'){ const top=q.top.map(u=>st.cards[u]), big=(l,f=c=>D(c).c)=>l.sort((a,b)=>f(b)-f(a))[0], c=big(top.filter(c=>D(c).t==='Creature')), s=big(top.filter(c=>D(c).t==='Spell'),use);
@@ -2084,7 +2134,7 @@ const Guild = (() => {
   function found(k){ const d=DECKS[k]; return clean({v:2,start:k,cards:d.list,dungeons:d.dungeons,decks:[{id:nid(),n:`${CARDS[k].n.split(/,| the/)[0]}’s first guild`,gm:k,hall:d.hall,list:d.list,dungeons:d.dungeons}]}) }
   /* the guild of the test mode: everything there is, again on every visit, so new cards are in it by themselves. Your own test decks stay */
   function rich(x){ const all=Object.keys(CARDS), t=x||{decks:Object.keys(DECKS).map(k=>({id:nid(),n:`${CARDS[k].n.replace(/^Sister /,'').split(/[ ,]/)[0]}, starter list`,gm:k,hall:DECKS[k].hall,list:DECKS[k].list,dungeons:DECKS[k].dungeons}))}; t.decks=[...READY.filter(r=>!(t.decks||[]).some(d=>d.n===r.n&&sum(d.list)===SIZE)).map(r=>({...r,id:nid()})),...(t.decks||[]).filter(d=>!READY.some(r=>r.n===d.n&&sum(d.list)!==SIZE))]
-    return clean({...t,v:x?x.v:2,start:'tove',cores:99999,cards:Object.fromEntries(all.filter(id=>!isGm(id)).map(id=>[id,most(id)])),gms:Object.keys(DECKS),dungeons:Object.keys(DUNGEONS),beat:Object.fromEntries(Object.keys(DECKS).map(k=>[k,PRIZES])),camp:Object.fromEntries(Object.keys(CAMPS).map(k=>[k,CAMPS[k].steps.length]))}) }
+    return clean({...t,v:x?x.v:2,start:'tove',cores:99999,cards:Object.fromEntries(all.filter(id=>!isGm(id)).map(id=>[id,most(id)])),gms:Object.keys(DECKS),dungeons:[...BRINGABLE],beat:Object.fromEntries(Object.keys(DECKS).map(k=>[k,PRIZES])),camp:Object.fromEntries(Object.keys(CAMPS).map(k=>[k,CAMPS[k].steps.length]))}) }
   const has=(g,id)=>isGm(id)?+g.gms.includes(id):g.cards[id]||0;
   /* a special card is never turned into cores: you keep it even when you have all the copies you can use, and play with it instead of a plainer one */
   function wear(g,id,look){ const s=[...g.show[id]||[]]; if(s.length>=has(g,id)){ if(LOOKS.indexOf(s.at(-1))>=LOOKS.indexOf(look)) return; s.pop() } g.show[id]=finest([...s,look]) }
@@ -2438,7 +2488,7 @@ const Net = (() => {
   const side=()=>H.st?.ask?.k==='opening'?H.st.ask.p:H.look??H.st?.turn??0; // practice alone: whose side you see
   const machine=i=>H.seats[i]?.tok==='bot', crew=()=>H.seats.some(s=>s.tok==='bot'); // rooms can have computers, too, see fill()
   /* what somebody just did, for the show at every screen. Only things that lie open on the table anyway, so no card somebody took in secret */
-  const deed=(i,a)=>({n:H.steps,a:a.a,p:i,...(['play','spring','encore','echo','hide','unhide','pack','go','home','rest','use','levy','fuse','vigil','cool','mask','unmask','unearth','attack','to','equip','again','rope','relief','gang','shell'].includes(a.a)&&{u:a.u,t:a.t,s:a.s,h:a.h}),...(['play','spring','encore','echo','use','fuse','levy'].includes(a.a)&&{d:a.d})});
+  const deed=(i,a)=>({n:H.steps,a:a.a,p:i,...(['play','spring','encore','echo','hide','unhide','pack','go','home','rest','use','levy','fuse','vigil','cool','mask','unmask','unearth','attack','to','equip','again','rope','relief','gang','ride','ebb','shell'].includes(a.a)&&{u:a.u,t:a.t,s:a.s,h:a.h}),...(['play','spring','encore','echo','use','fuse','levy'].includes(a.a)&&{d:a.d})});
   function run(i,a,c){ if(!H.st) return;
     if(a?.a==='watch'){ delete H.skip[i]; clearTimeout(H.held[i]); delete H.held[i]; return push() }
     if(a?.a==='pass'&&a.t) H.skip[i]=H.st.turnNo;
@@ -2518,7 +2568,7 @@ const on=u=>zone('on').filter(c=>c.on===u), nm=p=>V.players[p].name, mine=()=>V.
 const col=c=>{const p=D(c).p.split(' ')[0]; return `--pc:var(--${p});--pd:var(--${p}-d);--pl:var(--${p}-l)`};
 
 /* simple pictures until real ones are set */
-const P={Mask:'M14 26q36-14 72 0c2 28-8 52-36 62-28-10-38-34-36-62zM25 44q10-9 19 1-10 8-19-1zM56 45q9-10 19-1-9 9-19 1zM36 66q14 10 28 0',Undead:'M50 12c-22 0-32 14-32 30 0 12 5 19 14 24v14h36V66c9-5 14-12 14-24 0-16-10-30-32-30zM30 42a7 7 0 1014 0 7 7 0 10-14 0M56 42a7 7 0 1014 0 7 7 0 10-14 0M44 80v-9M56 80v-9',Human:'M50 14l26 10v22c0 20-12 32-26 40-14-8-26-20-26-40V24z',Elf:'M28 12c40 14 40 62 0 76M28 12v76M20 50h58m-12-9 12 9-12 9',Dwarf:'M22 20h40v22H22zM62 26l14 5-14 5M42 42v46',Dragon:'M12 70c10-34 24-44 40-44l22-12-5 18 17 10-21 6c-3 22-17 32-37 30l14-20c-12-2-20 2-30 12z',Goblin:'M8 32l24 6c8-10 28-10 36 0l24-6-20 22c0 20-12 30-22 30S28 74 28 54zM40 54h1M60 54h1',Golem:'M34 12h32v22H34zM22 38h56v26H22zM28 68h16v20H28zM56 68h16v20H56z',Fae:'M50 30c-10-24-38-20-36 2 1 14 20 20 36 14 16 6 35 0 36-14 2-22-26-26-36-2zM50 46v42',Beast:'M22 82c30 6 56-6 40-22S22 50 36 32s36-8 42 0l8-6M78 32h1',
+const P={Reefkin:'M50 90L12 44a38 36 0 0 1 76 0zM50 88V10M50 88L29 18M50 88L71 18M40 90h20',Mask:'M14 26q36-14 72 0c2 28-8 52-36 62-28-10-38-34-36-62zM25 44q10-9 19 1-10 8-19-1zM56 45q9-10 19-1-9 9-19 1zM36 66q14 10 28 0',Undead:'M50 12c-22 0-32 14-32 30 0 12 5 19 14 24v14h36V66c9-5 14-12 14-24 0-16-10-30-32-30zM30 42a7 7 0 1014 0 7 7 0 10-14 0M56 42a7 7 0 1014 0 7 7 0 10-14 0M44 80v-9M56 80v-9',Human:'M50 14l26 10v22c0 20-12 32-26 40-14-8-26-20-26-40V24z',Elf:'M28 12c40 14 40 62 0 76M28 12v76M20 50h58m-12-9 12 9-12 9',Dwarf:'M22 20h40v22H22zM62 26l14 5-14 5M42 42v46',Dragon:'M12 70c10-34 24-44 40-44l22-12-5 18 17 10-21 6c-3 22-17 32-37 30l14-20c-12-2-20 2-30 12z',Goblin:'M8 32l24 6c8-10 28-10 36 0l24-6-20 22c0 20-12 30-22 30S28 74 28 54zM40 54h1M60 54h1',Golem:'M34 12h32v22H34zM22 38h56v26H22zM28 68h16v20H28zM56 68h16v20H56z',Fae:'M50 30c-10-24-38-20-36 2 1 14 20 20 36 14 16 6 35 0 36-14 2-22-26-26-36-2zM50 46v42',Beast:'M22 82c30 6 56-6 40-22S22 50 36 32s36-8 42 0l8-6M78 32h1',
  Gear:'M50 8l9 14v40H41V22zM28 62h44M50 62v26',Outpost:'M50 14v10M50 14l16 5-16 5M50 24L14 84H86ZM50 44L36 84M50 44l14 40',Blueprint:'M14 46l36-30 36 30M24 40v44h52V40M42 84V60h16v24',Sorcery:'M50 8l10 28 30 2-24 18 9 30-25-18-25 18 9-30L10 38l30-2z',Ritual:'M50 10a40 40 0 100 80 40 40 0 000-80zM50 14l34 56H16z'};
 const pic=(id,s='')=>PICS[id]?`<img class="pic" src="art/${id}${s}.webp" alt="" decoding="sync" style="object-position:${PICS[id]}${!s&&CARDS[id]?`;background:url(art/${id}-card.webp) center/cover`:''}" onerror="this.remove()">`:'';
 const kept=Object.keys(PICS).flatMap(id=>CARDS[id]?DECKS[id]?[id,id+'-card']:[id+'-card']:[id]).concat('parchment').map(n=>Object.assign(new Image(),{src:`art/${n}.webp`}));
@@ -2621,14 +2671,14 @@ const icon=(k,cls='ico',label)=>`<svg class="${cls}" viewBox="0 0 100 100" ${lab
 const mark=k=>DRAW[k]?icon(k,`mk m-${k}`,SIGNS[k][0]):`<b class="wd">${SIGNS[k][0]}</b>`;
 /* a card text with signs in it, the paragraphs of a card, and what its signs and keywords mean */
 const signed=t=>{ const w=Object.keys(SHORT).find(w=>t.startsWith(w+', ')||t.startsWith(w+': ')); return (w?SHORT[w].map(mark).join('\u00a0')+'<b class="wd">:</b> ':'')+(w?t.slice(w.length+2):t).replace(/full party/g,mark('full')).replace(/,? \b(ready|exhausted)\b(?! your)/g,(_,x)=>'\u00a0'+mark(x==='ready'?'rdy':'exd')) };
-const lines=d=>{ const k=d.k.filter(k=>!d.x.includes(k+':')&&!d.x.includes(kwn(d,k)+'.')&&!d.x.includes('have '+k)); return [...new Set(k.map(k=>d.kl[k]||''))].map(l=>signed((l?l+': ':'')+k.filter(k=>(d.kl[k]||'')===l).map(k=>`<b>${kwn(d,k)}.</b>`).join(' '))).concat(d.x?d.x.split('\n').map(t=>signed(gems(E(t)).replace(ABILITY,'<b>$&</b>').replace(/\b(Return|Rope|Rot) \d|\bShorewalk\b/,'<b>$&</b>'))):[]) };
+const lines=d=>{ const k=d.k.filter(k=>!d.x.includes(k+':')&&!d.x.includes(kwn(d,k)+'.')&&!d.x.includes('have '+k)&&k!=='Flood'); return [...new Set(k.map(k=>d.kl[k]||''))].map(l=>signed((l?l+': ':'')+k.filter(k=>(d.kl[k]||'')===l).map(k=>`<b>${kwn(d,k)}.</b>`).join(' '))).concat(d.x?d.x.split('\n').map(t=>signed(gems(E(t)).replace(ABILITY,'<b>$&</b>').replace(/\b(Return|Rope|Rot) \d|\bShorewalk\b|\b[Ff]lood\b/,'<b>$&</b>'))):[]) };
 const meaning=k=>`<span>${mark(k)}${DRAW[k]?` <b>${SIGNS[k][0]}</b>`:''}: ${SIGNS[k][1]}</span>`;
 /* keywords a card gives or was given: [name, number] */
 const given=c=>[...D(c).x.matchAll(/\b([A-Z]\w+)(?: (\d))?\b/g)].filter(m=>KEYWORDS[m[1]]&&!D(c).k.includes(m[1])&&(m[2]||m[1]!=='Return')).map(m=>[m[1],m[2]||(/\bX\b/.test(KEYWORDS[m[1]])?'X':'')]).concat(V&&c.van!=null&&c.van===V.turnNo&&!D(c).x.includes(FIRST)?[[FIRST,'']]:[]).concat(V&&c.u&&inPlay(c)&&V.players[c.own]?.deck==='corvane'&&D(c).t!=='Guildmaster'&&on(c.u).some(cre)?[['Return',1]]:[]);
 const COUNTER='<b>+1/+1 counter:</b> the creature has +1/+1. A card loses all its counters when it leaves play.', PLUS='<b>+1/+2:</b> +1 might and +2 will. Might always comes first.';
 const TARGET='<b>Target:</b> what a player chose for a card or ability when they played it. While it waits for answers, everyone sees its target.';
 const DESTROY='<b>Destroy:</b> put a card in play into its owner’s graveyard. A destroyed creature dies.';
-const how=c=>{ const d=D(c), des=/\bdestroy/i.test(d.x), plus=/[+−][\dX]\/[+−]\d/.test(d.x+(d.k.includes('Overrun')?KEYWORDS.Overrun.replace('+X/+0','+1/+0'):'')), more=given(c), cnt=c.ct||d.x.includes('+1/+1'), t=lines(d).join(''), s=Object.keys(SIGNS).filter(k=>t.includes(mark(k))); return s.length||d.k.length||more.length||cnt||des||plus?`<div class="how" style="${col(c)}">${d.k.map(k=>`<p><b>${kwn(d,k)}.</b> ${gems(E(kwr(d,k)))}</p>`).join('')}${more.map(([k,n])=>`<p><b>${k}${n&&' '+n}.</b> ${gems(E(kwx(k,n)))}</p>`).join('')}${cnt?`<p>${COUNTER}</p>`:''}${plus?`<p>${PLUS}</p>`:''}${des?`<p>${DESTROY}</p>`:''}${s.length?`<p class="sg">${s.map(meaning).join('')}</p>`:''}</div>`:'' };
+const how=c=>{ const d=D(c), des=/\bdestroy/i.test(d.x), plus=/[+−][\dX]\/[+−]\d/.test(d.x+(d.k.includes('Overrun')?KEYWORDS.Overrun.replace('+X/+0','+1/+0'):'')), more=given(c), cnt=c.ct||d.x.includes('+1/+1'), t=lines(d).join(''), s=Object.keys(SIGNS).filter(k=>t.includes(mark(k))); return s.length||d.k.length||more.length||cnt||des||plus?`<div class="how" style="${col(c)}">${d.k.map(k=>`<p><b>${kwn(d,k)}.</b> ${gems(E(kwr(d,k)))}</p>`).join('')}${d.k.includes('Flood')?`<p><b>Sunken Garden, ${DUNGEONS.sunken.pr} prestige.</b> Trial: ${DUNGEONS.sunken.trial}. Hazard: ${DUNGEONS.sunken.haz}. Loot: ${DUNGEONS.sunken.loot}.</p>`:''}${more.map(([k,n])=>`<p><b>${k}${n&&' '+n}.</b> ${gems(E(kwx(k,n)))}</p>`).join('')}${cnt?`<p>${COUNTER}</p>`:''}${plus?`<p>${PLUS}</p>`:''}${des?`<p>${DESTROY}</p>`:''}${s.length?`<p class="sg">${s.map(meaning).join('')}</p>`:''}</div>`:'' };
 const RULE='<svg class="ru" viewBox="0 0 86 3" aria-hidden="true"><path d="M8 1.5H37M49 1.5H78" stroke="#a8741d" stroke-width=".6"/><path d="M39 1.5H47.5" stroke="#a8741d" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="0 2.6"/></svg>';
 const art=(c,big)=>{const u=V?.art?.[c.id], own=!u&&PICS[c.id]; return `<span class="art ${u||own?'':'none'}">${own?pic(c.id,big?'':'-card'):u?`<img src="${E(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<svg viewBox="-60 -60 220 220" aria-hidden="true">${fan(50,50,64,96,0,360,48,1,1.5)}<circle cx="50" cy="50" r="62" fill="#1a0f2066" stroke="#f0cf7c" stroke-width="1.6"/><circle cx="50" cy="50" r="56" fill="none" stroke="#f0cf7c" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 7.03"/><path d="${P[D(c).s]||P.Human}" transform="translate(14 14) scale(.72)" fill="#1a0f2099" stroke="#fbe6ab" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`}</span>`};
 /* the sigils of the eight principles, drawn 100 by 100 in one line. m() adds the mirrored half */
@@ -2849,7 +2899,7 @@ function aimed(i){ const d=i.d||{}, o=[], id=V.cards[i.u]?.id, got=u=>typeof u==
     if(z) return o.push({l:c.hid?`${its(c.own)} ${z}`:D(c).n,s:c.hid?'':`${its(c.own)} ${z}`,c}); if(!inPlay(c)&&!['on','bp','dun','grave'].includes(c.z)) return;
     o.push({l:named(D(c))[0],s:[PART[id]?.[k],of(c.own),c.z==='grave'?'graveyard':c.z==='on'?`on ${named(D(V.cards[c.on]))[0]}`:c.z==='dun'?dn(c.s):c.p!==c.own?`${its(c.p)} hall`:'hall'].filter(Boolean).join(', '),c}) });
   if(i.e==='foresee'&&!d.t&&V.players[d.p]) o.push({l:`${its(d.p)} hand`,s:'a random card'});
-  if(d.s!=null&&V.slots[d.s]) o.push({l:dn(d.s),s:id==='redrawn'?`becomes ${DUNGEONS[(V.players[i.by].sites||[])[d.n]]?.n}`:'',g:d.s});
+  if(d.s!=null&&V.slots[d.s]) o.push({l:dn(d.s),s:id==='redrawn'?`becomes ${DUNGEONS[(V.players[i.by].sites||[])[d.n]]?.n}`:id==='waterin'?'becomes Sunken Garden':'',g:d.s});
   return o }
 const CROSS=`<svg viewBox="-6 -6 112 112" aria-hidden="true" style="color:#ffe9a8">${halo('aim')}${strokes('aim',9)}</svg>`;
 const target=u=>{ const t=V?.stack?.at(-1); return !!t&&['card','ab'].includes(t.k)&&!!u&&(t.d?.u===u||t.d?.t===u) }; // is this card what the open card or ability is aimed at?
@@ -2916,7 +2966,7 @@ function lobby(){ const link=location.protocol.startsWith('http')?location.href.
 const only={deck:'',path:'',type:'',set:''}, paths=id=>CARDS[id]?CARDS[id].p.split(' + '):[], PATHS=[...new Set(Object.keys(CARDS).flatMap(paths))], TYPES=[...new Set(Object.values(CARDS).map(d=>d.t)),'Dungeon'];
 const looking=()=>!V&&!L&&!!B?.id, first=id=>CARDS[id].n.split(/,| the/)[0];
 const copies=(k,id)=>DUNGEONS[id]?+DECKS[k].dungeons.includes(id):DECKS[k].gm===id?1:DECKS[k].list[id]||0;
-const shown=t=>(t==='Dungeon'?Object.keys(DUNGEONS):Object.keys(CARDS).filter(id=>CARDS[id].t===t)).filter(id=>(!only.type||only.type===t)&&(!only.path||paths(id).includes(only.path))&&(!only.deck||copies(only.deck,id))&&(!only.set||(CARDS[id]?.set||'gates')===only.set));
+const shown=t=>(t==='Dungeon'?Object.keys(DUNGEONS):Object.keys(CARDS).filter(id=>CARDS[id].t===t)).filter(id=>(!only.type||only.type===t)&&(!only.path||paths(id).includes(only.path))&&(!only.deck||copies(only.deck,id))&&(!only.set||((CARDS[id]||DUNGEONS[id]).set||'gates')===only.set));
 function route(){ const w=location.hash.match(/^#my-guild(?:\/(cards|decks|packs|goals|gild|(deck|way|pack)-(\w+)))?$/); M=w?{p:w[2]||w[1]||'play',id:w[3]}:null; if(g&&Guild.fresh(g)) keep(); if(!V) S=null; const r=location.hash.match(/^#rules(?:\/(\w+))?$/); reading=!!r; W=reading?'':location.hash.match(/^#(practice|friends|backstage|battle)$/)?.[1]||(/^#[A-Za-z0-9]{5}$/.test(location.hash)?'friends':''); const m=location.hash.match(/^#gallery(?:\/(\w+))?$/), id=m?.[1]; B=m?{id:id&&(Object.hasOwn(CARDS,id)||Object.hasOwn(DUNGEONS,id))?id:null}:null; render(); if(r?.[1]&&!V&&!L){ const go=()=>reading&&toSection(r[1]); go(); if(document.fonts?.status==='loading') document.fonts.ready.then(go) } }
 const visit=(hash,swap)=>{ history[swap?'replaceState':'pushState'](swap?history.state:{in:1},'',hash||location.pathname+location.search); route() };
 const back=()=>history.state?.in?history.back():visit(B?.id?'#gallery':M?.p==='deck'?'#my-guild/decks':M?.p==='pack'?'#my-guild/packs':M?.p==='way'?'#my-guild':'',true); // someone may have come straight here by a link
@@ -2959,7 +3009,7 @@ const SECTIONS=[
  <p>If you meet the trial when your turn starts, you complete a <b>delve</b>:</p>
  <ul><li>You get the dungeon’s prestige.</li><li>Your guildhall can add more, see Guildhalls.</li><li>You get the loot.</li><li>The party <b>retires</b>: its creatures go to the graveyard. They did not die, so “when this dies” does not happen. A creature with Return can come home instead.</li></ul>
  <p>The dungeon is empty again, and everyone can delve there again. Outposts stay.</p>
- <h3>Dungeons can change</h3><p>${CARDS.redrawn.n}, ${CARDS.wrongdoor.n} and the guildmaster ${CARDS.hollin.n.split(',')[0]} turn a dungeon into another one. Parties and outposts stay, and only the new trial, hazard and loot count.</p>
+ <h3>Dungeons can change</h3><p>${CARDS.redrawn.n}, ${CARDS.wrongdoor.n} and the guildmaster ${CARDS.hollin.n.split(',')[0]} turn a dungeon into another one. Parties and outposts stay, and only the new trial, hazard and loot count. In the second set, Renewal can also flood a dungeon, see The tide.</p>
  <h3>The dungeons</h3><p>A trial is what you have to meet. A hazard is a rule that only counts there.</p>
  <div class="rduns">${Object.entries(DUNGEONS).map(([id,d])=>`<div class="${id}">${site(id)}<div><b>Trial.</b> ${E(d.trial)}.${d.haz?`<br><b>Hazard.</b> ${E(d.haz)}.`:''}<br><b>Loot.</b> ${E(d.loot)}.${DUNNOTE[id]?`<br><span class="soft">${DUNNOTE[id]}</span>`:''}</div></div>`).join('')}</div>
  <h3>Empty decks</h3><p>If your deck is empty, you stop drawing. The graveyard never becomes a new deck. When every deck is empty and two rounds in a row pass without a delve or prestige from a guildhall, the guild with the most prestige wins. If that is a tie, the guild that delved last wins.</p>`],
@@ -2976,7 +3026,8 @@ const SECTIONS=[
 ['tide','The tide',()=>`<p>The tide belongs to the second set, Lowtide. It only runs in a match when at least one deck has Lowtide cards in it, and then it counts for everyone.</p>
  <ul><li>The first round is <b>high tide</b>. The tide changes whenever a new round starts, so the second round is <b>low tide</b>, the third is high tide again, and so on.</li><li>A round is over when every guild has had a turn. The button beside the round shows the tide, and a tap tells you what comes next.</li><li>“When the tide rises” means when a round with high tide starts. This does not happen in the first round.</li></ul>
  <h3>Rope</h3><p>${gems(E(KEYWORDS.Rope))} ${KEYNOTE.Rope} The creature leaves the fight after both sides have dealt their damage.</p>
- <h3>Shorewalk</h3><p>${gems(E(KEYWORDS.Shorewalk))} ${KEYNOTE.Shorewalk}</p>`],
+ <h3>Shorewalk</h3><p>${gems(E(KEYWORDS.Shorewalk))} ${KEYNOTE.Shorewalk}</p>
+ <h3>Flood</h3><p>${gems(E(KEYWORDS.Flood))} ${KEYNOTE.Flood} The trial of the Sunken Garden is: ${E(DUNGEONS.sunken.trial)}.</p>`],
 ['ruses','Ruses',()=>`<p>A ruse is a card you hide now and play later. Apart from the keyword Vigil, it is the only way to act on a rival’s turn.</p>
  <ul><li><b>Hide.</b> On your turn, tap 1 supply to put any card from your hand face down in your hall. You may have 2 ruses.</li><li><b>Spring.</b> When a rival does what the card’s Ruse line says, you may pay the price on that line and play the card right away.</li><li><b>Wait.</b> You never have to spring a ruse. It stays hidden for the next chance.</li><li><b>Bluff.</b> You may hide a card without Ruse. It can’t be sprung, but your rivals don’t know that.</li><li><b>Take back.</b> On your turn, you may return a ruse to your hand. You don’t get back the supply you paid.</li></ul>
  <h3>When a ruse can be sprung</h3><ul>${[...new Set(Object.values(CARDS).map(d=>d.on).filter(Boolean))].map(k=>`<li><b>${E(WHEN[k][0].toUpperCase()+WHEN[k].slice(1))}.</b> ${E(Object.values(CARDS).filter(d=>d.on===k).map(d=>d.n).join(' · '))}</li>`).join('')}</ul>
@@ -3013,8 +3064,8 @@ const SECTIONS=[
 ['table','Using the table',()=>`<ul><li><b>Play:</b> drag a card to where it should go, or tap it to read it and see everything it can do.</li><li><b>Green outline:</b> you can use this card right now. A keyword that works right now is gold.</li><li><b>Gold dungeon:</b> its trial is being met.</li><li><b>Above your hand</b> are special things you can do, such as loot or your guildmaster’s ability.</li><li><b>A rival’s name:</b> tap it to see their whole guild. Tap the last message to read what happened.</li><li><b>Answers:</b> if you have a ruse, you are asked every time a rival does something, even when it doesn’t fit. Your “No answer” counts after two seconds. So neither the question nor your speed gives anything away.</li><li><b>Keyboard:</b> N for no answer, T for no answer this turn, V for Vigil, and the number on a ruse’s button to spring it.</li><li><b>Chat</b> is in the top bar when you play in a room.</li><li><b>Undo</b> takes back the last step. Every card also has manual tools for corrections.</li></ul>`]
 ];
 const PRINC={Dominion:'attacks, commands and takes',Deceit:'hides and ambushes',Obsession:'one thing, again and again',Decay:'feeds on what is dead'};
-const DUNNOTE={peaks:'Might that only lasts until end of turn doesn’t count.',court:'The cost printed on the card counts.',everwood:'Damage lowers will.',wall:'Such a creature doesn’t lose the usual 1 might.'};
-const KEYNOTE={Shorewalk:'It leaves at every high tide, also if you played it from your hand. It doesn’t die, so nothing that waits for a death happens. Its gear goes to the graveyard too.',Flourish:'The types are creature, spell and relic. A cancelled card still counts as played.',Guard:'This also works in your hall.',Rope:'You pay with ready supplies, on your rival’s turn too. You can save several creatures if you pay for each.',Infiltrate:'See Fights in a hall.',Venom:'Only one creature on each side can be wounded without dying, and Venom kills that one.',
+const DUNNOTE={peaks:'Might that only lasts until end of turn doesn’t count.',court:'The cost printed on the card counts.',everwood:'Damage lowers will.',sunken:'No deck brings this dungeon. It only comes when a card floods another one.',wall:'Such a creature doesn’t lose the usual 1 might.'};
+const KEYNOTE={Flood:'Parties and outposts stay. If the dungeon was already turned into another one, it changes back to what it was at first.',Shorewalk:'It leaves at every high tide, also if you played it from your hand. It doesn’t die, so nothing that waits for a death happens. Its gear goes to the graveyard too.',Flourish:'The types are creature, spell and relic. A cancelled card still counts as played.',Guard:'This also works in your hall.',Rope:'You pay with ready supplies, on your rival’s turn too. You can save several creatures if you pay for each.',Infiltrate:'See Fights in a hall.',Venom:'Only one creature on each side can be wounded without dying, and Venom kills that one.',
  Vigil:'Exhaust the creature to use it. This is the only ability that exhausts a creature on a rival’s turn.',Subdue:'It does not ready when that turn starts. Several creatures with Subdue each pick another one.',Foresee:'Several don’t add up, only the highest X counts.',Fixate:'This counts on their own turn and not for ruses. Several don’t add up.',
  [FIRST]:'A creature that dies from it deals no damage. If both sides have it, those creatures strike at the same time.',Ward:'Resting, dungeons and guildmasters still work.',Overrun:'Overrun 1 against 5 creatures is +3/+0.',Outpost:'It stays when the party leaves.',Return:'You pay with the supplies that are ready for this turn. The creature still counts for your guildhall, for example as part of a full party.',[GAZE]:'When it happens as your turn starts, it comes before delves and drawing.'};
 const tocOf=()=>SECTIONS.map(([k,n])=>btn(n,{x:'section',k})).join(''), bookOf=()=>SECTIONS.map(([k,n,h])=>`<section id="r-${k}" tabindex="-1"><h2>${n}</h2>${h()}</section>`).join('');
@@ -3074,9 +3125,9 @@ let sift='', sift2=''; // which principle the collection and the deck builder sh
 const sieve=(v,k,l=PATHS)=>`<div class="row" role="group" aria-label="Principle">${btn('All',{x:'sift',k,v:''},'sm '+(v?'':'go'),`id="${k}-"`)}${l.map(p=>btn(p,{x:'sift',k,v:p},'sm '+(v===p?'go':''),`id="${k}-${p}" aria-pressed="${v===p}"`).replace('>',` style="--ic:var(--${p}-l)">${sign(p)}`)).join('')}</div>`;
 function album(){ const gems=Object.keys(g.looks).reduce((a,id)=>a+Guild.gems(g,id),0); const ids=Object.keys(CARDS).filter(id=>!sift||paths(id).includes(sift)), cs=ids.filter(id=>CARDS[id].t!=='Guildmaster').sort(byCost), gm=ids.filter(id=>CARDS[id].t==='Guildmaster');
   const cell=id=>{ const n=Guild.has(g,id), m=Guild.most(id); return spec(id,`<span class="cnt ${n?'':'z'}">${m===1?(n?'Yours':'Not yet'):`${n} of ${m}`}</span>${g.looks[id]?`<span class="spc">${Guild.LOOKS.filter(k=>Guild.copies(g,id,k)).map(k=>`${Guild.copies(g,id,k)} ${LOOK[k].toLowerCase()}`).join(', ')}</span>`:''}`,n?'':'no') }, all=Object.keys(CARDS), have=all.filter(id=>Guild.has(g,id)).length;
-  return `<p>You have found ${have} of ${all.length} different cards and ${g.dungeons.length} of ${Object.keys(DUNGEONS).length} dungeons. A deck uses up to ${Guild.MAX} copies of a card.${gems?` ${gems===1?'One of your cards is':gems+' of your cards are'} special.`:''}</p>${sieve(sift,'sift')}
+  return `<p>You have found ${have} of ${all.length} different cards and ${g.dungeons.length} of ${BRINGABLE.length} dungeons. A deck uses up to ${Guild.MAX} copies of a card.${gems?` ${gems===1?'One of your cards is':gems+' of your cards are'} special.`:''}</p>${sieve(sift,'sift')}
   ${grid('Guildmasters',gm,cell)}${PATHS.filter(p=>!sift||p===sift).map(p=>{ const l=cs.filter(id=>paths(id)[0]===p); return grid(p,l,cell,0,`${l.filter(id=>g.cards[id]).length} of ${l.length}`) }).join('')}
-  ${sift?'':grid('Dungeons',Object.keys(DUNGEONS),id=>spec(id,`<span class="cnt ${g.dungeons.includes(id)?'':'z'}">${g.dungeons.includes(id)?'Yours':'Win it from a rival guild'}</span>`,g.dungeons.includes(id)?'':'no'),1)}
+  ${sift?'':grid('Dungeons',BRINGABLE,id=>spec(id,`<span class="cnt ${g.dungeons.includes(id)?'':'z'}">${g.dungeons.includes(id)?'Yours':'Win it from a rival guild'}</span>`,g.dungeons.includes(id)?'':'no'),1)}
   <div class="row">${btn('Back up your guild',{x:'backup'},'sm')}</div>` }
 const grown=()=>g.fresh60?`<div class="note paper"><span><b>New rules:</b> decks now have ${Guild.SIZE} cards and a guildhall. We filled up your decks with fitting cards from the ready deck of their guildmaster, and those cards are yours now. Nothing was taken away. You can change everything in the deck builder.</span>${btn('OK',{x:'grown'},'sm','style="flex:none"')}</div>`:'';
 function shelf(){ return `<div class="tiles">${g.decks.map(d=>{ const w=Guild.wrong(d,g); return `<div class="deck ${d.id===g.cur?'now':''}" style="${col({id:d.gm})}"><span class="ar">${art({id:d.gm},1)}${rise(CARDS[d.gm].p.split(' ')[0])}<span class="gl"></span></span>${d.id===g.cur?'<span class="on">In use</span>':''}<b class="f">${E(d.n)}</b><span class="pa">${CARDS[d.gm].p.split(' + ').map(sign).join('')}${E(first(d.gm))}</span><span class="soft">${E(HALLS[d.hall].n)}</span><span class="${w.length?'bad':'ok'}">${w.length?E(w[0]):'Ready to play'}</span>
@@ -3360,7 +3411,7 @@ function chips(){ if(V.winner!=null||V.fight||V.ask) return ''; const o=[...Show
   return o.length?`<div class="chips" data-k="chips">${o.join('')}</div>`:'' }
 /* how far a party is with its trial, where that takes some counting */
 function tally(id,pt){ const n=DUNGEONS[id].need, w=[...new Set(pt.filter(c=>c.id!=='mask').map(c=>D(c).h||'your guildmaster'))];
-  return id==='wall'?` · ${pt.length} of ${pt.some(c=>c.id==='banner')?4:n} creatures`:id==='fair'?` · ${w.length} of ${n} home worlds: ${w.join(', ')}`:id==='everwood'?` · ${pt.reduce((a,c)=>a+c.e.w-c.dmg,0)} of ${n} will`:'' }
+  return id==='wall'?` · ${pt.length} of ${pt.some(c=>c.id==='banner')?4:n} creatures`:id==='fair'?` · ${w.length} of ${n} home worlds: ${w.join(', ')}`:id==='everwood'?` · ${pt.reduce((a,c)=>a+c.e.w-c.dmg,0)} of ${n} will`:id==='sunken'?` · ${pt.length} of ${n} creatures, ${pt.filter(c=>c.dmg).length} wounded`:'' }
 function dungeon(s){ const sl=V.slots[s]; if(!sl) return ''; const d=DUNGEONS[sl.id], hold=sl.holder, seats=[...new Set(party(s).map(c=>pal(c.own,hold)?hold:c.own))].filter((p,i,a)=>a.findIndex(q=>pal(p,q))===i).sort((a,b)=>(b===hold)-(a===hold)), extra=zone('dun').filter(c=>c.s===s&&!cre(c));
   const by=sl.due??hold, me=by===V.me, all=d.pr+sl.full+sl.solo+sl.hale+(sl.back||0)+(sl.flag||0), ends=sl.met&&V.players[by].prestige+all>=goal(), soon=many()?[sl.full&&'full party',sl.solo&&'alone',sl.hale&&'no wounds',sl.back&&'2 in the back',sl.flag&&'the flag'].filter(Boolean).join(', '):(me?'Yours next turn':'Theirs next turn')+(sl.full||sl.solo||sl.hale||sl.back||sl.flag?`, with ${[[sl.full,'a full party'],[sl.solo,'delving alone'],[sl.hale,'no wounds'],[sl.back,'2 in the back line'],[sl.flag,'The First Flag']].filter(x=>x[0]).map(([n,t])=>`+${n} for ${t}`).join(' and ')}`:'')+'.', told=!sl.met?'':many()?`<b>${me?`You ${ends?'win':'delve'}`:`${E(nm(by))} ${ends?'wins':'delves'}`} ${sl.late?'the turn after next':'next turn'}</b>${soon?`<i>${soon}</i>`:''}<em>${party(s,hold).reduce((a,c)=>a+c.e.m,0)} might</em>`:`<b>${me?'You are':E(nm(hold))+' is'} clearing the trial</b><br>${E(soon)}${me?'':' Stop them!'}`;
   return `<section data-drop="dun:${s}" data-s="${s}" class="dun ${sl.met?'claim':''} ${sl.met&&!ours(by)?'risk':''}"><button class="dh ${sl.id}" data-a='{"x":"dun","s":${s}}'>${site(sl.id)}<small><b>Trial</b>${E(d.trial)}</small></button>
@@ -3410,7 +3461,7 @@ const mySlots=()=>V.slots.map((x,s)=>s).filter(s=>V.slots[s]&&V.slots[s].holder!
 const dn=s=>{ const x=V.slots[s], n=DUNGEONS[x.id].n; return V.slots.some((y,i)=>i!==s&&y?.id===x.id)&&x.by!=null?`${n} (${nm(x.by)})`:n }; // two guilds may bring the same dungeon
 const creOpt=(f,mk)=>Object.values(V.cards).filter(c=>inPlay(c)&&f(c)).map(c=>({l:`${named(D(c))[0]} ${c.e.m}/${c.e.w-c.dmg} · ${c.own===V.me?'yours':nm(c.own)}, ${c.z==='dun'?dn(c.s):'hall'}`,a:mk(c),c:c.u,s:`${c.own===V.me?'Yours':nm(c.own)}, ${c.z==='dun'?dn(c.s):'hall'}`,o:c.own===V.me})).sort((a,b)=>b.o-a.o);
 const sites=x=>V.slots.map((_,s)=>s).filter(s=>V.slots[s]&&!(x.z==='dun'&&x.s===s)&&party(s,x.own).length<5); // where a creature can be moved
-const TITLE={burn:'Use up which supply?',summons:'Move which creature?',borrowed:'Who gets −3/−0?',bury:'Destroy which creature?',norest:'Who gets no rest?',rain:'Heal which creature?',compost:'Which card becomes a supply?',tear:'Destroy which relic?',spring:'Who returns?',aside:'Who steps aside?',tune:'Swap whose might?',burst:'Damage which creature?',wine:'Poison which creature?',heave:'Who pulls?',itwasme:'Which creature was you all along?',prize:'Who gets +3/+0?',idea:'Who gets +2/+0?',everything:'Who gets everything?',everyship:'Sail to which dungeon?',nohide:'Search which dungeon?'};
+const TITLE={burn:'Use up which supply?',summons:'Move which creature?',borrowed:'Who gets −3/−0?',bury:'Destroy which creature?',norest:'Who gets no rest?',rain:'Heal which creature?',compost:'Which card becomes a supply?',tear:'Destroy which relic?',spring:'Who returns?',aside:'Who steps aside?',tune:'Swap whose might?',burst:'Damage which creature?',wine:'Poison which creature?',heave:'Who pulls?',itwasme:'Which creature was you all along?',prize:'Who gets +3/+0?',idea:'Who gets +2/+0?',everything:'Who gets everything?',everyship:'Sail to which dungeon?',nohide:'Search which dungeon?',waterin:'Flood which dungeon?',washed:'Heal at which dungeon?'};
 function ways(c,verb){ const base={a:verb,u:c.u}, go=d=>({...base,d}), d=D(c), sp=verb==='spring', hit=sp&&V.stack.at(-1)?.k==='attack'?V.stack.at(-1):null;
   if(cre(c)&&hit&&hit.h==null&&party(hit.s,V.me).length<5) return [{l:`${dn(hit.s)}, front`,s:'Front line',g:hit.s,a:go({s:hit.s,l:'f'})},{l:`${dn(hit.s)}, back`,s:'Back line',g:hit.s,a:go({s:hit.s,l:'b'})}];
   if(cre(c)&&hit) return [{l:'Into your hall',a:go({})}];
@@ -3434,6 +3485,8 @@ function ways(c,verb){ const base={a:verb,u:c.u}, go=d=>({...base,d}), d=D(c), s
   if(c.id==='heave') return creOpt(x=>ours(x.own)&&x.z==='dun',x=>go({u:x.u})).map(o=>({...o,s:`+${party(V.cards[o.c].s,V.me).length-1}/+0, ${V.cards[o.c].l==='b'?'back':'front'} line`}));
   if(c.id==='nohide') return V.slots.flatMap((x,s)=>{ const n=x&&x.holder!=null&&!ours(x.holder)?party(s,x.holder).filter(k=>k.l==='b').length:0; return n?[{l:`${dn(s)}: ${n} in the back line`,s:`${n} in the back line`,g:s,a:go({s})}]:[] });
   if(c.id==='everyship') return V.slots.flatMap((x,s)=>!x||party(s,V.me).length>4?[]:[{l:`${dn(s)}${x.holder==null?', empty':ours(x.holder)?', joins the party':`, fights ${nm(x.holder)}`}`,g:s,s:x.holder==null?'Empty':ours(x.holder)?'Joins the party':`Fights ${nm(x.holder)}`,a:go({s})}]);
+  if(c.id==='waterin') return V.slots.flatMap((x,s)=>!x||x.id==='sunken'?[]:[{l:`${dn(s)} turns into Sunken Garden`,s:V.slots.length>1?`Instead of ${dn(s)}`:'Turn it into this',g:s,site:'sunken',a:go({s})}]);
+  if(c.id==='washed') return V.warded?[]:V.slots.flatMap((x,s)=>{ const l=x?Object.values(V.cards).filter(k=>inPlay(k)&&k.z==='dun'&&k.s===s&&ours(k.own)&&k.dmg&&(V.sea==='high'||k.l==='b')):[]; return l.length?[{l:`${dn(s)}: heals ${l.map(k=>named(D(k))[0]).join(', ')}`,s:`Heals ${l.length}`,g:s,a:go({s})}]:[] });
   if(c.id==='rain') return creOpt(x=>ours(x.own),x=>go({u:x.u})).sort((x,y)=>V.cards[y.c].dmg-V.cards[x.c].dmg);
   if(c.id==='compost') return V.warded?[]:zone('grave',V.me).filter(x=>x.u!==c.u).map(x=>({l:D(x).n,c:x.u,a:go({u:x.u})}));
   if(c.id==='norest') return creOpt(x=>ours(x.own),x=>go({u:x.u}));
@@ -3579,6 +3632,8 @@ function ask(){ const q=V.ask;
   if(q.k==='rope'){ const n=V.players[V.me].readyN; return paper(`<h2>Hold the rope!</h2><p style="margin:0">${q.who.length>1?'These creatures are':'This creature is'} about to die at ${E(dn(q.s))}. Pay to pull ${q.who.length>1?'one of them':'it'} home, fully healed and exhausted. You have ${n} ready ${n===1?'supply':'supplies'}.</p>${tiles(q.who.map(u=>({c:u,l:`Pay ${q.x[u]}: ${named(D(V.cards[u]))[0]} comes home`,s:`Pay ${q.x[u]}`,k:'gold',a:{a:'rope',u}})))}<div class="opts">${btn(q.who.length>1?'Let them die':'Let it die',{a:'rope'})}</div>`) }
   if(q.k==='gang') return paper(`<h2>Press Gang</h2><p style="margin:0">You took the dungeon. You may put one of the fallen into your hall, under your control. It arrives exhausted.</p>${tiles(q.who.map(u=>({c:u,l:`${named(D(V.cards[u]))[0]} serves you`,s:V.cards[u].own===V.me?'Yours':`Fought for ${nm(V.cards[u].own)}`,a:{a:'gang',u}})))}<div class="opts">${btn('Leave them',{a:'gang'})}</div>`);
   if(q.k==='relief') return paper(`<h2>Relief Rower</h2><p style="margin:0">You may return one of these creatures to your hall. It arrives ready, with its gear and wounds.</p>${tiles(q.who.map(u=>({c:u,l:`${named(D(V.cards[u]))[0]} goes home`,s:V.cards[u].dmg?`${V.cards[u].dmg} damage`:'Goes home',a:{a:'relief',u}})))}<div class="opts">${btn('Everybody stays',{a:'relief'})}</div>`);
+  if(q.k==='ride') return paper(`<h2>Tide Horse</h2><p style="margin:0">One exhausted creature from your hall may go to ${E(dn(V.cards[q.u].s))}, too. It stays exhausted.</p>${tiles(q.who.map(u=>({c:u,l:`${named(D(V.cards[u]))[0]} comes along`,s:'Comes along',a:{a:'ride',u}})))}<div class="opts">${btn('Nobody',{a:'ride'})}</div>`);
+  if(q.k==='ebb') return paper(`<h2>${E(CARDS[q.id].n)}</h2><p style="margin:0">The tide rises. ${q.id==='turtle'?'Which creature returns to your hand?':'You may turn one of these cards into an exhausted supply.'}</p>${tiles(q.who.map(u=>({c:u,l:D(V.cards[u]).n,a:{a:'ebb',u}})))}${q.id==='turtle'?'':`<div class="opts">${btn('Leave them there',{a:'ebb'})}</div>`}`);
   if(q.k==='shell') return paper(`<h2>Room in the shell</h2><p style="margin:0">You complete a delve at ${E(dn(q.s))}. The Hermit Giant takes one creature home before the party retires. Who comes along?</p>${tiles(q.who.map(u=>({c:u,l:`${named(D(V.cards[u]))[0]} comes home`,s:'Comes home',a:{a:'shell',u}})))}`);
   if(q.k==='grove') return paper(`<h2>You take ${E(dn(q.s))}</h2><p style="margin:0">Turn it into Everwood Grove? It changes back after the next delve.</p>${tiles([{g:q.s,site:'everwood',l:'Turn it into Everwood Grove',s:'Bring the wood',k:'gold',a:{a:'grove',y:1}},{g:q.s,l:`Keep ${dn(q.s)}`,s:'Leave it',a:{a:'grove',y:0}}])}`);
   if(q.k==='echo'){ const c=V.cards[q.u], n=V.players[V.me].heat||0; return paper(`<h2>The Great Machine</h2><p style="margin:0">Play ${E(D(c).n)} again for free? The machine gets a heat counter. It has ${n} of 3.${n>1?' <b>This one makes it explode: 4 damage to each of your creatures.</b>':''}</p>${tiles([{c:c.u,l:`Play ${D(c).n} again`,s:'Again, for free',a:{x:'way',u:c.u,v:'echo'}}])}<div class="opts">${btn('Not this time',{a:'echo'})}</div>`) }
@@ -3589,7 +3644,7 @@ function ask(){ const q=V.ask;
     const who=R?.s==='Gear'?[...f.c?[V.cards[f.c]]:[],...bearers()].map(c=>({v:c.u,l:named(D(c))[0]})):R?.s==='Outpost'?mySlots().map(s=>({v:s,l:dn(s)})):[], to=who.some(x=>x.v===f.to)?f.to:who[0]?.v, some=f.c||f.r||f.s;
     return paper(`<h2>Grand Finale</h2><p style="margin:0">Choose one creature and one relic to put into play, and one spell for your hand. The rest go under your deck.</p>${tiles(q.top.map(u=>{ const c=V.cards[u], on=f[T[D(c).t]]===u; return {c:u,l:D(c).n,s:on?D(c).t==='Spell'?'Into your hand':'Into play':can(c)?D(c).t:'Not possible',k:on?'gold':'',a:can(c)?{x:'fin',f:T[D(c).t],v:u}:{x:'none'}} }))}
     ${who.length>1?`<b>${R.s==='Gear'?`Who carries ${E(R.n)}?`:`Where do you build ${E(R.n)}?`}</b><div class="opts">${who.map(x=>btn((x.v===to?'✓ ':'')+x.l,{x:'fin',f:'to',v:x.v})).join('')}</div>`:''}<div class="opts">${btn(some?'Take these':'Put them all under your deck',{a:'finale',c:f.c,r:R&&who.length||R?.s==='Blueprint'?f.r:undefined,s:f.s,to},'go')}</div>`) }
-  if(q.k==='grow') return paper(`<h2>Everwood Grove</h2><p style="margin:0">Choose ${q.n>1?'two cards':'one more card'} from your graveyard. ${q.n>1?'They become supplies':'It becomes a supply'}.</p>${tiles(zone('grave',V.me).map(c=>({c:c.u,l:D(c).n,a:{a:'grow',u:c.u}})))}`);
+  if(q.k==='grow') return paper(`<h2>${E(DUNGEONS[q.site||'everwood'].n)}</h2><p style="margin:0">Choose ${q.n>1?'two cards':q.site==='sunken'?'a card':'one more card'} from your graveyard. ${q.n>1?'They become supplies':'It becomes a supply'}.</p>${tiles(zone('grave',V.me).map(c=>({c:c.u,l:D(c).n,a:{a:'grow',u:c.u}})))}`);
   if(V.ask.k==='save') return paper(`<h2>Who returns?</h2><p style="margin:0">You complete a delve at ${E(dn(V.ask.s))}. ${V.ask.beds>1?`${V.ask.beds} creatures return`:'One creature returns'} to your hall as ${V.ask.beds>1?'they are':'it is'}, with gear, fused cards and wounds. The others retire.${V.ask.beds>1?' Choose the first.':''}</p>${tiles(party(V.ask.s,V.me).filter(c=>!V.ask.keep.includes(c.u)).map(c=>({c:c.u,l:`${named(D(c))[0]} returns`,s:on(c.u).length?`With ${on(c.u).map(x=>D(x).n).join(', ')}`:'',a:{a:'save',u:c.u}})))}`);
   if(q.k==='back') return paper(`<h2>Pay 1 to return?</h2><p style="margin:0">You complete a delve at ${E(dn(q.s))}. A creature with Return 1 can go to your hall exhausted, with its gear, fused cards and wounds, instead of retiring. You have ${V.players[V.me].readyN} ready ${V.players[V.me].readyN===1?'supply':'supplies'}.</p>${tiles(q.who.map(u=>({c:u,l:`Pay 1: ${named(D(V.cards[u]))[0]} returns`,s:`Pay 1, with ${on(u).map(x=>D(x).n).join(', ')}`,a:{a:'back',u}})))}<div class="opts">${btn(q.who.length>1?'Let them retire':'Let it retire',{a:'back'})}</div>`);
   return paper(`<h2>Pay ${V.ask.n}?</h2><p style="margin:0">${E(V.ask.src||'Empty Hands')} cancels ${E(V.ask.label)} unless you pay ${V.ask.n}.</p><div class="opts">${btn(`Pay ${V.ask.n}`,{a:'askpay',y:1},'go')}${btn('Let it be cancelled',{a:'askpay',y:0})}</div>`) }
@@ -3819,11 +3874,14 @@ function local(a){ const c=V?.cards[a.u]; fail='';
       if(c.id==='cutloose'&&!a.done){ if(V.warded) return say('A rival’s creature with Ward stops this.'); const most=V.sea==='high'?3:2, dig=a.dig||[], l=zone('grave',V.me).filter(x=>cre(x)&&D(x).c<=2&&!dig.includes(x.u));
         if(!l.length&&!dig.length) return say('No creature that costs 2 or less is in your graveyard.');
         if(l.length&&dig.length<most) return choose(`Who returns? ${dig.length+1} of ${most}`,[...l.map(x=>({l:D(x).n,c:x.u,a:{...a,dig:[...dig,x.u]}})),...dig.length?[{l:'That is enough',a:{...a,done:1}}]:[]]) }
+      if(c.id==='springtide'&&!a.done){ if(V.warded) return say('A rival’s creature with Ward stops this.'); const dig=a.dig||[], l=zone('grave',V.me).filter(x=>cre(x)&&x.retired===V.turnNo&&!dig.includes(x.u));
+        if(!l.length&&!dig.length) return say('None of your creatures retired this turn.');
+        if(l.length&&dig.length<2) return choose(`Who returns? ${dig.length+1} of 2`,[...l.map(x=>({l:D(x).n,c:x.u,a:{...a,dig:[...dig,x.u]}})),...dig.length?[{l:'That is enough',a:{...a,done:1}}]:[]]) }
       if(['gardener','seakeeps'].includes(c.id)&&!a.done){ const dig=a.dig||[], from=dig.length&&V.cards[dig[0]].own, l=zone('grave').filter(x=>!x.hid&&x.u!==c.u&&!dig.includes(x.u)&&(!dig.length||x.own===from)).sort((x,y)=>(x.own===V.me)-(y.own===V.me));
         if(l.length&&dig.length<3) return choose(`Put which card under its deck? ${dig.length+1} of 3`,[...l.map(x=>({...whose(x),a:{...a,dig:[...dig,x.u]}})),{l:dig.length?'That is enough':'No card',a:{...a,done:1}}]) }
       const more={...(n&&{eat:got}),...(a.u2&&{u:a.u2}),...(a.dig&&{dig:a.dig}),...(a.hit&&{t:a.hit})};
       let w=ways(c,a.v); if(c.id==='everyship') w=w.filter(o=>party(o.g,V.me).length+a.dig.length<=5); if(a.to){ const f=w.filter(o=>aim(c,o.a)===a.to); if(f.length) w=f }
-      choose(TITLE[c.id]||D(c).n,w.map(o=>n||a.u2||a.dig||a.hit?{...o,a:{...o.a,d:{...o.a.d,...more}}}:o),V.warded&&['spring','compost'].includes(c.id)?'A rival’s creature with Ward stops this.':'There is no target for it right now.')},
+      choose(TITLE[c.id]||D(c).n,w.map(o=>n||a.u2||a.dig||a.hit?{...o,a:{...o.a,d:{...o.a.d,...more}}}:o),V.warded&&['spring','compost','washed'].includes(c.id)?'A rival’s creature with Ward stops this.':'There is no target for it right now.')},
     move(){const x=V.cards[a.w]; choose(`Move ${named(D(x))[0]} to`,sites(x).map(s=>({l:`${dn(s)}${V.slots[s].holder==null?', empty':pal(V.slots[s].holder,x.own)?', joins the party':`, fights ${nm(V.slots[s].holder)}`}`,g:s,s:V.slots[s].holder==null?'Empty':pal(V.slots[s].holder,x.own)?'Joins the party':`Fights ${nm(V.slots[s].holder)}`,a:{a:a.v,u:a.u,d:{u:a.w,s}}})))},
     feed(){choose('Use up how many supplies?',zone('sup',V.me).map((_,i)=>({l:`${i+1} for +${2*i+2}/+${2*i+2}`,a:{a:a.v,u:a.u,d:{u:a.w,n:i+1}}})))},
     lend(){choose('Who gets +3/+0?',creOpt(x=>ours(x.own),x=>({a:a.v,u:a.u,d:{u:a.w,t:x.u}})))},
@@ -3964,7 +4022,7 @@ const Arena=(()=>{ const WHO=['Attacker','Defender'], LINE={f:'Front',b:'Back'},
       ${n.on.length?row(n.on.map((id,k)=>b(`Remove ${nick(id)}`,{f:'off',p,i,j:k},'sm'))):''}
       <div class="opts">${b('Add gear',{f:'more',p,i,w:'gear'})}${b('Fuse a creature under it',{f:'more',p,i,w:'fuse'})}${b('Read the card',{f:'read',p,i})}${b('Take it out',{f:'out',p,i},'hot')}</div>${close}`}`)) }
   function random(){ const rnd=l=>l[Math.random()*l.length|0], all=Object.keys(CARDS).filter(isC), gear=Object.keys(CARDS).filter(isG);
-    X.site=rnd(Object.keys(DUNGEONS)); X.posts=[]; X.sides=[0,1].map(()=>{ let left=13; const units=[]; while(units.length<5){ const l=all.filter(id=>CARDS[id].c<=left); if(!l.length) break; const id=rnd(l); units.push(unit(id,CARDS[id].k.includes('Ranged')?'b':'f')); left-=CARDS[id].c } if(Math.random()<.5) rnd(units).on.push(rnd(gear)); return {gm:'',units} }); X=clean(X) }
+    X.site=rnd(BRINGABLE); X.posts=[]; X.sides=[0,1].map(()=>{ let left=13; const units=[]; while(units.length<5){ const l=all.filter(id=>CARDS[id].c<=left); if(!l.length) break; const id=rnd(l); units.push(unit(id,CARDS[id].k.includes('Ranged')?'b':'f')); left-=CARDS[id].c } if(Math.random()<.5) rnd(units).on.push(rnd(gear)); return {gm:'',units} }); X=clean(X) }
   const F={ open(a){ S={k:'sim',p:a.p,i:a.i} }, read(a){ S={k:'sim',p:a.p,i:a.i,m:'read'} }, add(a){ find=''; S={k:'sim',m:'pick',w:'add',p:a.p,l:a.l} }, more(a){ find=''; S={k:'sim',m:'pick',w:a.w,p:a.p,i:a.i} },
     put(a){ const s=X.sides[a.p]; if(a.w==='add'){ S=was; if(s.units.length>=5||!isU(a.id)) return; change(()=>{ if(isGM(a.id)){ s.units=s.units.filter(n=>!isGM(n.id)); s.gm=a.id } s.units.push(unit(a.id,a.l)) }) }
       else{ change(()=>{ s.units[a.i].on.push(a.id); if(a.w==='fuse'&&!s.gm) s.gm='corvane' }); F.open(a) } },
