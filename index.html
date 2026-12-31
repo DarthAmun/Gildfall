@@ -1956,7 +1956,7 @@ if (typeof module !== 'undefined') module.exports = Bot;
    It reads CARDS, DECKS and DUNGEONS, so new cards, decks and dungeons are in the packs and in the deck builder by themselves.
    Everything is kept in this browser under gf-guild. Change the numbers of the game loop here. */
 const Guild = (() => {
-  const SIZE=60, MAX=3, SITES=3;   // a deck: cards, copies of one card, dungeons. Every deck also has a guildhall
+  const SIZE=60, MAX=4, SITES=3;   // a deck: cards, copies of one card, dungeons. Every deck also has a guildhall
   const ALLIES=0;                  // cards from outside the guildmaster's principles, never from their opposites. 0 = none, Amon's choice
   const OPPOSITE={Loyalty:'Dominion',Wisdom:'Deceit',Inspiration:'Obsession',Renewal:'Decay'}; Object.entries(OPPOSITE).forEach(([a,b])=>OPPOSITE[b]=a);
   const WIN={easy:60,medium:100,hard:150,boss:200}, LOSS=10;   // cores for a win, and for each prestige you had in a defeat (at least one)
@@ -2013,14 +2013,14 @@ const Guild = (() => {
      sure: at the latest in this many packs. A legendary card is LEGEND times as likely to be the special one, guildmasters always have foil and never count */
   const SPECIAL={foil:1/4,full:1/10}, SURE={foil:8,full:20,both:60}, LEGEND=2, LOOKS=['foil','full','both'];
   /* foil and full art belong to single copies. g.looks[id]: how many copies you have of each look, {foil:1,both:2}. g.show[id]: the looks you play with,
-     at most one per copy you can use, best first; your other copies look normal. More than MAX of the same look are never handed out */
-  const copies=(g,id,l)=>g.looks[id]?.[l]||0, gems=(g,id)=>LOOKS.reduce((a,l)=>a+copies(g,id,l),0), plenty=(g,id,l)=>copies(g,id,l)>=MAX, finest=l=>l.sort((a,b)=>LOOKS.indexOf(b)-LOOKS.indexOf(a));
+     at most one per copy you can use, best first; your other copies look normal. More than most(id) of the same look are never handed out */
+  const copies=(g,id,l)=>g.looks[id]?.[l]||0, gems=(g,id)=>LOOKS.reduce((a,l)=>a+copies(g,id,l),0), plenty=(g,id,l)=>copies(g,id,l)>=most(id), finest=l=>l.sort((a,b)=>LOOKS.indexOf(b)-LOOKS.indexOf(a));
   const canLook=id=>own(CARDS,id)&&!isGm(id)&&!!PICS[id];
   const SPARE={Common:5,Uncommon:10,Rare:25,Legendary:60}, KNOWN=200; // cores for a card you can't use a further copy of, and for a guildmaster you already have
   const PRIZES=['easy','medium','hard','boss'];  // the first win against a rival guild on each level and in its boss battle, see pay()
   const house=k=>Object.keys(CAMPS).find(c=>CARDS[c].p===CARDS[k].p)||'mixed'; // whose pack holds this guildmaster's principles
   const own=(o,k)=>Object.hasOwn(o,k), num=(x,m=1e9)=>Number.isFinite(+x)?Math.max(0,Math.min(m,Math.floor(+x))):0, sum=l=>Object.values(l).reduce((a,b)=>a+b,0);
-  const code=gm=>CARDS[gm].p.split(' + '), isGm=id=>CARDS[id]?.t==='Guildmaster', most=id=>isGm(id)?1:MAX;
+  const code=gm=>CARDS[gm].p.split(' + '), isGm=id=>CARDS[id]?.t==='Guildmaster', most=id=>isGm(id)?1:MAX; // most: how many copies of this card a deck can use. Everything asks here, so a lower limit for some cards only needs a change in this place
   /* 1: the card fits the guildmaster's principles, 2: it is an ally, 0: it may not be in the deck */
   const fits=(gm,id)=>{ if(!own(CARDS,id)||isGm(id)) return 0; const p=code(id), c=code(gm); return p.every(x=>c.includes(x))?1:ALLIES&&!p.some(x=>c.includes(OPPOSITE[x]))?2:0 };
   const allies=d=>Object.entries(d.list).reduce((a,[id,n])=>a+(fits(d.gm,id)===2?n:0),0);
@@ -2028,7 +2028,7 @@ const Guild = (() => {
   function wrong(d,g){ const l=[], n=sum(d.list), w=(x,s)=>`${x} ${s}${x===1?'':'s'}`;
     if(n<SIZE) l.push(`${w(SIZE-n,'card')} missing`); if(n>SIZE) l.push(`${w(n-SIZE,'card')} too many`);
     if(allies(d)>ALLIES) l.push(`only ${ALLIES} allies allowed`);
-    for(const [id,k] of Object.entries(d.list)){ if(!fits(d.gm,id)) l.push(`${CARDS[id].n} doesn’t fit ${CARDS[d.gm].n}`); if(k>MAX) l.push(`${CARDS[id].n}: only ${MAX} copies`); if(g&&k>(g.cards[id]||0)) l.push(`you own ${g.cards[id]||0} ${CARDS[id].n}`) }
+    for(const [id,k] of Object.entries(d.list)){ if(!fits(d.gm,id)) l.push(`${CARDS[id].n} doesn’t fit ${CARDS[d.gm].n}`); if(k>most(id)) l.push(`${CARDS[id].n}: only ${most(id)} copies`); if(g&&k>(g.cards[id]||0)) l.push(`you own ${g.cards[id]||0} ${CARDS[id].n}`) }
     if(d.dungeons.length!==SITES) l.push(d.dungeons.length<SITES?`${w(SITES-d.dungeons.length,'dungeon')} missing`:'too many dungeons');
     if(g&&(!g.gms.includes(d.gm)||d.dungeons.some(x=>!g.dungeons.includes(x)))) l.push('you don’t own all of it');
     return l }
@@ -2048,7 +2048,7 @@ const Guild = (() => {
     for(const k of ['Creature','Spell','Relic','ruse','fell','delve','friend','pairs','hard','quest','week','book','tinker']) if(num(x.sum?.[k])) g.sum[k]=num(x.sum[k]);
     for(const [id,n] of Object.entries(x.cards||{})) if(own(CARDS,id)&&!isGm(id)&&num(n,MAX)) g.cards[id]=num(n,MAX);
     for(const id in x.looks||{}) if(own(CARDS,id)&&!isGm(id)){ const v=x.looks[id], l=Array.isArray(v)?Object.fromEntries(v.map(k=>[k,1])):v||{}; if(!g.cards[id]) continue; // a list is from before 2026-12-31, when a look counted for all copies: every find is one copy now
-      for(const k of LOOKS) if(num(l[k],MAX)) (g.looks[id]??={})[k]=num(l[k],MAX); if(!g.looks[id]) continue; g.cards[id]=Math.max(g.cards[id],Math.min(MAX,gems(g,id)));
+      for(const k of LOOKS) if(num(l[k],MAX)) (g.looks[id]??={})[k]=num(l[k],MAX); if(!g.looks[id]) continue; g.cards[id]=Math.max(g.cards[id],Math.min(most(id),gems(g,id)));
       const w=x.show?.[id], on=Array.isArray(w)?w:w?LOOKS.filter(k=>copies(g,id,k)):[]; const s=finest(on.filter((k,i)=>LOOKS.includes(k)&&on.slice(0,i).filter(q=>q===k).length<copies(g,id,k))).slice(0,g.cards[id]); if(s.length) g.show[id]=s }
     for(const k of LOOKS) g.dry[k]=num(x.dry?.[k],SURE[k]-1);
     g.gms=[...new Set([x.start,...arr(x.gms)])].filter(k=>own(DECKS,k)); g.dungeons=[...new Set(arr(x.dungeons))].filter(k=>own(DUNGEONS,k)); g.free=arr(x.free).filter(k=>k==='mixed'||k==='lowtide'||own(DECKS,k)).slice(0,50);
@@ -2059,7 +2059,7 @@ const Guild = (() => {
   function found(k){ const d=DECKS[k]; return clean({v:2,start:k,cards:d.list,dungeons:d.dungeons,decks:[{id:nid(),n:`${CARDS[k].n.split(/,| the/)[0]}’s first guild`,gm:k,hall:d.hall,list:d.list,dungeons:d.dungeons}]}) }
   /* the guild of the test mode: everything there is, again on every visit, so new cards are in it by themselves. Your own test decks stay */
   function rich(x){ const all=Object.keys(CARDS), t=x||{decks:Object.keys(DECKS).map(k=>({id:nid(),n:`${CARDS[k].n.replace(/^Sister /,'').split(/[ ,]/)[0]}, starter list`,gm:k,hall:DECKS[k].hall,list:DECKS[k].list,dungeons:DECKS[k].dungeons}))}; t.decks=[...READY.filter(r=>!(t.decks||[]).some(d=>d.n===r.n&&sum(d.list)===SIZE)).map(r=>({...r,id:nid()})),...(t.decks||[]).filter(d=>!READY.some(r=>r.n===d.n&&sum(d.list)!==SIZE))]
-    return clean({...t,v:x?x.v:2,start:'tove',cores:99999,cards:Object.fromEntries(all.filter(id=>!isGm(id)).map(id=>[id,MAX])),gms:Object.keys(DECKS),dungeons:Object.keys(DUNGEONS),beat:Object.fromEntries(Object.keys(DECKS).map(k=>[k,PRIZES])),camp:Object.fromEntries(Object.keys(CAMPS).map(k=>[k,CAMPS[k].steps.length]))}) }
+    return clean({...t,v:x?x.v:2,start:'tove',cores:99999,cards:Object.fromEntries(all.filter(id=>!isGm(id)).map(id=>[id,most(id)])),gms:Object.keys(DECKS),dungeons:Object.keys(DUNGEONS),beat:Object.fromEntries(Object.keys(DECKS).map(k=>[k,PRIZES])),camp:Object.fromEntries(Object.keys(CAMPS).map(k=>[k,CAMPS[k].steps.length]))}) }
   const has=(g,id)=>isGm(id)?+g.gms.includes(id):g.cards[id]||0;
   /* a special card is never turned into cores: you keep it even when you have all the copies you can use, and play with it instead of a plainer one */
   function wear(g,id,look){ const s=[...g.show[id]||[]]; if(s.length>=has(g,id)){ if(LOOKS.indexOf(s.at(-1))>=LOOKS.indexOf(look)) return; s.pop() } g.show[id]=finest([...s,look]) }
@@ -2068,7 +2068,7 @@ const Guild = (() => {
   function choose(g,id,look){ const s=g.show[id]||[], n=s.filter(k=>k===look).length, rest=s.filter(k=>k!==look); if(!LOOKS.includes(look)||!copies(g,id,look)) return;
     const l=n<Math.min(copies(g,id,look),has(g,id))?finest([...rest.slice(0,has(g,id)-n-1),...Array(n+1).fill(look)]):rest; if(l.length) g.show[id]=l; else delete g.show[id] }
   /* the looks somebody brings to a table */
-  const dress=x=>Object.fromEntries(Object.keys(x&&typeof x==='object'?x:{}).filter(id=>canLook(id)&&Array.isArray(x[id])).map(id=>[id,x[id].filter(k=>LOOKS.includes(k)).slice(0,MAX)]));
+  const dress=x=>Object.fromEntries(Object.keys(x&&typeof x==='object'?x:{}).filter(id=>canLook(id)&&Array.isArray(x[id])).map(id=>[id,x[id].filter(k=>LOOKS.includes(k)).slice(0,most(id))]));
   function gain(g,id,look=''){ const n=has(g,id), x=n<most(id)?{id,n:n+1,first:!n}:look?{id,n,more:1}:{id,n,back:SPARE[CARDS[id].q]};
     if(x.back) g.cores+=x.back; else if(isGm(id)) g.gms.push(id); else g.cards[id]=x.n; if(look){ x.look=look; keepLook(g,id,look) } return x }
   /* kind: 'mixed' or a deck, whose guildmaster's principles the pack holds. A pack prefers cards you can still use a copy of. */
@@ -2086,7 +2086,7 @@ const Guild = (() => {
     for(const k of LOOKS) g.dry[k]=Math.min(SURE[k]-1,g.dry[k]+1); if(!look||!sum) return null; if(sure&&canLook(ids.at(-1))&&!plenty(g,ids.at(-1),look)) return {id:ids.at(-1),look};
     const left=[...ids]; while(left.some(w)){ let r=rnd()*left.reduce((a,id)=>a+w(id),0), old=left.find(id=>(r-=w(id))<0)||left.findLast(w), can=id=>canLook(id)&&!plenty(g,id,look), id=can(old)?old:pick(need(from(CARDS[old].q,ids).of.filter(can)));
       if(id){ ids[ids.indexOf(old)]=id; for(const k of look==='both'?LOOKS:[look]) g.dry[k]=0; return {id,look} } left.splice(left.indexOf(old),1) }
-    return null } // you have three of them all
+    return null } // you have all you can use
   /* the chance of every card to be in the next pack of this kind, exact, for this collection. It goes through all the ways open() and special() can take, so change it together with them.
      Cards that are drawn alike share a class (rarity, still of use, looks they can get); n counts how many of each class are in the pack */
   function odds(g,kind){ const cls=[], at={};
@@ -2127,7 +2127,7 @@ const Guild = (() => {
   function collect(g,k){ if(!own(AIMS,k)||!reached(g).includes(k)) return null; const [w,x]=AIMS[k].pay; g.done.push(k); if(w==='cores') g.cores+=x; else if(w==='pack') g.free.push(x); else g.gild.push(x); return AIMS[k].pay }
   /* a special card of your choice: gildable lists the cards that can take this look, gild gives it to one of your normal copies, or as one more copy if none is normal */
   const gildable=(g,look)=>Object.keys(g.cards).filter(id=>canLook(id)&&!plenty(g,id,look));
-  function gild(g,id){ const look=g.gild[0]; if(!look) return null; if(!gildable(g,look).length){ g.gild.shift(); g.cores+=KNOWN; return {back:KNOWN} } if(!gildable(g,look).includes(id)) return null; g.gild.shift(); if(gems(g,id)>=g.cards[id]) g.cards[id]=Math.min(MAX,g.cards[id]+1); keepLook(g,id,look); return {id,look} }
+  function gild(g,id){ const look=g.gild[0]; if(!look) return null; if(!gildable(g,look).length){ g.gild.shift(); g.cores+=KNOWN; return {back:KNOWN} } if(!gildable(g,look).includes(id)) return null; g.gild.shift(); if(gems(g,id)>=g.cards[id]) g.cards[id]=Math.max(g.cards[id],Math.min(most(id),g.cards[id]+1)); keepLook(g,id,look); return {id,look} }
   function pay(g,{key,won,prestige,rival,level,camp,week}){ // camp: {k,i}, the campaign and step this match was. week: a weekly challenge, which has prizes of its own
     if(g.paid===key) return null; g.paid=key; g[won?'won':'lost']++;
     const r={won,cores:won?WIN[level]:LOSS*Math.max(1,prestige),gifts:[]}; g.cores+=r.cores;
@@ -2146,7 +2146,7 @@ const Guild = (() => {
     return r }
   /* fills a deck up with cards you own: the guildmaster's own principles first */
   function fill(g,d){ const mix=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-    for(const f of [1,2]) for(let k=0;k<MAX;k++) for(const id of mix(Object.keys(g.cards))) if(fits(d.gm,id)===f&&sum(d.list)<SIZE&&(d.list[id]||0)<Math.min(MAX,g.cards[id])&&(f===1||allies(d)<ALLIES)) d.list[id]=(d.list[id]||0)+1;
+    for(const f of [1,2]) for(let k=0;k<MAX;k++) for(const id of mix(Object.keys(g.cards))) if(fits(d.gm,id)===f&&sum(d.list)<SIZE&&(d.list[id]||0)<Math.min(most(id),g.cards[id])&&(f===1||allies(d)<ALLIES)) d.list[id]=(d.list[id]||0)+1;
     for(const s of [...DECKS[d.gm].dungeons,...g.dungeons]) if(d.dungeons.length<SITES&&g.dungeons.includes(s)&&!d.dungeons.includes(s)) d.dungeons.push(s) }
   const dares=(g,k)=>!!g.beat[k]?.includes('boss'); // a boss you have beaten in the campaign fights you again at any time
   return {QUESTS,AIMS,OPEN,WEEKWINS,WEEKPAY,today,weekNo,week,fresh,canSwap,swap,questText,reached,count,collect,gildable,gild,dares,house,SIZE,MAX,SITES,ALLIES,WIN,LOSS,PRICE,PRIZES,SLOTS,SPECIAL,SURE,LEGEND,SPARE,LOOKS,copies,gems,choose,dress,canLook,OPPOSITE,code,fits,allies,wrong,tidy,guest,clean,found,rich,has,most,inPack,open,odds,price,buy,pay,fill,nid,sum};
@@ -3085,7 +3085,7 @@ function goals(){ const got=Guild.reached(g), l=Object.keys(Guild.AIMS), on=k=>{
   <section><h2 class="pl">Achievements <small>${g.done.length} of ${l.length}</small></h2><ul class="aims two">${[...got,...open,...l.filter(k=>g.done.includes(k))].map(aim).join('')}</ul></section>` }
 /* choose the card that gets a special look */
 function gilding(){ const look=g.gild[0], l=Guild.gildable(g,look).filter(id=>!sift||paths(id).includes(sift)).sort(byCost), none=!Guild.gildable(g,look).length;
-  return `<main class="book"><header>${btn('Back',{x:'go2',h:'#my-guild/goals'},'sm')}<h1>Choose a card</h1></header><p>One copy of the card you choose gets <b>${LOOKED[look]}</b>. If you have no normal copy left, you get one more. It is only a different look.</p>${none?`<p>You already have three of every card with it.</p><div>${btn(`Take cores instead`,{x:'gild'},'go')}</div>`:`${sieve(sift,'sift')}${l.length?`<div class="gal">${l.map(id=>`<div>${plain(`aria-label="${E(CARDS[id].n)}">`,{x:'gildask',id})}${still(bare(id))}</button></div>`).join('')}</div>`:'<p class="soft">None of your cards of this principle can take it.</p>'}`}</main>` }
+  return `<main class="book"><header>${btn('Back',{x:'go2',h:'#my-guild/goals'},'sm')}<h1>Choose a card</h1></header><p>One copy of the card you choose gets <b>${LOOKED[look]}</b>. If you have no normal copy left, you get one more. It is only a different look.</p>${none?`<p>You already have as many of them as you can use.</p><div>${btn(`Take cores instead`,{x:'gild'},'go')}</div>`:`${sieve(sift,'sift')}${l.length?`<div class="gal">${l.map(id=>`<div>${plain(`aria-label="${E(CARDS[id].n)}">`,{x:'gildask',id})}${still(bare(id))}</button></div>`).join('')}</div>`:'<p class="soft">None of your cards of this principle can take it.</p>'}`}</main>` }
 const SEAPACK=`<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><defs><linearGradient id="lt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1c33"/><stop offset=".55" stop-color="#1c5470"/><stop offset="1" stop-color="#e2b36a"/></linearGradient></defs><rect width="120" height="160" fill="url(#lt1)"/><circle cx="82" cy="40" r="20" fill="#fdf3cf"/><circle cx="82" cy="40" r="29" fill="#fdf3cf" opacity=".16"/><circle cx="28" cy="24" r="7" fill="#d9e8ee" opacity=".7"/><path d="M0 104Q20 92 44 100T88 98T120 102V160H0Z" fill="#15586b" opacity=".85"/><g transform="translate(24 34) scale(.72)"><path d="M50 4A8 8 0 0 1 57 15C72 19 78 32 78 46V92H22V46C22 32 28 19 43 15A8 8 0 0 1 50 4Z" fill="#f0c56a" stroke="#4a2c0c" stroke-width="2.5"/><path d="M34 34C35 27 39 23 45 21M30 62H70M28 70H72" fill="none" stroke="#fff0c0" stroke-width="3" stroke-linecap="round" opacity=".75"/></g><path d="M0 128Q24 116 52 126T120 122V160H0Z" fill="#0e3d50" opacity=".93"/><path d="M0 144Q30 134 62 142T120 138V160H0Z" fill="#d9a55c"/></svg>`;
 const KINDS=()=>['lowtide','mixed',...Object.keys(CAMPS)], packName=k=>k==='lowtide'?'Lowtide pack':k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
 const packLook=k=>k==='lowtide'?'--pc:#1f6f86;--pd:#0a2433;--pl:#bfe9ef':k==='mixed'?'--pc:#b3541e;--pd:#3a1408;--pl:#ffd9a3':col({id:k});
@@ -3105,9 +3105,9 @@ function inside(k){ const g=buyer(), o=Guild.odds(g,k), all=Object.keys(o), gm=i
   ${k==='mixed'?sieve(sift,'sift'):''}
   ${part('Guildmasters',gm)}${['Legendary','Rare','Uncommon','Common'].map(q=>part(q,id=>!gm(id)&&CARDS[id].q===q)).join('')}</main>` }
 function shop(){ const g=buyer(), pc=x=>Math.round(x*100), last=Guild.SLOTS.at(-1);
-  return `${packG?tester():''}<p>Five cards in every pack: three common, one uncommon, and one that is at least uncommon. A pack prefers cards you don’t have ${Guild.MAX} copies of yet. If there are none left, you get cores instead.</p>
+  return `${packG?tester():''}<p>Five cards in every pack: three common, one uncommon, and one that is at least uncommon. A pack prefers cards you can still use a copy of. If there are none left, you get cores instead.</p>
   <div class="tiles five">${KINDS().map(k=>`<div class="deck" style="${packLook(k)}">${foil(k)}<b class="f">${E(packName(k))}</b><span class="soft">${k==='lowtide'?'The second set. More cards join as they are built':k==='mixed'?'Cards of all eight principles':`Only ${CARDS[k].p.replace('+','and')}`}</span>${buyRow(k,btn('What’s inside',{x:'go2',h:'#my-guild/pack-'+k},'','aria-label="What’s inside '+E(packName(k))+'"'))}</div>`).join('')}</div>
-  <p class="soft">The last card is rare in ${pc(last.Rare)} and legendary in ${pc(last.Legendary)} of 100 packs. Cores only come from playing. They are not for sale.</p><div class="paper odds"><h2>Special cards</h2><p>One of the five cards can be special. It is only a different look, and it comes last. It counts for this one copy, and you always keep it, even as a fourth copy.</p><ul>${Guild.LOOKS.map(k=>{ const n=Guild.SURE[k]-g.dry[k], one=k==='both'?1/(Guild.SPECIAL.foil*Guild.SPECIAL.full):1/Guild.SPECIAL[k]; return `<li><b>${LOOK[k]}</b><span>by luck 1 in ${Math.round(one)} packs</span><span>${n<2?'<b>for sure in your next pack</b>':`at the latest in ${n} packs`}</span></li>` }).join('')}</ul><p>If the pack holds a legendary card, that one is ${Guild.LEGEND===2?'twice':Guild.LEGEND+' times'} as likely to be special. Guildmasters always have foil.</p><h2>Extra copies</h2><p>A deck uses up to ${Guild.MAX} copies of a card. Every further normal copy turns into cores:</p><ul>${Object.entries(Guild.SPARE).map(([q,n])=>`<li><b>${q}</b><span>${cores(n)}</span></li>`).join('')}</ul></div>` }
+  <p class="soft">The last card is rare in ${pc(last.Rare)} and legendary in ${pc(last.Legendary)} of 100 packs. Cores only come from playing. They are not for sale.</p><div class="paper odds"><h2>Special cards</h2><p>One of the five cards can be special. It is only a different look, and it comes last. It counts for this one copy, and you always keep it, even when you have all the normal copies you can use.</p><ul>${Guild.LOOKS.map(k=>{ const n=Guild.SURE[k]-g.dry[k], one=k==='both'?1/(Guild.SPECIAL.foil*Guild.SPECIAL.full):1/Guild.SPECIAL[k]; return `<li><b>${LOOK[k]}</b><span>by luck 1 in ${Math.round(one)} packs</span><span>${n<2?'<b>for sure in your next pack</b>':`at the latest in ${n} packs`}</span></li>` }).join('')}</ul><p>If the pack holds a legendary card, that one is ${Guild.LEGEND===2?'twice':Guild.LEGEND+' times'} as likely to be special. Guildmasters always have foil.</p><h2>Extra copies</h2><p>A deck uses up to ${Guild.MAX} copies of a card. Every further normal copy turns into cores:</p><ul>${Object.entries(Guild.SPARE).map(([q,n])=>`<li><b>${q}</b><span>${cores(n)}</span></li>`).join('')}</ul></div>` }
 
 /* menus of the guild pages */
 const HALL={
@@ -3144,7 +3144,7 @@ function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h
     copydeck(){ const x=mydeck(a.id); g.decks.push({...JSON.parse(JSON.stringify(x)),id:Guild.nid(),n:(x.n+' copy').slice(0,28)}); save() },
     dropdeck(){ if(!a.yes){ S={k:'drop',id:a.id}; return render() } g.decks=g.decks.filter(x=>x.id!==a.id); if(g.cur===a.id) g.cur=playable()[0]?.id||''; save() },
     rename(){ if(!a.yes){ S={k:'rename'}; render(); return document.getElementById('dn')?.select() } d.n=document.getElementById('dn').value.replace(/\s+/g,' ').trim().slice(0,28)||d.n; save() },
-    put(){ const k=d.list[a.id]||0; if(a.n>0){ if(Guild.sum(d.list)>=Guild.SIZE) return say(`The deck is full with ${Guild.SIZE} cards. Take one out first.`); if(Guild.fits(d.gm,a.id)===2&&Guild.allies(d)>=Guild.ALLIES) return say(`A deck has room for ${Guild.ALLIES} allies.`); if(k>=Math.min(Guild.MAX,g.cards[a.id]||0)) return }
+    put(){ const k=d.list[a.id]||0; if(a.n>0){ if(Guild.sum(d.list)>=Guild.SIZE) return say(`The deck is full with ${Guild.SIZE} cards. Take one out first.`); if(Guild.fits(d.gm,a.id)===2&&Guild.allies(d)>=Guild.ALLIES) return say(`A deck has room for ${Guild.ALLIES} allies.`); if(k>=Math.min(Guild.most(a.id),g.cards[a.id]||0)) return }
       const n=k+a.n; if(n>0) d.list[a.id]=n; else delete d.list[a.id]; save() },
     bring(){ if(d.dungeons.includes(a.id)) d.dungeons=d.dungeons.filter(x=>x!==a.id); else if(d.dungeons.length>=Guild.SITES) return say(`You bring ${Guild.SITES} dungeons. Take one out first.`); else d.dungeons.push(a.id); save() },
     fill(){ Guild.fill(g,d); if(Guild.sum(d.list)<Guild.SIZE) say('You don’t own enough fitting cards yet.'); save() }, empty(){ d.list={}; save() },
@@ -3239,7 +3239,7 @@ function beams(cv,hue,turn){ const c=cv.getContext('2d'), calm=matchMedia('(pref
   draw(performance.now()) }
 let unshow=null; // closes the show
 function unpack(kind,got){ unshow?.(); const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, q=x=>CARDS[x.id].q, rk=x=>x.look?'Legendary':q(x), glow=x=>x.look?SHINE[x.look]:GLOW[q(x)], own=x=>({...bare(x.id),look:x.look||''}), best=RANKS[Math.max(...got.map(x=>RANKS.indexOf(rk(x))))], el=document.createElement('div'), wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
-  const flap=foil(kind), note=x=>x.back?`Extra copy: ${cores('+'+x.back)}`:x.more?'Extra copy, kept':x.first?'<b class="nw">New!</b>':CARDS[x.id].t==='Guildmaster'?'':`${x.n} of ${Guild.MAX}`;
+  const flap=foil(kind), note=x=>x.back?`Extra copy: ${cores('+'+x.back)}`:x.more?'Extra copy, kept':x.first?'<b class="nw">New!</b>':CARDS[x.id].t==='Guildmaster'?'':`${x.n} of ${Guild.most(x.id)}`;
   el.className='show'; el.style.cssText=packLook(kind)+`;--hue:${GLOW[best]}`; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',packName(kind));
   el.innerHTML=`<canvas class="rays"></canvas><canvas class="spk"></canvas><div class="topr"><button class="btn sm" data-s="mute" aria-pressed="${!Sound.off}"></button><button class="btn sm" data-s="shut">Close</button></div>
   <button class="pack" data-s="tear" aria-label="Tear open ${E(packName(kind))}"><span class="half a">${flap}</span><span class="half b">${flap}</span><i class="seam"></i><i class="gloss"></i></button><p class="hint f">Tap to tear it open</p>
