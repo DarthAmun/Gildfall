@@ -845,6 +845,7 @@ const Engine = (() => {
       const ids=[]; for(const [id,n] of Object.entries(dk.list)) for(let i=0;i<n;i++) ids.push(id); if(wet(ids)) st.tide=true;
       st.players[p].mix=ids.reduce((a,id)=>({...a,[CARDS[id].t]:(a[CARDS[id].t]||0)+1}),{});
       shuffle(ids).forEach(id=>add(st,id,p,'deck')); if(st.odd==='heirlooms'){ const id=HEIRS[Math.random()*HEIRS.length|0]; add(st,id,p,'bp'); say(st,`${pl.name} starts with ${CARDS[id].n}.`) }
+      for(const id in pl.looks||{}) shuffle(zone(st,'deck',p).filter(c=>c.id===id)).forEach((c,i)=>{ if(pl.looks[id][i]) c.look=pl.looks[id][i] }); // foil and full art, copy by copy
       for(const id of pl.edge||[]) if(Object.hasOwn(CARDS,id)) add(st,id,p,'hall');
       add(st,dk.gm,p,'guild'); const mine=shuffle([...dk.dungeons]); st.slots.push({id:mine[0],by:p,holder:null}); // one of the three, drawn blind
     });
@@ -1654,6 +1655,7 @@ const Engine = (() => {
       const see=pal(st,c.own,p)||c.seen?.includes(p)||!['hand','sup','pro'].includes(c.z)&&!(c.z==='grave'&&veiled(st,p,c));
       if(!see&&c.z==='hand') continue;
       v.cards[c.u]=see?{...c}:{u:c.u,own:c.own,p:c.p,z:c.z,o:c.o,ex:c.ex,seed:c.seed,hid:1};
+      if((c.org??c.own)!==p) delete v.cards[c.u].look; // only you see your foil and full art
       if(c.real&&!pal(st,c.org??c.own,p)) delete v.cards[c.u].real;
       if(see&&isCre(c)) v.cards[c.u].e=eff(st,c); if(see&&c.own===p&&(['hand','guild'].includes(c.z)||c===owl)) v.cards[c.u].cost=cost(st,p,c);
       if(see&&c.own===p&&isCre(c)&&v.cards[c.u].cost!=null&&c.z!=='pro'){ const near=st.slots.map((x,s)=>x?flagged(st,p,c,s):0); if(near.some(Boolean)) v.cards[c.u].near=near.map(n=>Math.max(0,v.cards[c.u].cost-n)) }
@@ -1993,7 +1995,7 @@ const Guild = (() => {
     masters:{n:'Many Masters',t:'Win a match with every guildmaster',pay:['gild','full'],at:g=>[g.led.length,Object.keys(DECKS).length]},
     house:{n:'Full House',t:'Find every card of one principle',pay:['gild','foil'],at:g=>[...new Set(Object.values(CARDS).map(d=>d.p))].map(p=>{ const l=pathCards(p); return [l.filter(id=>g.cards[id]).length,l.length] }).filter(x=>x[1]).sort((a,b)=>b[0]/b[1]-a[0]/a[1])[0]},
     all:{n:'Nothing Left to Find',t:'Find every card and every guildmaster',pay:['gild','both'],at:g=>[Object.keys(CARDS).filter(id=>has(g,id)).length,Object.keys(CARDS).length]},
-    glitter:{n:'All That Glitters',t:'Own 10 special cards',pay:['pack','mixed'],at:g=>[Object.keys(g.looks).length,10]},
+    glitter:{n:'All That Glitters',t:'Own 10 special cards',pay:['pack','mixed'],at:g=>[Object.keys(g.looks).reduce((a,id)=>a+gems(g,id),0),10]},
     book:{n:'Bookworm',t:'Win with a deck that has more spells than creatures',pay:['pack','mixed'],at:sums('book',1)},
     tinker:{n:'Tinkerer',t:'Win with a deck that has more relics than spells',pay:['pack','mixed'],at:sums('tinker',1)},
     spells:{n:'Ink on Every Finger',t:'Play 200 spells',pay:['cores',300],at:sums('Spell',200)},
@@ -2010,7 +2012,10 @@ const Guild = (() => {
   /* special cards. A pack holds a card with foil this often, and one in full art this often; both can fall on the same card. They are only looks.
      sure: at the latest in this many packs. A legendary card is LEGEND times as likely to be the special one, guildmasters always have foil and never count */
   const SPECIAL={foil:1/4,full:1/10}, SURE={foil:8,full:20,both:60}, LEGEND=2, LOOKS=['foil','full','both'];
-  const hasLook=(g,id,l)=>!!g.looks[id]&&(g.looks[id].includes(l)||l!=='both'&&g.looks[id].includes('both')), canLook=id=>own(CARDS,id)&&!isGm(id)&&!!PICS[id];
+  /* foil and full art belong to single copies. g.looks[id]: how many copies you have of each look, {foil:1,both:2}. g.show[id]: the looks you play with,
+     at most one per copy you can use, best first; your other copies look normal. More than MAX of the same look are never handed out */
+  const copies=(g,id,l)=>g.looks[id]?.[l]||0, gems=(g,id)=>LOOKS.reduce((a,l)=>a+copies(g,id,l),0), plenty=(g,id,l)=>copies(g,id,l)>=MAX, finest=l=>l.sort((a,b)=>LOOKS.indexOf(b)-LOOKS.indexOf(a));
+  const canLook=id=>own(CARDS,id)&&!isGm(id)&&!!PICS[id];
   const SPARE={Common:5,Uncommon:10,Rare:25,Legendary:60}, KNOWN=200; // cores for a card you can't use a further copy of, and for a guildmaster you already have
   const PRIZES=['easy','medium','hard','boss'];  // the first win against a rival guild on each level and in its boss battle, see pay()
   const house=k=>Object.keys(CAMPS).find(c=>CARDS[c].p===CARDS[k].p)||'mixed'; // whose pack holds this guildmaster's principles
@@ -2042,8 +2047,9 @@ const Guild = (() => {
     g.quests=arr(x.quests).filter(q=>q&&own(QUESTS,q.k)&&(q.k!=='path'||own(OPPOSITE,q.p))).slice(0,OPEN).map(q=>({k:q.k,n:num(q.n),...(q.k==='path'&&{p:q.p})})); g.done=Object.keys(AIMS).filter(k=>arr(x.done).includes(k)); g.gild=arr(x.gild).filter(l=>LOOKS.includes(l)).slice(0,50); g.led=Object.keys(DECKS).filter(k=>arr(x.led).includes(k));
     for(const k of ['Creature','Spell','Relic','ruse','fell','delve','friend','pairs','hard','quest','week','book','tinker']) if(num(x.sum?.[k])) g.sum[k]=num(x.sum[k]);
     for(const [id,n] of Object.entries(x.cards||{})) if(own(CARDS,id)&&!isGm(id)&&num(n,MAX)) g.cards[id]=num(n,MAX);
-    for(const id in x.looks||{}) if(own(CARDS,id)&&!isGm(id)){ const l=LOOKS.filter(k=>arr(x.looks[id]).includes(k)); if(l.length&&g.cards[id]) g.looks[id]=l }
-    for(const id in x.show||{}) if(LOOKS.includes(x.show[id])&&hasLook(g,id,x.show[id])) g.show[id]=x.show[id];
+    for(const id in x.looks||{}) if(own(CARDS,id)&&!isGm(id)){ const v=x.looks[id], l=Array.isArray(v)?Object.fromEntries(v.map(k=>[k,1])):v||{}; if(!g.cards[id]) continue; // a list is from before 2026-12-31, when a look counted for all copies: every find is one copy now
+      for(const k of LOOKS) if(num(l[k],MAX)) (g.looks[id]??={})[k]=num(l[k],MAX); if(!g.looks[id]) continue; g.cards[id]=Math.max(g.cards[id],Math.min(MAX,gems(g,id)));
+      const w=x.show?.[id], on=Array.isArray(w)?w:w?LOOKS.filter(k=>copies(g,id,k)):[]; const s=finest(on.filter((k,i)=>LOOKS.includes(k)&&on.slice(0,i).filter(q=>q===k).length<copies(g,id,k))).slice(0,g.cards[id]); if(s.length) g.show[id]=s }
     for(const k of LOOKS) g.dry[k]=num(x.dry?.[k],SURE[k]-1);
     g.gms=[...new Set([x.start,...arr(x.gms)])].filter(k=>own(DECKS,k)); g.dungeons=[...new Set(arr(x.dungeons))].filter(k=>own(DUNGEONS,k)); g.free=arr(x.free).filter(k=>k==='mixed'||k==='lowtide'||own(DECKS,k)).slice(0,50);
     for(const k in x.beat||{}) if(own(DECKS,k)) g.beat[k]=PRIZES.filter(l=>arr(x.beat[k]).includes(l));
@@ -2055,9 +2061,16 @@ const Guild = (() => {
   function rich(x){ const all=Object.keys(CARDS), t=x||{decks:Object.keys(DECKS).map(k=>({id:nid(),n:`${CARDS[k].n.replace(/^Sister /,'').split(/[ ,]/)[0]}, starter list`,gm:k,hall:DECKS[k].hall,list:DECKS[k].list,dungeons:DECKS[k].dungeons}))}; t.decks=[...READY.filter(r=>!(t.decks||[]).some(d=>d.n===r.n&&sum(d.list)===SIZE)).map(r=>({...r,id:nid()})),...(t.decks||[]).filter(d=>!READY.some(r=>r.n===d.n&&sum(d.list)!==SIZE))]
     return clean({...t,v:x?x.v:2,start:'tove',cores:99999,cards:Object.fromEntries(all.filter(id=>!isGm(id)).map(id=>[id,MAX])),gms:Object.keys(DECKS),dungeons:Object.keys(DUNGEONS),beat:Object.fromEntries(Object.keys(DECKS).map(k=>[k,PRIZES])),camp:Object.fromEntries(Object.keys(CAMPS).map(k=>[k,CAMPS[k].steps.length]))}) }
   const has=(g,id)=>isGm(id)?+g.gms.includes(id):g.cards[id]||0;
-  /* a special card is never turned into cores: you keep its look, for all your copies of the card, and it is the one you play with until you choose another */
-  function gain(g,id,look=''){ const n=has(g,id), x=n<most(id)?{id,n:n+1,first:!n}:look?{id,n}:{id,n,back:SPARE[CARDS[id].q]};
-    if(x.back) g.cores+=x.back; else if(isGm(id)) g.gms.push(id); else g.cards[id]=x.n; if(look){ x.look=look; g.looks[id]=LOOKS.filter(k=>k===look||g.looks[id]?.includes(k)); g.show[id]=look } return x }
+  /* a special card is never turned into cores: you keep it even when you have all the copies you can use, and play with it instead of a plainer one */
+  function wear(g,id,look){ const s=[...g.show[id]||[]]; if(s.length>=has(g,id)){ if(LOOKS.indexOf(s.at(-1))>=LOOKS.indexOf(look)) return; s.pop() } g.show[id]=finest([...s,look]) }
+  function keepLook(g,id,look){ (g.looks[id]??={})[look]=copies(g,id,look)+1; wear(g,id,look) }
+  /* one more copy with this look in your decks, or none of them after the last one */
+  function choose(g,id,look){ const s=g.show[id]||[], n=s.filter(k=>k===look).length, rest=s.filter(k=>k!==look); if(!LOOKS.includes(look)||!copies(g,id,look)) return;
+    const l=n<Math.min(copies(g,id,look),has(g,id))?finest([...rest.slice(0,has(g,id)-n-1),...Array(n+1).fill(look)]):rest; if(l.length) g.show[id]=l; else delete g.show[id] }
+  /* the looks somebody brings to a table */
+  const dress=x=>Object.fromEntries(Object.keys(x&&typeof x==='object'?x:{}).filter(id=>canLook(id)&&Array.isArray(x[id])).map(id=>[id,x[id].filter(k=>LOOKS.includes(k)).slice(0,MAX)]));
+  function gain(g,id,look=''){ const n=has(g,id), x=n<most(id)?{id,n:n+1,first:!n}:look?{id,n,more:1}:{id,n,back:SPARE[CARDS[id].q]};
+    if(x.back) g.cores+=x.back; else if(isGm(id)) g.gms.push(id); else g.cards[id]=x.n; if(look){ x.look=look; keepLook(g,id,look) } return x }
   /* kind: 'mixed' or a deck, whose guildmaster's principles the pack holds. A pack prefers cards you can still use a copy of. */
   const inPack=(kind,id)=>kind==='lowtide'?CARDS[id].set==='lowtide':CARDS[id].set?false:kind==='mixed'||(isGm(id)?CARDS[id].p===CARDS[kind].p:fits(kind,id)===1);
   function open(g,kind,rnd=Math.random,want={}){ const ids=[], pick=l=>l[rnd()*l.length|0], from=(q,no)=>{ const all=Object.keys(CARDS).filter(id=>inPack(kind,id)&&!no.includes(id)), of=all.filter(id=>q==='Guildmaster'?isGm(id):CARDS[id].q===q); return {all,of} }, need=l=>{ const m=l.filter(id=>has(g,id)<most(id)); return m.length?m:l };
@@ -2070,14 +2083,14 @@ const Guild = (() => {
   /* does this pack hold a special card? It takes the place of a card of the same rarity. ids may change: a card that can't have the look makes room for one that can */
   function special(g,kind,ids,rnd,pick,from,need,sure){ const w=id=>isGm(id)?0:CARDS[id].q==='Legendary'?LEGEND:1, sum=ids.reduce((a,id)=>a+w(id),0), due=k=>g.dry[k]>=SURE[k]-1;
     const both=due('both'), foil=rnd()<SPECIAL.foil*sum/5||due('foil')||both, full=rnd()<SPECIAL.full*sum/5||due('full')||both, look=sure||(foil&&full?'both':foil?'foil':full?'full':'');
-    for(const k of LOOKS) g.dry[k]=Math.min(SURE[k]-1,g.dry[k]+1); if(!look||!sum) return null; if(sure&&canLook(ids.at(-1))&&!hasLook(g,ids.at(-1),look)) return {id:ids.at(-1),look};
-    const left=[...ids]; while(left.some(w)){ let r=rnd()*left.reduce((a,id)=>a+w(id),0), old=left.find(id=>(r-=w(id))<0)||left.findLast(w), can=id=>canLook(id)&&!hasLook(g,id,look), id=can(old)?old:pick(need(from(CARDS[old].q,ids).of.filter(can)));
+    for(const k of LOOKS) g.dry[k]=Math.min(SURE[k]-1,g.dry[k]+1); if(!look||!sum) return null; if(sure&&canLook(ids.at(-1))&&!plenty(g,ids.at(-1),look)) return {id:ids.at(-1),look};
+    const left=[...ids]; while(left.some(w)){ let r=rnd()*left.reduce((a,id)=>a+w(id),0), old=left.find(id=>(r-=w(id))<0)||left.findLast(w), can=id=>canLook(id)&&!plenty(g,id,look), id=can(old)?old:pick(need(from(CARDS[old].q,ids).of.filter(can)));
       if(id){ ids[ids.indexOf(old)]=id; for(const k of look==='both'?LOOKS:[look]) g.dry[k]=0; return {id,look} } left.splice(left.indexOf(old),1) }
-    return null } // you have them all
+    return null } // you have three of them all
   /* the chance of every card to be in the next pack of this kind, exact, for this collection. It goes through all the ways open() and special() can take, so change it together with them.
      Cards that are drawn alike share a class (rarity, still of use, looks they can get); n counts how many of each class are in the pack */
   function odds(g,kind){ const cls=[], at={};
-    for(const id of Object.keys(CARDS)) if(inPack(kind,id)){ const use=has(g,id)<most(id), can=LOOKS.filter(l=>canLook(id)&&!hasLook(g,id,l)), k=[CARDS[id].q,use,can,isGm(id)].join(); (at[k]??=(cls.push({q:CARDS[id].q,use,can,w:isGm(id)?0:CARDS[id].q==='Legendary'?LEGEND:1,ids:[]}),cls.at(-1))).ids.push(id) }
+    for(const id of Object.keys(CARDS)) if(inPack(kind,id)){ const use=has(g,id)<most(id), can=LOOKS.filter(l=>canLook(id)&&!plenty(g,id,l)), k=[CARDS[id].q,use,can,isGm(id)].join(); (at[k]??=(cls.push({q:CARDS[id].q,use,can,w:isGm(id)?0:CARDS[id].q==='Legendary'?LEGEND:1,ids:[]}),cls.at(-1))).ids.push(id) }
     const left=(n,i)=>cls[i].ids.length-n[i], swap=(n,i,d)=>n.map((x,j)=>j===i?x+d:x);
     const pick=(n,ok)=>{ let l=cls.map((_,i)=>i).filter(i=>left(n,i)>0&&ok(cls[i])); if(l.some(i=>cls[i].use)) l=l.filter(i=>cls[i].use); const t=l.reduce((a,i)=>a+left(n,i),0); return l.map(i=>[i,left(n,i)/t]) }; // which class the next card is from
     let all=new Map([[cls.map(()=>0).join(),1]]);
@@ -2112,9 +2125,9 @@ const Guild = (() => {
     g.quests=g.quests.filter(q=>{ const d=QUESTS[q.k], was=q.n; q.n=Math.min(d.need,q.n+num(d.get(m,q))); if(q.n<d.need){ if(q.n>was) r.push({k:'on',t:d.t(q),n:q.n,of:d.need}); return true } g.cores+=d.pay; add('quest'); r.push({k:'quest',t:d.t(q),back:d.pay}); return false });
     return r }
   function collect(g,k){ if(!own(AIMS,k)||!reached(g).includes(k)) return null; const [w,x]=AIMS[k].pay; g.done.push(k); if(w==='cores') g.cores+=x; else if(w==='pack') g.free.push(x); else g.gild.push(x); return AIMS[k].pay }
-  /* a special card of your choice: gildable lists the cards that can take this look, gild gives it */
-  const gildable=(g,look)=>Object.keys(g.cards).filter(id=>canLook(id)&&!hasLook(g,id,look));
-  function gild(g,id){ const look=g.gild[0]; if(!look) return null; if(!gildable(g,look).length){ g.gild.shift(); g.cores+=KNOWN; return {back:KNOWN} } if(!gildable(g,look).includes(id)) return null; g.gild.shift(); g.looks[id]=LOOKS.filter(k=>k===look||g.looks[id]?.includes(k)); g.show[id]=look; return {id,look} }
+  /* a special card of your choice: gildable lists the cards that can take this look, gild gives it to one of your normal copies, or as one more copy if none is normal */
+  const gildable=(g,look)=>Object.keys(g.cards).filter(id=>canLook(id)&&!plenty(g,id,look));
+  function gild(g,id){ const look=g.gild[0]; if(!look) return null; if(!gildable(g,look).length){ g.gild.shift(); g.cores+=KNOWN; return {back:KNOWN} } if(!gildable(g,look).includes(id)) return null; g.gild.shift(); if(gems(g,id)>=g.cards[id]) g.cards[id]=Math.min(MAX,g.cards[id]+1); keepLook(g,id,look); return {id,look} }
   function pay(g,{key,won,prestige,rival,level,camp,week}){ // camp: {k,i}, the campaign and step this match was. week: a weekly challenge, which has prizes of its own
     if(g.paid===key) return null; g.paid=key; g[won?'won':'lost']++;
     const r={won,cores:won?WIN[level]:LOSS*Math.max(1,prestige),gifts:[]}; g.cores+=r.cores;
@@ -2136,7 +2149,7 @@ const Guild = (() => {
     for(const f of [1,2]) for(let k=0;k<MAX;k++) for(const id of mix(Object.keys(g.cards))) if(fits(d.gm,id)===f&&sum(d.list)<SIZE&&(d.list[id]||0)<Math.min(MAX,g.cards[id])&&(f===1||allies(d)<ALLIES)) d.list[id]=(d.list[id]||0)+1;
     for(const s of [...DECKS[d.gm].dungeons,...g.dungeons]) if(d.dungeons.length<SITES&&g.dungeons.includes(s)&&!d.dungeons.includes(s)) d.dungeons.push(s) }
   const dares=(g,k)=>!!g.beat[k]?.includes('boss'); // a boss you have beaten in the campaign fights you again at any time
-  return {QUESTS,AIMS,OPEN,WEEKWINS,WEEKPAY,today,weekNo,week,fresh,canSwap,swap,questText,reached,count,collect,gildable,gild,dares,house,SIZE,MAX,SITES,ALLIES,WIN,LOSS,PRICE,PRIZES,SLOTS,SPECIAL,SURE,LEGEND,LOOKS,hasLook,canLook,OPPOSITE,code,fits,allies,wrong,tidy,guest,clean,found,rich,has,most,inPack,open,odds,price,buy,pay,fill,nid,sum};
+  return {QUESTS,AIMS,OPEN,WEEKWINS,WEEKPAY,today,weekNo,week,fresh,canSwap,swap,questText,reached,count,collect,gildable,gild,dares,house,SIZE,MAX,SITES,ALLIES,WIN,LOSS,PRICE,PRIZES,SLOTS,SPECIAL,SURE,LEGEND,SPARE,LOOKS,copies,gems,choose,dress,canLook,OPPOSITE,code,fits,allies,wrong,tidy,guest,clean,found,rich,has,most,inPack,open,odds,price,buy,pay,fill,nid,sum};
 })();
 if (typeof module !== 'undefined') module.exports = Guild;
 </script>
@@ -2336,7 +2349,7 @@ const Net = (() => {
   /* ---- host ---- */
   function host(me, saved, solo, bot){
     if(saved?.bot) bot=saved.bot;
-    H={code:saved?.code||code(),seats:saved?.seats||[{name:str(me.name,18)||'Host',deck:okDeck(me.deck),own:okOwn(me),hall:okHall(me.hall,me.deck),tok:'host'}],st:saved?.st||null,chat:saved?.chat||[],undo:[],conns:{},solo,bot,since:0,held:{},skip:{},steps:0,plan:[],fails:0,pairs:!!saved?.pairs};
+    H={code:saved?.code||code(),seats:saved?.seats||[{name:str(me.name,18)||'Host',deck:okDeck(me.deck),own:okOwn(me),hall:okHall(me.hall,me.deck),looks:Guild.dress(me.looks),tok:'host'}],st:saved?.st||null,chat:saved?.chat||[],undo:[],conns:{},solo,bot,since:0,held:{},skip:{},steps:0,plan:[],fails:0,pairs:!!saved?.pairs};
     if(H.st&&!H.st.halls){ if(H.st.lone) H.st.halls=true; else H.st.goal??=6 } // a match from before every guild had a guildhall goes on with its old rules
     if(bot){ if(H.st) return push(); (bot.rivals||[bot]).slice(0,3).forEach(x=>H.seats.push({boss:x.boss,edge:x.edge,level:Bot.LEVELS[x.level]?x.level:undefined,name:x.name||'Computer',deck:okDeck(x.deck),tok:'bot'})); start(); return } // bot: one rival {deck,name,level,boss}, or {level,rivals:[up to three of those]}. A rival without a level plays at bot.level. edge and bot.rules: see newGame
     if(solo){ H.seats[0].name='Side one'; H.seats.push({name:'Side two',deck:Object.keys(DECKS).filter(d=>d!==me.deck)[Math.random()*(Object.keys(DECKS).length-1)|0],tok:'solo'}); start(); return }
@@ -2353,8 +2366,8 @@ const Net = (() => {
   function got(c,m){ if(!H||!m||typeof m!=='object') return;
     if(m.t==='hi'){ const t=str(m.tok,60); let i=H.seats.findIndex(s=>s.tok===t&&t!=='host'&&t!=='bot');
       if(i<0){ if(H.st) return c.send({t:'no',m:'This game has already started.'}); if(H.seats.length>=4){ const k=H.seats.findLastIndex(s=>s.tok==='bot'); if(k<0) return c.send({t:'no',m:'This room is full.'}); drop(k) } // a friend takes the seat of a computer
-        i=H.seats.push({name:str(m.name,18)||'Guest',deck:okDeck(m.deck),own:okOwn(m),hall:okHall(m.hall,m.deck),tok:t})-1 }
-      else if(!H.st){ H.seats[i].name=str(m.name,18)||'Guest'; H.seats[i].deck=okDeck(m.deck); H.seats[i].own=okOwn(m); H.seats[i].hall=okHall(m.hall,m.deck) }
+        i=H.seats.push({name:str(m.name,18)||'Guest',deck:okDeck(m.deck),own:okOwn(m),hall:okHall(m.hall,m.deck),looks:Guild.dress(m.looks),tok:t})-1 }
+      else if(!H.st){ H.seats[i].name=str(m.name,18)||'Guest'; H.seats[i].deck=okDeck(m.deck); H.seats[i].own=okOwn(m); H.seats[i].hall=okHall(m.hall,m.deck); H.seats[i].looks=Guild.dress(m.looks) }
       c.seat=t; H.conns[t]=c; push(); c.send({t:'chat',l:H.chat,all:1}); return }
     const i=H.seats.findIndex(s=>s.tok===c.seat); if(i<0) return;
     if(m.t==='ping') return c.send({t:'pong'});
@@ -2436,12 +2449,12 @@ const Net = (() => {
   function start(){ H.st=Engine.newGame(H.seats,store.get('art')||{},H.bot?H.bot.rules:H.pairs&&H.seats.length===4?{teams:true}:undefined); H.st.solo=!!H.solo; if(H.bot?.lesson) Lesson.deal(H.st,H.bot.lesson); H.undo=[]; H.plan=[]; H.did=null; H.fails=0; H.steps++; push() }
 
   /* ---- guest ---- */
-  function join(cd,me,tk){ last={code:str(cd,8).toUpperCase(),name:me.name,deck:me.deck,own:me.own,hall:me.hall,tok:tk||tok()}; dial() }
+  function join(cd,me,tk){ last={code:str(cd,8).toUpperCase(),name:me.name,deck:me.deck,own:me.own,hall:me.hall,looks:me.looks,tok:tk||tok()}; dial() }
   function dial(){ clearTimeout(timer); closing=false; cb.status(`Connecting to room ${last.code}…`); try{peer?.destroy()}catch{}
     const mine=peer=new Peer(opt); let ok=false;
     const again=()=>{ if(closing||mine!==peer) return; clearTimeout(timer); timer=setTimeout(dial,3000) };
     peer.on('open',()=>{ const c=conn=mine.connect(PRE+last.code,{reliable:true});
-      c.on('open',()=>{ok=true;c.last=Date.now();cb.status('');c.send({t:'hi',tok:last.tok,name:last.name,deck:last.deck,own:last.own,hall:last.hall})});
+      c.on('open',()=>{ok=true;c.last=Date.now();cb.status('');c.send({t:'hi',tok:last.tok,name:last.name,deck:last.deck,own:last.own,hall:last.hall,looks:last.looks})});
       c.on('data',m=>{ if(!m) return; c.last=Date.now(); if(m.t==='lobby'){store.set('last',last);cb.lobby(m)} if(m.t==='state') cb.state(m.v); if(m.t==='chat'&&Array.isArray(m.l)) cb.chat(m.l,!!m.all); if(m.t==='err') cb.err(m.m); if(m.t==='no'){closing=true;cb.fail(m.m)} });
       c.on('close',()=>{cb.status('Connection lost. Reconnecting…');again()});
       setTimeout(()=>{ if(!ok&&mine===peer&&!closing){cb.status('Still trying to reach the host…');again()} },12000) });
@@ -2665,7 +2678,8 @@ const TURN=()=>turned?'Show the picture':'Read the rules';
 const writ=c=>kind(D(c))==='guildmaster'?`<div class="duo ${turned?'tu':''}" data-turn>${front(c)}${face(c,'bk')}</div><button class="btn trn" data-turn>${TURN()}</button>`:sides(c);
 /* a card in the look it has now. In the gallery you can try every look, in your collection you choose the one you play with */
 const sides=c=>{ const l=lookOf(c), h=l==='full'||l==='both'?gilded(c,l==='both'):l==='foil'?`<div class="auw">${face(c)}</div>`:face(c), all=!V&&B?.id===c.id, mine=!V&&!B&&c.look==null&&g?.looks[c.id]; if(!canLook(c)||!all&&!mine) return h;
-  return h+`<div class="lks" role="group" aria-label="Look">${['',...Guild.LOOKS].filter(k=>all||!k||Guild.hasLook(g,c.id,k)).map(k=>`<button class="btn sm ${k===l?'go':''}" data-look="${k}" data-id="${all?'':c.id}" aria-pressed="${k===l}">${k?LOOK[k]:'Normal'}</button>`).join('')}</div>` };
+  if(mine) return h+`<div class="lks" role="group" aria-label="Your special copies">${Guild.LOOKS.filter(k=>Guild.copies(g,c.id,k)).map(k=>{ const n=(g.show[c.id]||[]).filter(q=>q===k).length; return `<button class="btn sm ${n?'go':''}" data-look="${k}" data-id="${c.id}">${LOOK[k]}: ${n} of ${Guild.copies(g,c.id,k)}</button>` }).join('')}<p class="soft">Tap to choose how many of them you play with. Your other copies look normal.</p></div>`;
+  return h+`<div class="lks" role="group" aria-label="Look">${['',...Guild.LOOKS].map(k=>`<button class="btn sm ${k===l?'go':''}" data-look="${k}" data-id="" aria-pressed="${k===l}">${k?LOOK[k]:'Normal'}</button>`).join('')}</div>` };
 /* the front of a guildmaster is all picture: a golden trim that joins the corners, the cost in one of them, the name on a ribbon.
    FULL says which part of the wide picture the tall card shows; keep faces away from the cost at the top left */
 const FULL={morrow:'54%',bram:'59%',fenna:'37%',pell:'50%',tove:'36%',nix:'52%',grusk:'44%',linnet:'66%',avenor:'62%',corvane:'45%',maerith:'30%',virelai:'46%'};
@@ -2706,8 +2720,9 @@ const facing=(id,A)=>{ if(GMF[id]){ const [a,b]=GMF[id].split(' '); return {x:pa
   const [m,h,f=m]=(TALL[id]||'50 30').split(' ').map(Number), [x,y]=PICS[id].split(' ').map(s=>parseFloat(s)/100), w=A*3/4; return w>1?{x,y,fx:f/100,fy:Math.max(.2,Math.min(.8,(h/100-y*(1-1/w))*w))}:{x,y,fx:.5,fy:h/100} };
 const LOOK={foil:'Foil',full:'Full art',both:'Full art foil'};
 let sample=''; // the look you are trying in the gallery
+let tried=''; // the look you have just chosen for a card of yours
 const canLook=c=>Guild.canLook(c.id)&&!V?.art?.[c.id];
-const lookOf=c=>D(c).t==='Guildmaster'?(PICS[c.id]&&!V?.art?.[c.id]?'foil':''):!canLook(c)?'':c.look!=null?c.look:!V&&B?(B.id===c.id&&c.u==null?sample:''):g&&(!V||c.own===V.me)?g.show[c.id]||'':'';
+const lookOf=c=>D(c).t==='Guildmaster'?(PICS[c.id]&&!V?.art?.[c.id]?'foil':''):!canLook(c)?'':c.look!=null?c.look:V?'':B?(B.id===c.id&&c.u==null?sample:''):(l=>l.includes(tried)&&S?.id===c.id?tried:l[0]||'')(g?.show[c.id]||[]);
 const leafCv=c=>`<canvas class="lf" data-id="${c.id}"></canvas>`;
 function gilded(c,foil){ const d=D(c), e=c.e, [n]=named(d), m=e?e.m:d.m, w=e?e.w-c.dmg:d.w, st=m!=null, k=kind(d), say=lines(d), len=say.join('').replace(/<svg.*?<\/svg>/g,'##').replace(/<[^>]*>/g,'').length+(d.ph!=null?8+WHEN[d.on].length:0), two=d.eat&&(c.cost??d.c);
   return (h=>foil?`<div class="auw">${h}</div>`:h)(`<div class="writ k-${k} fr gd ${two?'gg':''}" role="group" aria-label="${E(d.n)}" style="${col(c)};--fs:${len>125?3.9:len>80?4.3:len>45?4.7:5.2};--ns:${q2(Math.min(12,186/n.length))}"><div class="ar">${art(c,1).replace(/object-position:[^;"]*/,`object-position:${q2(tallOf(c.id).x*100)}% 0`)}${foil?leafCv(c):''}${two?trim2:trim}<span class="co" role="img" aria-label="Cost: ${says(c.cost??d.c,d.eat)}">${price(c.cost??d.c,d.eat)}</span></div>
@@ -3031,9 +3046,9 @@ const grid=(t,l,f,wd,note='')=>l.length?`<section><h2>${t}${note?` <small>${note
 const byCost=(a,b)=>CARDS[a].c-CARDS[b].c||CARDS[a].n.localeCompare(CARDS[b].n);
 let sift='', sift2=''; // which principle the collection and the deck builder show
 const sieve=(v,k,l=PATHS)=>`<div class="row" role="group" aria-label="Principle">${btn('All',{x:'sift',k,v:''},'sm '+(v?'':'go'),`id="${k}-"`)}${l.map(p=>btn(p,{x:'sift',k,v:p},'sm '+(v===p?'go':''),`id="${k}-${p}" aria-pressed="${v===p}"`).replace('>',` style="--ic:var(--${p}-l)">${sign(p)}`)).join('')}</div>`;
-function album(){ const sum=l=>Object.values(l).reduce((a,k)=>a+k.length,0); const ids=Object.keys(CARDS).filter(id=>!sift||paths(id).includes(sift)), cs=ids.filter(id=>CARDS[id].t!=='Guildmaster').sort(byCost), gm=ids.filter(id=>CARDS[id].t==='Guildmaster');
-  const cell=id=>{ const n=Guild.has(g,id), m=Guild.most(id); return spec(id,`<span class="cnt ${n?'':'z'}">${m===1?(n?'Yours':'Not yet'):`${n} of ${m}`}</span>${g.looks[id]?`<span class="spc">${g.looks[id].map(k=>LOOK[k]).join(', ')}</span>`:''}`,n?'':'no') }, all=Object.keys(CARDS), have=all.filter(id=>Guild.has(g,id)).length;
-  return `<p>You have found ${have} of ${all.length} different cards and ${g.dungeons.length} of ${Object.keys(DUNGEONS).length} dungeons. A deck uses up to ${Guild.MAX} copies of a card.${sum(g.looks)?` ${sum(g.looks)} of your cards are special.`:''}</p>${sieve(sift,'sift')}
+function album(){ const gems=Object.keys(g.looks).reduce((a,id)=>a+Guild.gems(g,id),0); const ids=Object.keys(CARDS).filter(id=>!sift||paths(id).includes(sift)), cs=ids.filter(id=>CARDS[id].t!=='Guildmaster').sort(byCost), gm=ids.filter(id=>CARDS[id].t==='Guildmaster');
+  const cell=id=>{ const n=Guild.has(g,id), m=Guild.most(id); return spec(id,`<span class="cnt ${n?'':'z'}">${m===1?(n?'Yours':'Not yet'):`${n} of ${m}`}</span>${g.looks[id]?`<span class="spc">${Guild.LOOKS.filter(k=>Guild.copies(g,id,k)).map(k=>`${Guild.copies(g,id,k)} ${LOOK[k].toLowerCase()}`).join(', ')}</span>`:''}`,n?'':'no') }, all=Object.keys(CARDS), have=all.filter(id=>Guild.has(g,id)).length;
+  return `<p>You have found ${have} of ${all.length} different cards and ${g.dungeons.length} of ${Object.keys(DUNGEONS).length} dungeons. A deck uses up to ${Guild.MAX} copies of a card.${gems?` ${gems===1?'One of your cards is':gems+' of your cards are'} special.`:''}</p>${sieve(sift,'sift')}
   ${grid('Guildmasters',gm,cell)}${PATHS.filter(p=>!sift||p===sift).map(p=>{ const l=cs.filter(id=>paths(id)[0]===p); return grid(p,l,cell,0,`${l.filter(id=>g.cards[id]).length} of ${l.length}`) }).join('')}
   ${sift?'':grid('Dungeons',Object.keys(DUNGEONS),id=>spec(id,`<span class="cnt ${g.dungeons.includes(id)?'':'z'}">${g.dungeons.includes(id)?'Yours':'Win it from a rival guild'}</span>`,g.dungeons.includes(id)?'':'no'),1)}
   <div class="row">${btn('Back up your guild',{x:'backup'},'sm')}</div>` }
@@ -3063,14 +3078,14 @@ function weekly(){ const w=Guild.week(), o=ODD[w.odd], won=g.week.no===w.no?g.we
   <div class="row">${b&&b.bot.week===w.no?btn('Continue the challenge',{x:'contbot'},'go'):''}${btn(won>=Guild.WEEKWINS?'Play again':'Play',{x:'oddplay'},b&&b.bot.week===w.no?'':'go',bad?'disabled':'')}<span class="soft">${E(Bot.LEVELS[me.level].n)}, ${bad?'your deck is not ready yet':'with '+E(d.n)}</span></div></div></div></section>` }
 function goals(){ const got=Guild.reached(g), l=Object.keys(Guild.AIMS), on=k=>{ const [a,b]=Guild.AIMS[k].at(g); return a/b }, open=l.filter(k=>!g.done.includes(k)&&!got.includes(k)).sort((a,b)=>on(b)-on(a)), swap=Guild.canSwap(g);
   const aim=k=>{ const a=Guild.AIMS[k], [n,of]=a.at(g), st=g.done.includes(k)?'done':got.includes(k)?'got':''; return `<li class="aim paper ${st}"><div><b class="f">${E(a.n)}</b><span>${E(a.t)}</span></div><span class="py">${st==='done'?tick(1):''}${payText(a.pay)}</span>${st==='got'?btn('Collect',{x:'collect',k},'hot',`id="aim-${k}"`):st==='done'?'':meter(n,of)}</li>` };
-  return `${g.gild.length?`<div class="call">${pic('comet')}${corners}<h2>A special card is waiting</h2><p>Choose any of your cards, and it gets ${LOOKED[g.gild[0]]}.</p>${btn('Choose a card',{x:'go2',h:'#my-guild/gild'},'go')}</div>`:''}
+  return `${g.gild.length?`<div class="call">${pic('comet')}${corners}<h2>A special card is waiting</h2><p>Choose any of your cards, and one copy gets ${LOOKED[g.gild[0]]}.</p>${btn('Choose a card',{x:'go2',h:'#my-guild/gild'},'go')}</div>`:''}
   <section><h2 class="pl">Quests</h2><p class="soft">Every day brings a new quest, and up to ${Guild.OPEN} wait for you. They never run out. Finished matches of your guild count, and matches with friends.</p>
   <ul class="aims">${g.quests.map((q,i)=>{ const d=Guild.QUESTS[q.k]; return `<li class="aim paper"><div><b class="qt">${E(Guild.questText(q))}</b>${d.hint?`<span class="soft">${E(d.hint)}</span>`:''}</div><span class="py">${cores(d.pay)}</span>${meter(q.n,d.need)}${swap?btn('Swap',{x:'qswap',i},'sm',`id="swap-${i}" aria-label="Swap this quest for another"`):''}</li>` }).join('')}${g.quests.length<Guild.OPEN?`<li class="aim none">${g.quests.length?'Room for one more. A':'All done. A'} new quest comes tomorrow.</li>`:''}</ul>${swap&&g.quests.length?'<p class="soft">Once a day you may swap a quest for another one.</p>':''}</section>
   ${weekly()}
   <section><h2 class="pl">Achievements <small>${g.done.length} of ${l.length}</small></h2><ul class="aims two">${[...got,...open,...l.filter(k=>g.done.includes(k))].map(aim).join('')}</ul></section>` }
 /* choose the card that gets a special look */
 function gilding(){ const look=g.gild[0], l=Guild.gildable(g,look).filter(id=>!sift||paths(id).includes(sift)).sort(byCost), none=!Guild.gildable(g,look).length;
-  return `<main class="book"><header>${btn('Back',{x:'go2',h:'#my-guild/goals'},'sm')}<h1>Choose a card</h1></header><p>The card you choose gets <b>${LOOKED[look]}</b>, for all your copies. It is only a different look.</p>${none?`<p>All of your cards already have it.</p><div>${btn(`Take cores instead`,{x:'gild'},'go')}</div>`:`${sieve(sift,'sift')}${l.length?`<div class="gal">${l.map(id=>`<div>${plain(`aria-label="${E(CARDS[id].n)}">`,{x:'gildask',id})}${still(bare(id))}</button></div>`).join('')}</div>`:'<p class="soft">None of your cards of this principle can take it.</p>'}`}</main>` }
+  return `<main class="book"><header>${btn('Back',{x:'go2',h:'#my-guild/goals'},'sm')}<h1>Choose a card</h1></header><p>One copy of the card you choose gets <b>${LOOKED[look]}</b>. If you have no normal copy left, you get one more. It is only a different look.</p>${none?`<p>You already have three of every card with it.</p><div>${btn(`Take cores instead`,{x:'gild'},'go')}</div>`:`${sieve(sift,'sift')}${l.length?`<div class="gal">${l.map(id=>`<div>${plain(`aria-label="${E(CARDS[id].n)}">`,{x:'gildask',id})}${still(bare(id))}</button></div>`).join('')}</div>`:'<p class="soft">None of your cards of this principle can take it.</p>'}`}</main>` }
 const SEAPACK=`<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><defs><linearGradient id="lt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1c33"/><stop offset=".55" stop-color="#1c5470"/><stop offset="1" stop-color="#e2b36a"/></linearGradient></defs><rect width="120" height="160" fill="url(#lt1)"/><circle cx="82" cy="40" r="20" fill="#fdf3cf"/><circle cx="82" cy="40" r="29" fill="#fdf3cf" opacity=".16"/><circle cx="28" cy="24" r="7" fill="#d9e8ee" opacity=".7"/><path d="M0 104Q20 92 44 100T88 98T120 102V160H0Z" fill="#15586b" opacity=".85"/><g transform="translate(24 34) scale(.72)"><path d="M50 4A8 8 0 0 1 57 15C72 19 78 32 78 46V92H22V46C22 32 28 19 43 15A8 8 0 0 1 50 4Z" fill="#f0c56a" stroke="#4a2c0c" stroke-width="2.5"/><path d="M34 34C35 27 39 23 45 21M30 62H70M28 70H72" fill="none" stroke="#fff0c0" stroke-width="3" stroke-linecap="round" opacity=".75"/></g><path d="M0 128Q24 116 52 126T120 122V160H0Z" fill="#0e3d50" opacity=".93"/><path d="M0 144Q30 134 62 142T120 138V160H0Z" fill="#d9a55c"/></svg>`;
 const KINDS=()=>['lowtide','mixed',...Object.keys(CAMPS)], packName=k=>k==='lowtide'?'Lowtide pack':k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
 const packLook=k=>k==='lowtide'?'--pc:#1f6f86;--pd:#0a2433;--pl:#bfe9ef':k==='mixed'?'--pc:#b3541e;--pd:#3a1408;--pl:#ffd9a3':col({id:k});
@@ -3092,7 +3107,7 @@ function inside(k){ const g=buyer(), o=Guild.odds(g,k), all=Object.keys(o), gm=i
 function shop(){ const g=buyer(), pc=x=>Math.round(x*100), last=Guild.SLOTS.at(-1);
   return `${packG?tester():''}<p>Five cards in every pack: three common, one uncommon, and one that is at least uncommon. A pack prefers cards you don’t have ${Guild.MAX} copies of yet. If there are none left, you get cores instead.</p>
   <div class="tiles five">${KINDS().map(k=>`<div class="deck" style="${packLook(k)}">${foil(k)}<b class="f">${E(packName(k))}</b><span class="soft">${k==='lowtide'?'The second set. More cards join as they are built':k==='mixed'?'Cards of all eight principles':`Only ${CARDS[k].p.replace('+','and')}`}</span>${buyRow(k,btn('What’s inside',{x:'go2',h:'#my-guild/pack-'+k},'','aria-label="What’s inside '+E(packName(k))+'"'))}</div>`).join('')}</div>
-  <p class="soft">The last card is rare in ${pc(last.Rare)} and legendary in ${pc(last.Legendary)} of 100 packs. Cores only come from playing. They are not for sale.</p><div class="paper odds"><h2>Special cards</h2><p>One of the five cards can be special. It is only a different look, and it comes last. All your copies of the card can wear it, and you choose which look you play with.</p><ul>${Guild.LOOKS.map(k=>{ const n=Guild.SURE[k]-g.dry[k], one=k==='both'?1/(Guild.SPECIAL.foil*Guild.SPECIAL.full):1/Guild.SPECIAL[k]; return `<li><b>${LOOK[k]}</b><span>by luck 1 in ${Math.round(one)} packs</span><span>${n<2?'<b>for sure in your next pack</b>':`at the latest in ${n} packs`}</span></li>` }).join('')}</ul><p>If the pack holds a legendary card, that one is ${Guild.LEGEND===2?'twice':Guild.LEGEND+' times'} as likely to be special. Guildmasters always have foil.</p></div>` }
+  <p class="soft">The last card is rare in ${pc(last.Rare)} and legendary in ${pc(last.Legendary)} of 100 packs. Cores only come from playing. They are not for sale.</p><div class="paper odds"><h2>Special cards</h2><p>One of the five cards can be special. It is only a different look, and it comes last. It counts for this one copy, and you always keep it, even as a fourth copy.</p><ul>${Guild.LOOKS.map(k=>{ const n=Guild.SURE[k]-g.dry[k], one=k==='both'?1/(Guild.SPECIAL.foil*Guild.SPECIAL.full):1/Guild.SPECIAL[k]; return `<li><b>${LOOK[k]}</b><span>by luck 1 in ${Math.round(one)} packs</span><span>${n<2?'<b>for sure in your next pack</b>':`at the latest in ${n} packs`}</span></li>` }).join('')}</ul><p>If the pack holds a legendary card, that one is ${Guild.LEGEND===2?'twice':Guild.LEGEND+' times'} as likely to be special. Guildmasters always have foil.</p><h2>Extra copies</h2><p>A deck uses up to ${Guild.MAX} copies of a card. Every further normal copy turns into cores:</p><ul>${Object.entries(Guild.SPARE).map(([q,n])=>`<li><b>${q}</b><span>${cores(n)}</span></li>`).join('')}</ul></div>` }
 
 /* menus of the guild pages */
 const HALL={
@@ -3111,7 +3126,7 @@ const HALL={
   backup:()=>paper(`<h2>Back up your guild</h2><p style="margin:0">Your guild is kept in this browser only. Copy this text to move it to another device, or paste one here to load it. Loading replaces the guild you have now.</p><textarea id="bk" aria-label="Your guild as text" spellcheck="false">${btoa(unescape(encodeURIComponent(JSON.stringify(g))))}</textarea><div class="opts duo2">${btn('Copy',{x:'bcopy'},'go')}${btn('Load this text',{x:'bload'})}</div>${btn(S.sure?'Yes, delete everything':'Start over with a new guild',{x:'restart',yes:S.sure?1:0},S.sure?'hot':'')}${btn('Close',{x:'close'})}`)
 };
 function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h=>{ visit(h); scrollTo(0,0) };
-  const table=(own,deck,bot)=>{ N(); anew(); Net.host({...me,deck,own},null,false,bot) };
+  const table=(own,deck,bot)=>{ N(); anew(); Net.host({...me,deck,own,looks:g?.show},null,false,bot) };
   return { enter(){N();to('#my-guild')}, go2(){to(a.h)}, seedeck(){ Object.assign(only,{deck:a.k,path:'',type:''}); to('#gallery') },
     lvl(){me.level=a.k;Net.store.set('me',me);render()}, sift(){ if(a.k==='sift') sift=a.v; else sift2=a.v; render() },
     trial(){ const l=STARTERS.filter(k=>k!==a.k), k=l[Math.random()*l.length|0]; table(null,a.k,{level:'easy',deck:k,trial:a.k,name:first(k)}) },
@@ -3124,7 +3139,7 @@ function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h
     tide(){S={k:'tide'};render()}, shr(){ shr.d[a.u]=(shr.d[a.u]||0)+a.n; render() }, shared(){ const d={...shr.d}; Net.act({a:'share',d}); send({a:'hit'}) }, odd(){ S={k:'odd'}; render() }, oddplay(){ const x=mydeck(g.cur), w=Guild.week(); if(!x||Guild.wrong(x,g).length) return say('Your deck is not ready yet.'); table(x,x.gm,{level:me.level,deck:w.rival,guild:1,name:first(w.rival),week:w.no,rules:{odd:w.odd}}) },
     qswap(){ if(Guild.swap(g,a.i)) save() }, collect(){ const p=Guild.collect(g,a.k); if(!p) return; save(); confetti(false); if(p[0]==='gild') to('#my-guild/gild'); else say(p[0]==='pack'?`${packName(p[1])} is waiting on the Packs page.`:`${p[1]} cores for your guild.`) },
     gildask(){ S={k:'gildask',id:a.id}; render() }, gild(){ const x=Guild.gild(g,a.id); if(!x) return; keep(); if(!x.id){ to('#my-guild/goals'); return say(`${x.back} cores for your guild.`) } S={k:'gilded',...x}; render(); confetti(false) },
-    peek(){ S={k:'peek',id:a.id}; render() }, usedeck(){ g.cur=a.id; save() },
+    peek(){ S={k:'peek',id:a.id}; tried=''; render() }, usedeck(){ g.cur=a.id; save() },
     dhall(){ d.hall=a.v; save() }, grown(){ delete g.fresh60; save() }, newdeck(){ const x={id:Guild.nid(),n:`${first(a.k)}’s new guild`,gm:a.k,hall:DECKS[a.k].hall,list:{},dungeons:DECKS[a.k].dungeons.filter(s=>g.dungeons.includes(s))}; g.decks.push(x); keep(); sift2=''; to('#my-guild/deck-'+x.id) },
     copydeck(){ const x=mydeck(a.id); g.decks.push({...JSON.parse(JSON.stringify(x)),id:Guild.nid(),n:(x.n+' copy').slice(0,28)}); save() },
     dropdeck(){ if(!a.yes){ S={k:'drop',id:a.id}; return render() } g.decks=g.decks.filter(x=>x.id!==a.id); if(g.cur===a.id) g.cur=playable()[0]?.id||''; save() },
@@ -3224,7 +3239,7 @@ function beams(cv,hue,turn){ const c=cv.getContext('2d'), calm=matchMedia('(pref
   draw(performance.now()) }
 let unshow=null; // closes the show
 function unpack(kind,got){ unshow?.(); const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, q=x=>CARDS[x.id].q, rk=x=>x.look?'Legendary':q(x), glow=x=>x.look?SHINE[x.look]:GLOW[q(x)], own=x=>({...bare(x.id),look:x.look||''}), best=RANKS[Math.max(...got.map(x=>RANKS.indexOf(rk(x))))], el=document.createElement('div'), wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
-  const flap=foil(kind), note=x=>x.back?`${cores('+'+x.back)}`:x.first?'<b class="nw">New!</b>':CARDS[x.id].t==='Guildmaster'?'':`${x.n} of ${Guild.MAX}`;
+  const flap=foil(kind), note=x=>x.back?`Extra copy: ${cores('+'+x.back)}`:x.more?'Extra copy, kept':x.first?'<b class="nw">New!</b>':CARDS[x.id].t==='Guildmaster'?'':`${x.n} of ${Guild.MAX}`;
   el.className='show'; el.style.cssText=packLook(kind)+`;--hue:${GLOW[best]}`; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',packName(kind));
   el.innerHTML=`<canvas class="rays"></canvas><canvas class="spk"></canvas><div class="topr"><button class="btn sm" data-s="mute" aria-pressed="${!Sound.off}"></button><button class="btn sm" data-s="shut">Close</button></div>
   <button class="pack" data-s="tear" aria-label="Tear open ${E(packName(kind))}"><span class="half a">${flap}</span><span class="half b">${flap}</span><i class="seam"></i><i class="gloss"></i></button><p class="hint f">Tap to tear it open</p>
@@ -3729,7 +3744,7 @@ const send=a=>{ if(!a.x&&Show.early) return V.turn===V.me&&a.a!=='pass'?Show.lat
 const follow=()=>{ while(lesson()&&!lesson().next&&lesson().done?.(V)) at1++; // on to the first step that is not finished yet
   if(taught()&&V.winner==null&&at1>=course().steps.length&&S?.k!=='lessonDone'){ mark1(); S={k:'lessonDone'}; confetti(false) } };
 function local(a){ const c=V?.cards[a.u]; fail='';
-  const I=()=>({...me,own:mydeck(me.own)||null,hall:myHall()}), N=()=>{me.name=(document.getElementById('name')?.value??me.name).trim().slice(0,18)||'Player';Net.store.set('me',me)};
+  const I=()=>({...me,own:mydeck(me.own)||null,hall:myHall(),looks:g?.show}), N=()=>{me.name=(document.getElementById('name')?.value??me.name).trim().slice(0,18)||'Player';Net.store.set('me',me)};
   ({ learn(){ const k=Object.hasOwn(Lesson.ALL,a.k||'')?a.k:'first', [deck,name]=Lesson.ALL[k].foe; N(); anew(); at1=0; seen1=-1; Net.host({name:me.name,deck:Lesson.GM},null,false,{lesson:k,level:'easy',deck,name}) }, lessons(){ S={k:'lessons'}; render() }, next(){ at1++; follow(); render(); Net.go() },
     taught(){ Net.leave(); anew(); L=null; status=''; visit('#my-guild'); scrollTo(0,0) }, gallery(){visit('#gallery');scrollTo(0,0)}, back, flip(){flip(a.n)}, only(){only[a.k]=a.v;render()},
     testmode(){Desk.turn(a.on)}, sim(){Arena.act(a)}, testclean(){Desk.wipe()}, ...HALLDO(a,N), host(){N();Net.host(I())}, solo(){N();S=null;Net.host(I(),null,true)}, foe(){ if(a.k==='foes'){ me.pairs=a.v==='pairs'; if(!me.pairs) me.foes=a.v } else if(a.k!=='rival') me[a.k]=a.v; else me.rivals=!a.v?[]:me.rivals.includes(a.v)?me.rivals.filter(k=>k!==a.v):[...me.rivals,a.v]; me.rivals=me.rivals.slice(-(me.pairs?2:me.foes));Net.store.set('me',me);render()},
@@ -3825,7 +3840,7 @@ document.addEventListener('pointerup',e=>{ if(drag?.id===e.pointerId) drop(true)
 document.addEventListener('touchmove',e=>{ if(drag?.on) e.preventDefault() },{passive:false});
 document.addEventListener('dragstart',e=>{ if(e.target.closest?.('#t')) e.preventDefault() }); document.addEventListener('contextmenu',e=>{ if(drag?.touch||drag?.on||e.pointerType==='touch'&&e.target.closest?.('#t [data-u]')) e.preventDefault() });
 document.addEventListener('click',e=>{ if(Date.now()<noClick){ noClick=0; e.stopPropagation(); e.preventDefault() } },true);
-document.addEventListener('click',e=>{ const lk=e.target.closest('[data-look]'); if(lk){ const {look,id}=lk.dataset; if(!id) sample=look; else { if(look) g.show[id]=look; else delete g.show[id]; keep() } render(); return document.querySelector(`[data-look="${look}"]`)?.focus({preventScroll:true}) }
+document.addEventListener('click',e=>{ const lk=e.target.closest('[data-look]'); if(lk){ const {look,id}=lk.dataset; if(!id) sample=look; else { Guild.choose(g,id,look); tried=look; keep() } render(); return document.querySelector(`[data-look="${look}"]`)?.focus({preventScroll:true}) }
   if(e.target.closest('[data-turn]')){ turned=!turned; document.querySelector('.duo').classList.toggle('tu',turned); document.querySelector('.trn').textContent=TURN(); return }
   const h=e.target.closest('[data-hit]'); if(h){ const f=V.fight, r=V.me===f.d?f.D:f.A; if(Show.early) return; return Net.act({a:'order',o:[h.dataset.hit,...r.out.map(x=>x.u).filter(u=>u!==h.dataset.hit)]}) }
   const b=e.target.closest('[data-a]'); if(b) return send(JSON.parse(b.dataset.a)); const d=e.target.closest('[data-deck]'); if(d){me.deck=d.dataset.deck;me.own=d.dataset.own||'';Net.store.set('me',me);return render()}
