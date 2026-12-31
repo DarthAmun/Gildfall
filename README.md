@@ -17,7 +17,7 @@ The start page only says where to go (`home()`). Practice has the address `#prac
 
 ## Guildhalls and the number of dungeons
 
-Every guild has a guildmaster, a guildhall and a deck of 60 cards. There is one dungeon fewer than guilds, and the first guild with 5 prestige wins. The guildhall says how a guild gains prestige besides delving: one way that works again and again, and one goal that counts once per match. Texts and amounts are in `HALLS`, the rules in `bonus()`, `reward()`, `feats()` and `dues()` in `Engine`. The ready decks in `DECKS` name their guildhall in `hall`; `READY` holds more ready decks, with cards of the second set.
+Every guild has a guildmaster, a guildhall and a deck of 60 cards. There is one dungeon fewer than guilds, and the first guild with 5 prestige wins. Every delve gives 1 prestige (`DELVE`), whichever dungeon it is, so the dungeon cards show no number. The guildhall says how a guild gains more: one way that works again and again, and one goal that counts once per match. Texts and amounts are in `HALLS`, the rules in `bonus()`, `reward()`, `feats()` and `dues()` in `Engine`. The ready decks in `DECKS` name their guildhall in `hall`; `READY` holds more ready decks, with cards of the second set.
 
 `newGame(…,{classic:true})` still plays the rules from before (goal 6, one dungeon for each guild, no guildhalls). Guilds that were saved with 40 card decks are filled up when they load, see `sixty()` in `Guild`.
 
