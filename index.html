@@ -802,19 +802,19 @@ const ROAMERS = ['morrow','bram','fenna','pell','hollin','hesper','oru','nimm','
 const STARTERS = ['tove','nix','grusk','linnet']; // the decks a new guild chooses from. They have no campaign and no boss battle: they join after the first win against them
 /* need: how much the trial asks for, sg: whose sign stands in for a picture that is still missing. Which dungeons a deck brings is in DECKS. */
 const DUNGEONS = {
-  peaks: {n:'Dragon Peaks', trial:'Your party has at least 10 might', haz:'Attacking parties deal 2 more damage', loot:'Draw 1 card'},
+  peaks: {n:'Dragon Peaks', need:8, trial:'Your party has at least 8 might', haz:'Attacking parties deal 2 more damage', loot:'Draw 1 card'},
   academy: {n:'Mage Academy', need:2, trial:'You have at most 2 cards in your hand', haz:'While a party clears this trial, its creatures have +0/+2', loot:'Draw 2 cards'},
-  court: {n:'Masked Court', trial:'Your party has creatures of at least 3 different costs', haz:'', loot:'Your top 2 cards become supplies'},
-  barrow: {n:'Barrow Fields', trial:'Your graveyard has at least 4 creatures', haz:'Damage here can’t be healed', loot:'Return a creature from your graveyard to your hand'},
+  court: {n:'Masked Court', need:2, trial:'Your party has creatures of at least 2 different costs', haz:'', loot:'Your top 2 cards become supplies'},
+  barrow: {n:'Barrow Fields', need:3, trial:'Your graveyard has at least 3 creatures', haz:'Damage here can’t be healed', loot:'Return a creature from your graveyard to your hand'},
   wall: {n:'Watchfire Wall', need:5, sg:'Loyalty', trial:'You have a full party here', haz:'Exhausted creatures fight here at full might. The holder’s creatures have +0/+1', loot:'Return 1 of your creatures here to your hall'},
   workshop: {n:'Sealed Workshop', sg:'Obsession', trial:'Your party has exactly 1 creature', haz:'While fighting, a creature alone in its party has +2/+0', loot:'Look at your top 4 cards. Take 1 and put the rest under your deck'},
-  fair: {n:'Wandering Fair', need:3, sg:'Inspiration', trial:'Your party has creatures of at least 3 different home worlds. Your guildmaster counts as one more', haz:'There is no back line', loot:'Draw 1 card. Your top card becomes a supply'},
-  everwood: {n:'Everwood Grove', need:14, sg:'Renewal', trial:'Your party has at least 14 will left', haz:'When your turn starts, heal 1 damage from each of your creatures here', loot:'2 cards from your graveyard become supplies'},
+  fair: {n:'Wandering Fair', need:2, sg:'Inspiration', trial:'Your party has creatures of at least 2 different home worlds. Your guildmaster counts as one more', haz:'There is no back line', loot:'Draw 1 card. Your top card becomes a supply'},
+  everwood: {n:'Everwood Grove', need:11, sg:'Renewal', trial:'Your party has at least 11 will left', haz:'When your turn starts, heal 1 damage from each of your creatures here', loot:'2 cards from your graveyard become supplies'},
   sunken: {n:'Sunken Garden', need:3, sg:'Renewal', set:'lowtide', guest:true, trial:'Your party has at least 3 creatures and none of them is wounded', haz:'When the tide rises, heal all damage from the creatures here', loot:'1 card from your graveyard becomes a supply'},
-  bellow: {n:'The Bell Below', sg:'Loyalty', set:'lowtide', trial:'Your party has at least 2 creatures in the front line and 2 in the back line', haz:'When the tide rises, deal 1 damage to each creature in the front line here', loot:'Look at your top 3 cards. Take 1 and put the rest under your deck'},
+  bellow: {n:'The Bell Below', sg:'Loyalty', set:'lowtide', need:3, trial:'Your party has at least 3 creatures, with at least 1 in each line', haz:'When the tide rises, deal 1 damage to each creature in the front line here', loot:'Look at your top 3 cards. Take 1 and put the rest under your deck'},
   sleeper: {n:'The Sleeper’s Back', need:2, max:6, sg:'Decay', set:'lowtide', trial:'Your party has at least 2 creatures and at most 6 might', haz:'After a fight here, deal 1 damage to each creature here', loot:'Return a spell or relic from your graveyard to your hand'},
-  school: {n:'The Flooded School', need:3, sg:'Wisdom', set:'lowtide', trial:'At low tide, 3 of your creatures here are in the front line. At high tide, 3 are in the back line', haz:'Ruses cost 1 more to spring in answer to an attack here', loot:'Draw 2 cards. Then put 1 card from your hand under your deck'},
-  moon: {n:'The Fallen Moon', need:3, sg:'Dominion', set:'lowtide', trial:'The tide has changed 3 times since you took this dungeon', haz:'At low tide, attacking creatures have +1/+0 here', loot:'Return a card from your graveyard to your hand'}
+  school: {n:'The Flooded School', need:2, sg:'Wisdom', set:'lowtide', trial:'At low tide, 2 of your creatures here are in the front line. At high tide, 2 are in the back line', haz:'Ruses cost 1 more to spring in answer to an attack here', loot:'Draw 2 cards. Then put 1 card from your hand under your deck'},
+  moon: {n:'The Fallen Moon', need:2, sg:'Dominion', set:'lowtide', trial:'The tide has changed 2 times since you took this dungeon', haz:'At low tide, attacking creatures have +1/+0 here', loot:'Return a card from your graveyard to your hand'}
 };
 /* guest: no deck can bring it, it only comes when a card turns another dungeon into it (Flood) */
 const BRINGABLE=Object.keys(DUNGEONS).filter(id=>!DUNGEONS[id].guest);
@@ -890,7 +890,7 @@ const ODD = {
 };
 /* Guildhalls: p the principle (none: every guildmaster can have it). Each has two ways to gain prestige: x can happen again and again and gives pr prestige, d happens once per match,
    when the guild's turn starts, and gives DEED prestige. n1 is what x needs, pay how many cards it costs, hold: x only pays while you hold a dungeon, dn what d needs. The rules are in the Engine: bonus(), reward(), feats(), dues(). */
-const DEED = 2;
+const DEED = 3, deedOf = h => HALLS[h].once??DEED; // once: this hall's one-time goal gives another amount
 const HALLS = {
   table: {n:'Long Table', p:'Loyalty', pr:3, dn:5, x:'When you delve with a full party, gain 3 more prestige.', d:'you have at least 5 creatures in play'},
   ship: {n:'The Nobody Left Behind', p:'Loyalty', set:'lowtide', pr:3, dn:4, x:'When you delve with at least 2 creatures in the back line, gain 3 more prestige.', d:'at least 4 of your creatures have returned to your hall because of a card'},
@@ -899,7 +899,7 @@ const HALLS = {
   spring: {n:'Healing Spring', p:'Renewal', pr:2, dn:20, x:'When you delve and no creature in the party is wounded, gain 2 more prestige.', d:'your creatures without wounds have at least 20 will together'},
   war: {n:'War Room', p:'Dominion', pr:1, dn:8, x:'When you attack and take a dungeon from a rival, gain 1 prestige.', d:'at least 8 creatures are in one rival’s graveyard'},
   trap: {n:'Trapdoor', p:'Deceit', pr:1, n1:3, hold:1, dn:5, x:'Every third time you spring a ruse while you hold a dungeon, gain 1 prestige.', d:'you have sprung at least 5 ruses while you held a dungeon'},
-  tower: {n:'Lonely Tower', p:'Obsession', pr:1, dn:7, x:'When you delve with a single creature, gain 1 more prestige.', d:'one of your creatures has at least 7 might'},
+  tower: {n:'Lonely Tower', p:'Obsession', pr:1, once:2, dn:7, x:'When you delve with a single creature, gain 1 more prestige.', d:'one of your creatures has at least 7 might'},
   works: {n:'Workshop', p:'Obsession', pr:1, n1:3, pay:1, hold:1, dn:4, x:'When your turn starts, if you hold a dungeon and have at least 3 relics in play, you may destroy one of them. If you do, gain 1 prestige.', d:'you have at least 4 relics in play'},
   crypt: {n:'Crypt', p:'Decay', pr:1, n1:4, pay:2, hold:1, dn:8, x:'When your turn starts, if you hold a dungeon and at least 4 creatures are in your graveyard, you may put 2 of them under your deck. If you do, gain 1 prestige.', d:'at least 8 creatures are in your graveyard'},
   landing: {n:'The First to Land', p:'Dominion', set:'lowtide', pr:1, n1:1, pay:1, hold:1, dn:3, x:'When your turn starts, if you hold a dungeon with an Outpost, you may destroy that Outpost. If you do, gain 1 prestige.', d:'you have taken dungeons from rivals at least 3 times'},
@@ -1136,17 +1136,17 @@ const Engine = (() => {
   /* p: for whom. It matters where the trial looks at a hand or a graveyard: a pair meets it when it is true for one of them, and that one delves */
   /* then: will it be met when p's next turn starts, if nothing else happens? Only the trials that look at the tide differ */
   function met(st,s,p,then){ const sl=st.slots[s]; if(!sl||sl.holder==null) return false; if(p==null){ if(st.teams) return pair(st,sl.holder).some(q=>met(st,s,q,then)); p=sl.holder }
-    if(sl.id==='peaks') return party(st,s,p).reduce((a,c)=>a+eff(st,c).b,0)>=10; // might for this turn only is gone when the delve counts
+    if(sl.id==='peaks') return party(st,s,p).reduce((a,c)=>a+eff(st,c).b,0)>=DUNGEONS.peaks.need; // might for this turn only is gone when the delve counts
     if(sl.id==='academy') return zone(st,'hand',p).length<=DUNGEONS.academy.need;
-    if(sl.id==='court') return new Set(party(st,s,p).map(c=>D(c).c)).size>=3;
-    if(sl.id==='barrow') return dead(st,p)>=4;
+    if(sl.id==='court') return new Set(party(st,s,p).map(c=>D(c).c)).size>=DUNGEONS.court.need;
+    if(sl.id==='barrow') return dead(st,p)>=DUNGEONS.barrow.need;
     const pt=party(st,s,p), n=DUNGEONS[sl.id].need;
     if(sl.id==='wall') return full(pt);
     if(sl.id==='workshop') return pt.length===1;
     if(sl.id==='fair') return worlds(pt)>=n;
     if(sl.id==='everwood') return vigor(st,pt)>=n;
     if(sl.id==='sunken') return pt.length>=n&&!pt.some(c=>c.dmg);
-    if(sl.id==='bellow') return ['f','b'].every(l=>pt.filter(c=>c.l===l).length>1);
+    if(sl.id==='bellow') return pt.length>=n&&['f','b'].every(l=>pt.some(c=>c.l===l));
     if(sl.id==='sleeper') return pt.length>=n&&pt.reduce((a,c)=>a+eff(st,c).m,0)<=DUNGEONS.sleeper.max;
     if(sl.id==='school') return pt.filter(c=>c.l===((then?tideThen(st,p):tide(st))==='high'?'b':'f')).length>=n;
     if(sl.id==='moon') return moons(sl)+(then&&rolls(st,p)?1:0)>=n; }
@@ -1582,7 +1582,7 @@ const Engine = (() => {
   const reached=(h,[n,of])=>h==='empty'?n<=of:n>=of;
   /* the guildhall when a turn starts, after the delves: the deed, then the choice to pay. true: somebody has to answer first */
   function feats(st,p){ const x=st.players[p], h=x.hall, H=HALLS[h], n=hallN(st,p);
-    if(!x.feat&&reached(h,n.deed)){ x.feat=true; reward(st,p,DEED,'its one-time goal is reached') }
+    if(!x.feat&&reached(h,n.deed)){ x.feat=true; reward(st,p,deedOf(x.hall),'its one-time goal is reached') }
     if(st.winner!=null||!H.pay||n.way[0]<H.n1||!inside(st,p)) return false; st.ask={k:'toll',p,n:H.pay}; return true }
   const inside=(st,p)=>!HALLS[st.players[p].hall]?.hold||st.slots.some((_,s)=>holds(st,s,p)); // hold: this hall only pays a guild that holds a dungeon
   const dues=(st,p)=>(h=>h==='works'?relics(st,p):h==='landing'?posts(st,p):h==='crypt'?fallen(st,p).filter(isCre):zone(st,'hand',p))(st.players[p].hall); // what can be paid
@@ -2077,23 +2077,23 @@ const Bot = (() => {
 
   /* ---- how good a position is ---- */
   const TRIAL={ // 0 to 1, for a party that holds the dungeon
-    peaks:(st,p,pt)=>sum(pt.map(c=>Engine.eff(st,c).b))/10,
-    court:(st,p,pt)=>new Set(pt.map(c=>D(c).c)).size/3,
-    barrow:(st,p)=>zone(st,'grave',p).filter(isCre).length/4,
+    peaks:(st,p,pt)=>sum(pt.map(c=>Engine.eff(st,c).b))/DUNGEONS.peaks.need,
+    court:(st,p,pt)=>new Set(pt.map(c=>D(c).c)).size/DUNGEONS.court.need,
+    barrow:(st,p)=>zone(st,'grave',p).filter(isCre).length/DUNGEONS.barrow.need,
     academy:(st,p)=>1-Math.max(0,zone(st,'hand',p).length-DUNGEONS.academy.need)/6,
     wall:(st,p,pt)=>full(pt)?1:pt.length/DUNGEONS.wall.need,
     workshop:()=>.4, // a crowd there has to go home again
     fair:(st,p,pt)=>worlds(pt)/DUNGEONS.fair.need,
     everwood:(st,p,pt)=>vigor(st,pt)/DUNGEONS.everwood.need,
     sunken:(st,p,pt)=>Math.min(1,pt.length/3)*(1-.6*pt.filter(c=>c.dmg).length/Math.max(1,pt.length)),
-    bellow:(st,p,pt)=>['f','b'].reduce((a,l)=>a+Math.min(2,pt.filter(c=>c.l===l).length),0)/4,
+    bellow:(st,p,pt)=>(Math.min(3,pt.length)+['f','b'].filter(l=>pt.some(c=>c.l===l)).length)/5,
     sleeper:(st,p,pt)=>Math.min(1,pt.length/DUNGEONS.sleeper.need)*Math.min(1,DUNGEONS.sleeper.max/Math.max(1,sum(pt.map(c=>Engine.eff(st,c).m)))),
     school:(st,p,pt)=>Math.min(1,pt.filter(c=>c.l===(tideThen(st,p)==='high'?'b':'f')).length/3*.7+pt.length/3*.3),
     moon:(st,p,pt)=>Math.min(1,.25+.25*(moons(st.slots[pt[0]?.s]||{})+(rolls(st,p)?1:0))) };
   const PRESTIGE=13, PERSONAL=['academy','barrow']; // trials about a hand or a graveyard: in a pair each partner can meet them
   /* what a guildhall is about to give, in prestige */
   const near=(a,b,k)=>Math.max(0,Math.min(1,a/b))**k;
-  function hope(st,p){ const h=st.players[p].hall, H=HALLS[h], n=hallN(st,p), w=n.way?.[0]; let v=n.done?0:DEED*.5*(h==='empty'?near(12,12+Math.max(0,n.deed[0]-H.dn),1):near(...n.deed,2));
+  function hope(st,p){ const h=st.players[p].hall, H=HALLS[h], n=hallN(st,p), w=n.way?.[0]; let v=n.done?0:deedOf(h)*.5*(h==='empty'?near(12,12+Math.max(0,n.deed[0]-H.dn),1):near(...n.deed,2));
     const at=H.hold&&!st.slots.some((_,s)=>holds(st,s,p))?.4:1;
     if(h==='trap') v+=.6*w/H.n1+at*.35/H.n1*zone(st,'pro',p).filter(c=>c.lit||D(c).ph!=null).length;
     if(h==='archive') v+=at*.7*near(w,H.n1,2); if(h==='works') v+=at*[0,.15,.4,.9,1][Math.min(4,w)];
@@ -2673,7 +2673,7 @@ const Lesson = (() => {
     cast('blade','The ritual gave you 2 supplies. Relics stay in play, and there are three kinds. The Parrying Blade is gear: one of your creatures carries it. Give it to the Drill Captain.',v=>!!mine(v,'blade','on'),'Give the Parrying Blade to the Drill Captain.',(d,v)=>v.cards[d.u]?.id==='captain'),
     cast('infirmary','The Infirmary is a blueprint. You build it in your hall, where it works for you all match long. You may have 3 blueprints.',v=>!!mine(v,'infirmary','bp'),'Build the Infirmary.'),
     cast('camp','I borrowed the Siege Camp from Grusk. It is an outpost: you build it at a dungeon where you have a party. It works for whoever holds that dungeon, so a rival can take it over.',v=>!!mine(v,'camp','dun'),'Build the Siege Camp.'),
-    {t:'You are clearing the trial of the Barrow Fields: your graveyard has at least 4 creatures. Tap a dungeon at any time to read its trial, its loot, and its hazard, a rule that only counts there.',next:1,sel:SPOT},
+    {t:'You are clearing the trial of the Barrow Fields: your graveyard has at least 3 creatures. Tap a dungeon at any time to read its trial, its loot, and its hazard, a rule that only counts there.',next:1,sel:SPOT},
     end(5,'End your turn, and the delve will be complete.'),
     wait(7,'Grusk is playing.'),
     {t:'The delve is complete and brings you 1 prestige. The party would retire now, but your Infirmary brings 1 creature home. Choose the Drill Captain: it keeps its gear and its counter.',done:v=>!v.ask,ok:(a,v)=>a.a==='save'&&is(a,v,'captain'),no:'Choose the Drill Captain.'},
@@ -2701,12 +2701,12 @@ const Lesson = (() => {
     send('ropekeeper','b','Send the Ropekeeper to the back line. It has Rope 1: when an ally there would die in a fight, you may pay 1. Then it comes home instead, fully healed.','Send the Ropekeeper to the back line of the Masked Court.'),
     {t:'Your Drill Captain is wounded and exhausted. Haul Them In brings creatures home. They arrive exhausted, but the card gets better at high tide: now they arrive ready. Play it and bring only the Captain home.',done:v=>!!mine(v,'captain','hall'),ok:(a,v)=>a.a==='play'&&is(a,v,'haul')&&(l=>l?l.length&&l.every(u=>v.cards[u]?.id==='captain'):!a.d)(a.dig||a.d?.dig),hi:c=>c.id==='haul'&&c.z==='hand',no:'Play Haul Them In and bring only the Drill Captain home.'},
     {t:'The Captain is ready, so it can rest right away and heal all its damage. Let it rest.',done:v=>!mine(v,'captain','hall')?.dmg,ok:(a,v)=>a.a==='rest'&&is(a,v,'captain'),hi:c=>c.id==='captain'&&c.z==='hall',no:'Let the Drill Captain rest.'},
-    join('bosun','f','The Court asks for 3 different costs. You have a 1 and two 2s there, so you need a 3. Play the Old Bosun into the front line, where it has Guard.','Play the Old Bosun into the front line of the Masked Court.'),
+    join('bosun','f','The Court asks for 2 different costs, and you have a 1 and two 2s there. But Grusk will attack, so your front line needs help. Play the Old Bosun into the front line, where it has Guard.','Play the Old Bosun into the front line of the Masked Court.'),
     end(5,'Keep your last supply for the Rope, and end your turn.'),
     {t:'A new round starts, and the tide falls. Low tide belongs to Dominion, and that means Grusk.',done:v=>!!v.fight||v.turnNo>6,no:'Wait for Grusk.'},
     {t:'A Sand Runner has only 1 might. But at low tide it attacks with +2/+0, and Grusk gives +1/+0. That makes 4 damage. It dies, but it would take your Shieldbearer with it.',next:1},
     {t:'There is the Rope! Pay 1, and the Shieldbearer comes home.',done:v=>!!mine(v,'shield','hall'),ok:(a,v)=>a.a==='rope'&&is(a,v,'shield'),no:'Pay 1 to save the Shieldbearer.'},
-    {t:'Nobody is left behind. The Court still has 3 different costs and 2 creatures in the back line.',done:v=>v.winner!=null,no:'Wait for Grusk.'}];
+    {t:'Nobody is left behind. The Court still has 2 different costs and 2 creatures in the back line.',done:v=>v.winner!=null,no:'Wait for Grusk.'}];
 
   const party=(l,s=SITE)=>l.map(([id,line,more])=>[id,{s,l:line,...more}]);
   const ALL={
@@ -3218,11 +3218,11 @@ const medal=(k,n,done)=>{ const O=r=>`M${-r} 0A${r} ${r} 0 1 0 ${r} 0A${r} ${r} 
   return `<svg class="med" viewBox="-15 -15 30 30" aria-hidden="true">${k==='once'?`<path d="${burst(16,14.4,10.4)}" fill="${on?'#f0c75e':'#3a240a'}" stroke="${on?'#5a3a0c':'#e7c46a'}" stroke-width=".9" stroke-linejoin="round"/><circle r="8.9" fill="${on?'#fbe6ab':'var(--pd)'}"/>${L(O(8.9),1)}`
    :`<circle r="9.6" fill="var(--pd)"/>${L(O(9.6),1.2)}${[0,180].map(a=>`<g transform="rotate(${a})">${L('M-12.7 -3A13 13 0 0 1 8.5 -9.8',1.1)}<path d="M11.8 -6.6L11.2 -12.4L6 -8.7Z" fill="#e7c46a" stroke="#5a3a0c" stroke-width=".7"/></g>`).join('')}`}<text y="4.3" text-anchor="middle" font-weight="800" font-size="12.5" fill="${on?'#5a2a08':'#fff'}">${n}</text></svg>` };
 /* the large card. n (a guild's hallN) adds how far both ways are */
-const hallCard=(h,n)=>{ const H=HALLS[h], [w,o]=n?gauge(h,n):[], way=(k,t,x,now,done)=>`<div class="${done?'dn':''}">${medal(k,k==='once'?DEED:H.pr,done)}<p><b>${t}</b> ${gems(E(x))}${now?` <em>${E(now)}</em>`:''}</p></div>`;
+const hallCard=(h,n)=>{ const H=HALLS[h], [w,o]=n?gauge(h,n):[], way=(k,t,x,now,done)=>`<div class="${done?'dn':''}">${medal(k,k==='once'?deedOf(h):H.pr,done)}<p><b>${t}</b> ${gems(E(x))}${now?` <em>${E(now)}</em>`:''}</p></div>`;
   return `<div class="hcw"><div class="hcard ${atSea(h)?'sea':''}" role="group" aria-label="${E(H.n)}, guildhall" style="${hcol(h)}"><div class="ar">${hallView(h,13)}${hallTop(h)}${rimOf(h,13,1.5)}</div>${ribbon(H.n,'Guildhall'+(H.p?', '+H.p:''),{set:H.set})}<div class="ways">${way('again','Again and again.',H.x,w)}${way('once','Once per match.',onceText(h),n?.done?'Done.':o,n?.done)}</div></div></div>` };
 /* the small card, as it lies on the table */
 const hallSide=(h,n)=>{ const H=HALLS[h], few=(k,l)=>l?`<i>${h==='empty'&&k==='once'?Math.max(0,l[0]-l[1])+'<u> left</u>':`${Math.min(...l)}/${l[1]}`}</i>`:'';
-  return `<span class="side hside ${atSea(h)?'sea':''}" style="${hcol(h)}"><span class="ar">${hallView(h,8)}${rimOf(h,8,2)}</span><span class="ct">${medal('again',H.pr)}${n?n.bet!=null?`<i>${n.bet?'attack':'peace'}</i>`:few('again',n.way):''}</span><span class="ct two">${medal('once',DEED,n?.done)}${n?n.done?'<i>done</i>':few('once',n.deed):''}</span><span class="f ${H.n.length>14?'lo':''}"><i>${E(H.n)}</i></span></span>` };
+  return `<span class="side hside ${atSea(h)?'sea':''}" style="${hcol(h)}"><span class="ar">${hallView(h,8)}${rimOf(h,8,2)}</span><span class="ct">${medal('again',H.pr)}${n?n.bet!=null?`<i>${n.bet?'attack':'peace'}</i>`:few('again',n.way):''}</span><span class="ct two">${medal('once',deedOf(h),n?.done)}${n?n.done?'<i>done</i>':few('once',n.deed):''}</span><span class="f ${H.n.length>14?'lo':''}"><i>${E(H.n)}</i></span></span>` };
 /* a supply that was just used up, shown for a moment */
 const goneCard=c=>{const h=card({...c,hid:0,z:'x',ex:false},{s:1}).replace(/<span class="gm">.*?<\/svg><\/span>/,'').replace(/<(\/?)button/g,'<$1div').replace(/ data-u="[^"]*"/,''); return `<div class="gone" role="status"><div class="two">${h}${h}<div class="big" style="${col(c)}">${broken}</div></div><b>${E(named(D(c))[0])} is used up</b></div>`};
 
@@ -3335,7 +3335,7 @@ function leaf(){ const id=B.id, use=Object.keys(DECKS).filter(k=>copies(k,id)).m
 const LOOKSLIKE=(id,z='dun')=>card({...bare(id),z}).replace('<button','<span').replace(/<\/button>$/,'</span>').replace(/ data-u="[^"]*"/,''); // a small card that can't be tapped
 const SECTIONS=[
 ['start','In short',()=>`<p>You lead a guild of adventurers. Send your creatures into the dungeons, hold them against your rivals, and collect prestige. <b>The first guild with ${V?goal():GOAL} prestige wins.</b></p>
- <ol><li>Play creatures. They arrive in your hall and are ready on your next turn.</li><li>Send them to a dungeon. Your creatures there are your party, and you hold the dungeon.</li><li>There is always one dungeon fewer than guilds, so in a duel both of you fight over the same one. Every dungeon has a trial, such as “Your party has at least 10 might”. Meet it, and keep your party there. This is called clearing the trial.</li><li>If you still meet the trial when your next turn starts, you complete a delve. You get ${DELVE} prestige and the dungeon’s loot, and the party retires to the graveyard.</li></ol>
+ <ol><li>Play creatures. They arrive in your hall and are ready on your next turn.</li><li>Send them to a dungeon. Your creatures there are your party, and you hold the dungeon.</li><li>There is always one dungeon fewer than guilds, so in a duel both of you fight over the same one. Every dungeon has a trial, such as “${DUNGEONS.peaks.trial}”. Meet it, and keep your party there. This is called clearing the trial.</li><li>If you still meet the trial when your next turn starts, you complete a delve. You get ${DELVE} prestige and the dungeon’s loot, and the party retires to the graveyard.</li></ol>
  <p>Your rivals have one round to stop you. They can attack your party or spring a hidden card.</p><p>Your <b>guildhall</b> gives you more ways to gain prestige. Everyone can see it, so plan with it, and watch those of your rivals.</p>`],
 ['cards','Reading a card',()=>`<div class="rfig">${face({id:'shield'})}<ul><li><b>The bright gem</b> is the cost: how many supplies you tap to play the card.</li><li><b>The number on the left</b> is might, the damage a creature deals.</li><li><b>The number on the right</b> is will, the damage it takes to kill it.</li><li><b>Below the name</b> are the card type, its race and its home world. People come from a world behind the gates. Many monsters come from a dungeon, and that counts as their home world. The colour and sign show its principle.</li><li><b>Bold words</b> such as Guard are keywords. Small signs say when something happens. Tap any card in the game to read what its signs and keywords mean.</li></ul></div>
  <div class="rfig">${face({id:'blade'})}<ul><li><b>Ruse</b> means you may hide this card first and play it later for the price behind the word, even on a rival’s turn. See Ruses.</li><li><b>A dark, broken gem</b> is a second price: how many supplies you use up. They go to your graveyard.</li></ul></div>
@@ -3361,7 +3361,7 @@ const SECTIONS=[
  <div class="rduns">${Object.entries(DUNGEONS).map(([id,d])=>`<div class="${id}">${site(id)}<div><b>Trial.</b> ${E(d.trial)}.${d.haz?`<br><b>Hazard.</b> ${E(d.haz)}.`:''}<br><b>Loot.</b> ${E(d.loot)}.${DUNNOTE[id]?`<br><span class="soft">${DUNNOTE[id]}</span>`:''}</div></div>`).join('')}</div>
  <h3>Empty decks</h3><p>If your deck is empty, you stop drawing. The graveyard never becomes a new deck. When every deck is empty and two rounds in a row pass without a delve or prestige from a guildhall, the guild with the most prestige wins. If that is a tie, the guild that delved last wins.</p>`],
 ['halls','Guildhalls',()=>`<p>Every guild has a guildhall. It lies face up beside your guildmaster, so everyone can see how you want to win. A guildhall gives prestige in two ways:</p>
- <ul><li><b>Again and again.</b> This works as often as you manage it.</li><li><b>Once per match.</b> This goal is checked when your turn starts, after your delves. It gives ${DEED} prestige.</li></ul>
+ <ul><li><b>Again and again.</b> This works as often as you manage it.</li><li><b>Once per match.</b> This goal is checked when your turn starts, after your delves. It gives ${DEED} prestige, and at the ${HALLS.tower.n} ${deedOf('tower')}.</li></ul>
  <p>Each guildhall belongs to a principle, and it has to fit your guildmaster. ${HALLS.empty.n} fits everyone. With a ready deck you choose the guildhall before the match. A deck of your own brings the one you built it with.</p>
  <p>A full party, delving alone or having no wounds only gives more prestige if your guildhall says so. When a guildhall says “you may”, you choose the cards you give up, or you keep everything.</p>
  <h3>The guildhalls</h3><div class="rduns rhalls">${Object.entries(HALLS).map(([h,H])=>`<div style="${hcol(h)}">${hallSide(h)}<div><b>${H.p||'For every guildmaster'}</b><p><b>Again and again.</b> ${E(H.x)}</p><p><b>Once per match.</b> ${E(onceText(h))}</p></div></div>`).join('')}</div>`],
@@ -3725,7 +3725,7 @@ const hsign=h=>HALLS[h].p?sign(HALLS[h].p):'';
 const gauge=(h,n)=>{ const G=GAUGE[h]; return [n.bet!=null?`Your bet: ${n.bet?'a rival will attack':'no rival will attack'}`:n.way?`${Math.min(...n.way)} of ${n.way[1]} ${G[0]}`:'', n.done?'Done':h==='empty'?`${n.deed[0]} cards left, ${n.deed[1]} needed`:`${Math.min(...n.deed)} of ${n.deed[1]} ${G[1]}`] };
 function ghall(p){ const {hall:h,hallN:n}=V.players[p], [w,o]=gauge(h,n);
   return `<button class="ghl ${n.done?'done':''}" data-a='{"x":"hallof","p":${p}}' aria-label="${E(`Guildhall ${HALLS[h].n}. ${w?w+'. ':''}Once: ${o}`)}">${hallSide(h,n)}</button>` }
-const onceText=h=>`When your turn starts, if ${HALLS[h].d}, gain ${DEED} prestige.`;
+const onceText=h=>`When your turn starts, if ${HALLS[h].d}, gain ${deedOf(h)} prestige.`;
 /* me.halls remembers the choice for every guildmaster */
 const myHall=()=>{ const l=hallsOf(me.deck), h=me.halls[me.deck]; return l.includes(h)?h:DECKS[me.deck].hall };
 const hallPick=(deck,now,act=h=>({x:'hall',k:deck,v:h}))=>`<section class="hpick"><h2>Your guildhall</h2><div class="opts">${hallsOf(deck).map(h=>`<button class="btn ${h===now?'go':''}" id="hall-${h}" data-a='${E(JSON.stringify(act(h)))}' aria-pressed="${h===now}">${hsign(h)} ${E(HALLS[h].n)}</button>`).join('')}</div>${hallCard(now)}</section>`;
