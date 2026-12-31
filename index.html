@@ -2151,99 +2151,100 @@ if (typeof module !== 'undefined') module.exports = Guild;
 </script>
 <!-- TUTORIAL -->
 <script>
-/* The tutorial: four lessons on the real rules, each with a fixed deal. The first is a whole match, the others start in the middle of one (stage()).
+/* The tutorial: five lessons on the real rules, one dungeon and a guildhall each, each with a fixed deal. The first is a whole match, the others start in the middle of one (stage()).
    deal() lays out the cards, rival() plays the other side from a script, and steps says what to do next. Only rules and texts, the screen is coach() further down.
-   If a card, keyword or dungeon used here changes, play the lessons again: they count on costs, might, will and prestige.
+   If a card, keyword or dungeon used here changes, play the lessons again: they count on costs, might, will, prestige and guildhalls.
    A lesson: n name, t what it is about, foe [deck, name], steps, done the last words, rules the section of the rules that fits.
    A step: t the text, next (1: you read it and press Next, the rival waits) or done(v) when it is finished, ok(a,v) the actions it allows,
    hi(c,v) which cards glow, sel what else glows, no what to say to another action. An action from a menu that is still open has no d. */
 const Lesson = (() => {
-  const GM='tove', COURT=0, SHOP=1;
+  const GM='tove', SITE=0, HALL='.mine [data-a*="hallof"]';
   const ORDER=[ // the top of each deck, in the order it is drawn
-    ['recruit','wyrm','shield','rally','warden','foretold', 'recruit','seer', 'captain','scout','blade','kitchen', 'rally','archivist', 'warden','yard'],
+    ['recruit','wyrm','shield','rally','warden','foretold', 'recruit','seer', 'captain','scout', 'recruit','archivist', 'rally','infirmary'],
     ['vessel','smith','crown','golem','duelist', 'ambusher','crown', 'duelist','walls']];
-  function match(st){ const cs=Object.values(st.cards); let o=1;
-    ORDER.forEach((top,p)=>{ const l=cs.filter(c=>c.own===p&&['deck','hand'].includes(c.z)), first=top.map(id=>l.splice(l.findIndex(c=>c.id===id),1)[0]);
-      [...first,...l].forEach((c,i)=>{ c.z=i<(p?5:6)?'hand':'deck'; c.o=o++ }) });
-    st.o=o; st.slots=[{id:'court',by:0,holder:null},{id:'workshop',by:1,holder:null}]; st.turn=st.first=0; st.log=[]; st.li=0; st.ask=null }
+  /* what the lessons set themselves, so that they don't depend on the starter lists: guildhalls, the tide, and whose one-time goal is already reached */
+  const rules=(st,halls,sea)=>{ st.tide=!!sea; halls.forEach((h,p)=>{ st.players[p].hall=h }) };
+  function match(st){ const cs=Object.values(st.cards); let o=1; rules(st,['table','trap']);
+    ORDER.forEach((top,p)=>{ cs.filter(c=>c.own===p&&['deck','hand'].includes(c.z)).forEach((c,i)=>{ if(top[i]) c.id=top[i]; c.z=i<(p?5:6)?'hand':'deck'; c.o=o++ }) });
+    Object.assign(st,{o,slots:[{id:'wall',by:null,holder:null}],turn:0,first:0,log:[],li:0,ask:null}) }
   /* the middle of a match, on your third turn. Zones hold card ids, or [id,{what is special about it}]; any card may stand in for any other.
-     gm: where the guildmaster is, sup: how many supplies */
-  function stage(st,slots,sides){ let o=1; const all=Object.values(st.cards);
+     gm: where the guildmaster is, sup: how many supplies, more: anything else about the match */
+  function stage(st,slots,halls,sides,more){ let o=1; const all=Object.values(st.cards); rules(st,halls);
     sides.forEach((x,p)=>{ const l=all.filter(c=>c.own===p&&['deck','hand'].includes(c.z)), lay=(z,ids)=>(ids||[]).forEach(i=>{ const [id,more]=Array.isArray(i)?i:[i,{}], c=l.shift(); Object.assign(c,{id,z,o:o++},more) });
       for(const z of ['hand','hall','dun','grave','pro','deck']) lay(z,x[z]); lay('sup',Array(x.sup).fill('kitchen')); l.forEach(c=>{ c.z='deck'; c.o=o++ });
-      if(x.gm) Object.assign(all.find(c=>c.own===p&&c.z==='guild'),x.gm) });
-    Object.assign(st,{o,slots,turn:0,first:0,turnNo:5,round:3,log:[],li:0,ask:null}) }
+      Object.assign(st.players[p],x.is); if(x.gm) Object.assign(all.find(c=>c.own===p&&c.z==='guild'),x.gm) });
+    Object.assign(st,{o,slots,turn:0,first:0,turnNo:5,round:3,log:[],li:0,ask:null},more) }
   const mine=(v,id,z)=>Object.values(v.cards).find(c=>c.id===id&&c.own===v.me&&(!z||c.z===z));
   /* Nix's next action in turn 2, 4, 6 and 8 */
   const packs=v=>v.players[v.me].packs?null:{a:'pack',u:Object.values(v.cards).find(c=>c.own===v.me&&c.z==='hand').u};
   function nix(v){ const n=v.turnNo, has=(id,z)=>{ const c=mine(v,id,z); return c&&!(z==='hall'&&c.ex)?c:null }, go=(id,s)=>({a:'go',u:has(id,'hall').u,s,l:'f'});
     if(!v.players[v.me].packs) return {a:'pack',u:(has('crown','hand')||has('duelist','hand')||has('ambusher','hand')).u};
     if(n===2&&has('vessel','hand')) return {a:'play',u:has('vessel','hand').u,d:{}};
-    if(n===4&&has('vessel','hall')) return go('vessel',COURT);
+    if(n===4&&has('vessel','hall')) return go('vessel',SITE);
     if(n===4&&has('smith','hand')&&!mine(v,'smith','hall')) return {a:'play',u:has('smith','hand').u,d:{}};
-    if(n===6&&has('smith','hall')) return go('smith',COURT);
-    if(n===6&&mine(v,'smith','dun')) return {a:'attack',s:COURT};
+    if(n===6&&has('smith','hall')) return go('smith',SITE);
+    if(n===6&&mine(v,'smith','dun')) return {a:'attack',s:SITE};
     if(n===6&&has('golem','hand')&&!mine(v,'golem','hall')) return {a:'play',u:has('golem','hand').u,d:{}};
-    if(n===8&&has('golem','hall')) return go('golem',SHOP);
     return {a:'end'} }
   const sup=v=>Object.values(v.cards).filter(c=>c.z==='sup'&&c.own===v.me).length, is=(a,v,id)=>v.cards[a.u]?.id===id, KEEP=['recruit','shield','rally'];
   const pack=(n,t)=>({t,done:v=>sup(v)>=n,ok:(a,v)=>a.a==='pack'&&!KEEP.includes(v.cards[a.u]?.id),hi:c=>c.z==='hand'&&!KEEP.includes(c.id),sel:'.mine .sp',no:(a,v)=>a.a==='pack'?`You will need ${CARDS[v.cards[a.u].id].n} soon. Pack another card.`:'Pack a card first.'});
   const play=(id,t,done,where,no)=>({t,done,ok:(a,v)=>a.a==='play'&&is(a,v,id)&&(!a.d||where(a.d)),hi:c=>c.id===id&&['hand','guild'].includes(c.z),no});
   const end=(n,t)=>({t,done:v=>v.turnNo>n,ok:a=>a.a==='end'||a.x==='end',no:'End your turn now.'});
   const wait=(n,t)=>({t,done:v=>v.turnNo>=n,no:'Wait until it is your turn.'});
-  const at=(v,id,s)=>Object.values(v.cards).some(c=>c.id===id&&c.own===v.me&&c.z==='dun'&&c.s===s);
+  const SPOT=`.dun[data-s="${SITE}"]`, there=(v,id)=>Object.values(v.cards).filter(c=>c.id===id&&c.own===v.me&&c.z==='dun').length, at=(v,id)=>there(v,id)>0;
+  const send=(id,l,t,no)=>({t,done:v=>at(v,id),ok:(a,v)=>(a.a||a.x)==='go'&&is(a,v,id)&&a.s===SITE&&(!a.l||a.l===l),hi:c=>c.id===id&&c.z==='hall',sel:SPOT,no});
+  const strike=(t,done=v=>!!v.fight)=>({t,done,ok:a=>a.a==='attack',no:'Press “Attack now”.'});
+  const join=(id,l,t,no)=>play(id,t,v=>at(v,id),d=>d.s===SITE&&(!l||d.l===l),no);
   const FIRST_MATCH=[
-    {t:'I am Tove, and this is your first match. Your rival is Nix. The first guild with 6 prestige wins.',next:1,sel:'.mine .gh .pr'},
-    {t:'You win prestige in dungeons. Each one has a trial. Clear it with your creatures, and you get the prestige written on the dungeon.',next:1,sel:'.dun'},
+    {t:'I am Tove, and this is your first match. Your rival is Nix. The first guild with 5 prestige wins.',next:1,sel:'.mine .gh .pr'},
+    {t:'You win prestige in the dungeon. There is only one, so you will have to share it or fight for it. It has a trial: the Watchfire Wall asks for a full party, which is 5 of your creatures.',next:1,sel:SPOT},
     pack(1,'You pay for cards with supplies, and any card can become one. Pack a card now: you may do that once per turn. The Hearthwyrm costs 6, so it is a good choice. Drag it to your supplies, or tap it.'),
     play('recruit','You have 1 supply, so you can pay for a card that costs 1. Play the Gate Recruit into your hall.',v=>!!mine(v,'recruit','hall'),d=>d.s==null),
     {t:'The left number is might: the damage it deals. The right number is will: the damage it can take. New creatures arrive exhausted. They can act from your next turn on.',next:1,hi:c=>c.id==='recruit'&&c.z==='hall'},
     end(1,'That is all for now. End your turn.'),
     wait(3,'Nix plays by the same rules as you: pack a supply, then play a card.'),
     pack(2,'Your turn. Your supplies are ready again, and you drew 2 cards. Pack another card first.'),
-    {t:'Your Gate Recruit is ready. The Sealed Workshop asks for exactly 1 creature. Send the recruit there.',done:v=>at(v,'recruit',SHOP),ok:(a,v)=>['go','line'].includes(a.a||a.x)&&is(a,v,'recruit')&&(a.a==='line'||a.s===SHOP),hi:c=>c.id==='recruit'&&c.z==='hall',sel:`.dun[data-s="${SHOP}"]`,no:'Send the Gate Recruit to the Sealed Workshop.'},
-    {t:'The trial is cleared! If that is still true when your next turn starts, you complete the delve. It brings 2 prestige, 1 more for delving alone, and 1 more because nobody is wounded.',next:1,sel:`.dun[data-s="${SHOP}"]`},
-    play('shield','Now use your 2 supplies. Play the Shieldbearer into your hall.',v=>!!mine(v,'shield','hall'),d=>d.s==null,a=>a.d?.s===SHOP?'Not there. The Workshop asks for exactly 1 creature.':'Play the Shieldbearer into your hall.'),
-    end(3,'End your turn, and hope that Nix leaves the Workshop alone.'),
+    play('shield','Now use your 2 supplies. Play the Shieldbearer into your hall.',v=>!!mine(v,'shield','hall'),d=>d.s==null,'Play the Shieldbearer into your hall.'),
+    {t:'This is your guildhall, the Long Table. Every guild has one, and it is a second way to prestige. Yours likes company: a delve with a full party brings 3 more. Tap a guildhall at any time to read it.',next:1,sel:HALL},
+    end(3,'So you need 5 creatures, and you have 2. End your turn.'),
     wait(5,'Nix is playing.'),
-    {t:'You completed the delve! Every dungeon also has its own loot. It is your reward on top of the prestige. The Sealed Workshop shows you 4 cards: take the one you like best.',done:v=>!v.ask&&v.players[v.me].prestige>=4,ok:a=>a.a==='dig',no:'Take one of the cards.'},
-    {t:'You have 4 of 6 prestige. After a delve the party retires: your Gate Recruit went to your graveyard, and the Workshop is empty again.',next:1,sel:'.mine .gh .pr'},
-    pack(3,'You also drew your 2 cards. Pack a card.'),
-    {t:'A Willing Vessel holds the Masked Court for Nix. You want that dungeon. Send your Shieldbearer there to attack.',done:v=>at(v,'shield',COURT),ok:(a,v)=>(a.a||a.x)==='go'&&is(a,v,'shield')&&a.s===COURT,hi:c=>c.id==='shield'&&c.z==='hall',sel:`.dun[data-s="${COURT}"]`,no:'Send the Shieldbearer to the Masked Court.'},
-    {t:'Now start the fight. Both sides deal their might as damage at the same time. A creature dies when the damage reaches its will.',done:v=>v.slots[COURT].holder===v.me,ok:a=>a.a==='attack',no:'Press “Attack now”.'},
-    {t:'The Vessel is dead, and the Court is yours. Your Shieldbearer took 1 damage and has 1 will left. Attacking has also exhausted it, so it has 1 less might until your next turn.',next:1,hi:c=>c.id==='shield'&&c.z==='dun'},
-    play('recruit','The Court asks for 3 different costs. The Shieldbearer costs 2. Play a Gate Recruit, which costs 1, straight into the party. Choose the back line: it can’t be hit there while someone stands in front.',v=>at(v,'recruit',COURT),d=>d.s===COURT&&d.l==='b',a=>a.d?.s===COURT?'Choose the back line. The recruit is safer there.':'Play the Gate Recruit into the party at the Masked Court.'),
-    {t:'Nix will want the Court back. Rally the Line is also a ruse: hide it now, and you can use it on a rival’s turn. Hiding a card costs 1.',done:v=>!!mine(v,'rally','pro'),ok:(a,v)=>a.a==='hide'&&is(a,v,'rally'),hi:c=>c.id==='rally'&&c.z==='hand',sel:'.mine .slot',no:'Hide Rally the Line.'},
+    pack(3,'A Willing Vessel holds the Wall for Nix now. You will drive it out. Pack a card first.'),
+    send('shield','f','A party has a front line and a back line. Whoever stands in front fights and gets hit first. Send your Shieldbearer to the front line.','Send the Shieldbearer to the front line of the Watchfire Wall.'),
+    send('recruit','b','Send the Gate Recruit to the back line. It can’t be hit there while someone stands in front.','Send the Gate Recruit to the back line.'),
+    strike('Now start the fight. Both sides deal their might as damage at the same time. A creature dies when the damage reaches its will.',v=>v.slots[SITE].holder===v.me),
+    {t:'The Vessel is dead, and the Wall is yours. Your Shieldbearer took 1 damage and has 1 will left. Attacking has also exhausted your party until your next turn.',next:1,hi:c=>c.id==='shield'&&c.z==='dun'},
+    play('recruit','You have 3 supplies. Play another Gate Recruit straight into the party, in the back line.',v=>there(v,'recruit')>1,d=>d.s===SITE&&d.l==='b',a=>a.d?.s===SITE?'Choose the back line. The recruit is safer there.':'Play the Gate Recruit into the party at the Wall.'),
+    {t:'Nix will want the Wall back. Rally the Line is also a ruse: hide it now, and you can use it on a rival’s turn. Hiding a card costs 1.',done:v=>!!mine(v,'rally','pro'),ok:(a,v)=>a.a==='hide'&&is(a,v,'rally'),hi:c=>c.id==='rally'&&c.z==='hand',sel:'.mine .slot',no:'Hide Rally the Line.'},
     end(5,'Your last supply stays ready. You need it to spring the ruse. End your turn.'),
-    {t:'Nix is playing. Keep an eye on the Court.',done:v=>v.stack.at(-1)?.k==='attack'||v.turnNo>6,no:'Wait for Nix.'},
-    {t:'Nix attacks! Alone, your Shieldbearer would die. Rally the Line heals 2 damage from your party and gives it +2/+0. Spring your ruse!',done:v=>!!v.fight||v.turnNo>6,ok:(a,v)=>a.a==='spring'&&is(a,v,'rally'),no:'Spring Rally the Line. It saves your Shieldbearer.'},
-    {t:'This is the fight. Your Shieldbearer deals 3 and the Ember Smith dies. The Smith deals 1 to your front line, and your Shieldbearer survives.',next:1},
-    wait(7,'The Court is still yours. Nix finishes the turn.'),
+    {t:'Nix is playing. Keep an eye on the Wall.',done:v=>v.stack.at(-1)?.k==='attack'||v.turnNo>6,no:'Wait for Nix.'},
+    {t:'Nix attacks! Your wounded Shieldbearer would die. Rally the Line heals 2 damage from your party and gives it +2/+0. Spring your ruse!',done:v=>!!v.fight||v.turnNo>6,ok:(a,v)=>a.a==='spring'&&is(a,v,'rally'),no:'Spring Rally the Line. It saves your Shieldbearer.'},
+    {t:'This is the fight. Your Shieldbearer deals 4 and the Ember Smith dies. The Smith deals 1, and your Shieldbearer survives.',next:1},
+    wait(7,'The Wall is still yours. Nix finishes the turn.'),
     pack(4,'Your turn. Pack a card, so that you have 4 supplies.'),
-    play(GM,'Now it is my turn! Your guildmaster is never in your deck. You can play them whenever you can pay for them. I cost 3, the third cost that the Court asks for. Play me into the party. If I ever die, I cost 2 more the next time.',v=>at(v,GM,COURT),d=>d.s===COURT,'Play Tove into the party at the Masked Court.'),
-    play('rally','The trial is cleared. But the Shieldbearer is wounded, and a party without wounds brings 1 more prestige. Play Rally the Line from your hand to heal it.',v=>!mine(v,'shield','dun')?.dmg,()=>true,'Play Rally the Line.'),
-    end(7,'The Court brings 1 prestige, and 1 more for no wounds. That makes 6! End your turn.'),
-    {t:'Nix clears a trial, too. But your turn comes first.',done:v=>v.winner!=null,no:'Wait for Nix.'}];
+    join(GM,'','Now it is my turn! Your guildmaster is never in your deck. You can play them whenever you can pay for them, and I cost 3. Play me into the party. If I ever die, I cost 2 more the next time.','Play Tove into the party at the Wall.'),
+    play('recruit','That makes 4 creatures. One more, and the party is full. Then my ability gives each of them +1/+1, too. Play your last Gate Recruit.',v=>there(v,'recruit')>2,d=>d.s===SITE,'Play the Gate Recruit into the party at the Wall.'),
+    {t:'Five creatures: the trial is cleared! If that is still true when your next turn starts, you complete the delve. The Wall brings 2 prestige, and your Long Table 3 more. That makes 5!',next:1,sel:SPOT},
+    end(7,'End your turn, and hold the Wall.'),
+    {t:'Nix looks at your full party and prefers to stay at home.',done:v=>!!v.ask||v.winner!=null,no:'Wait for Nix.'},
+    {t:'You did it! Normally, the whole party retires after a delve and goes to the graveyard. But every dungeon also has loot, and here it brings 1 creature home. Choose one.',done:v=>v.winner!=null,ok:a=>a.a==='save'&&!!a.u,no:'Choose who comes home.'}];
 
-  const send=(id,s,l,t,no)=>({t,done:v=>at(v,id,s),ok:(a,v)=>(a.a||a.x)==='go'&&is(a,v,id)&&a.s===s&&(!a.l||a.l===l),hi:c=>c.id===id&&c.z==='hall',sel:`.dun[data-s="${s}"]`,no});
-  const strike=t=>({t,done:v=>!!v.fight,ok:a=>a.a==='attack',no:'Press “Attack now”.'});
   const FIGHTS=[
-    {t:'This lesson is about fights. The Watch holds the Masked Court with 3 creatures, and you will take it from them.',next:1,sel:`.dun[data-s="${COURT}"]`},
-    send('captain',COURT,'f','A party has a front line and a back line. The front line deals damage, and it is hit first. Send the Drill Captain to the front line.','Send the Drill Captain to the front line of the Masked Court.'),
-    send('recruit',COURT,'f','Creatures that you send together also fight together. The Drill Captain gives allies in the front line +1/+0, so send the Gate Recruit to the front line, too.','Send the Gate Recruit to the front line of the Masked Court.'),
-    send('scout',COURT,'b','In the back line, most creatures deal no damage. The Longbow Scout has Ranged, so it can shoot from there and is hard to hit. Send it to the back line.','Send the Longbow Scout to the back line. It has Ranged.'),
+    {t:'This lesson is about fights. The Watch holds the Masked Court with 3 creatures, and there is no other dungeon. So you will take it from them.',next:1,sel:SPOT},
+    send('captain','f','A party has a front line and a back line. The front line deals damage, and it is hit first. Send the Drill Captain to the front line.','Send the Drill Captain to the front line of the Masked Court.'),
+    send('recruit','f','Creatures that you send together also fight together. The Drill Captain gives allies in the front line +1/+0, so send the Gate Recruit to the front line, too.','Send the Gate Recruit to the front line of the Masked Court.'),
+    send('scout','b','In the back line, most creatures deal no damage. The Longbow Scout has Ranged, so it can shoot from there and is hard to hit. Send it to the back line.','Send the Longbow Scout to the back line. It has Ranged.'),
     strike('Everyone is there. Start the fight.'),
     {t:'Each side adds up its might. You deal 6: the Captain 2, the Recruit 2 and the Scout 2. The Watch deals 4: the Shieldbearer 2, the other two 1 each.',next:1},
     {t:'The Shieldbearer has Guard, so your damage has to kill it first. That takes 2. The other 4 are up to you: tap the creature you want to finish next, then deal the damage.',done:v=>!v.fight,pick:'[data-hit]:nth-child(n+2)',ok:a=>a.a==='hit',no:'Choose who is hit first, then press “Deal damage”.'},
-    {t:'Both sides hit at the same time, so your Gate Recruit died but still dealt its damage. One defender survived. That is why The Watch keeps the Court, and your attackers went home exhausted.',next:1,sel:`.dun[data-s="${COURT}"]`},
+    {t:'Both sides hit at the same time, so your Gate Recruit died but still dealt its damage. One defender survived. That is why The Watch keeps the Court, and your attackers went home exhausted.',next:1,sel:SPOT},
     end(5,'Damage stays on a creature until something heals it. You can’t do more this turn, so end it.'),
     wait(7,'The Watch is playing. Its last defender keeps its wounds, too.'),
     {t:'Your Drill Captain has only 1 will left. A ready creature in your hall can rest: that exhausts it and heals all its damage. Tap the Captain and let it rest.',done:v=>!mine(v,'captain','hall')?.dmg,ok:(a,v)=>a.a==='rest'&&is(a,v,'captain'),hi:c=>c.id==='captain'&&c.z==='hall',no:'Let the Drill Captain rest.'},
-    send(GM,COURT,'f','Now I will take the front line myself. I have 5 will, so I can take a hit for the others.','Send Tove to the front line of the Masked Court.'),
-    send('scout',COURT,'b','The Longbow Scout goes behind me again.','Send the Longbow Scout to the back line.'),
+    send(GM,'f','Now I will take the front line myself. I have 5 will, so I can take a hit for the others.','Send Tove to the front line of the Masked Court.'),
+    send('scout','b','The Longbow Scout goes behind me again.','Send the Longbow Scout to the back line.'),
     strike('Attack once more.'),
     {t:'4 damage against 3 will: the last defender dies. It still deals 1 damage to me.',next:1},
-    {t:'The Court is yours! But look at your party: it is exhausted, and an exhausted creature has 1 less might until your next turn. That is a good moment for a rival to strike back.',next:1,sel:`.dun[data-s="${COURT}"]`}];
+    {t:'The Court is yours! But look at your party: it is exhausted, and an exhausted creature has 1 less might until your next turn. That is a good moment for a rival to strike back.',next:1,sel:SPOT}];
 
   const cast=(id,t,done,no,where=()=>true)=>({t,done,ok:(a,v)=>a.a==='play'&&is(a,v,id)&&(!a.d||where(a.d,v)),hi:c=>c.id===id&&c.z==='hand',no});
   const TYPES=[
@@ -2253,12 +2254,12 @@ const Lesson = (() => {
     cast('blade','The ritual gave you 2 supplies. Relics stay in play, and there are three kinds. The Parrying Blade is gear: one of your creatures carries it. Give it to the Drill Captain.',v=>!!mine(v,'blade','on'),'Give the Parrying Blade to the Drill Captain.',(d,v)=>v.cards[d.u]?.id==='captain'),
     cast('infirmary','The Infirmary is a blueprint. You build it in your hall, where it works for you all match long. You may have 3 blueprints.',v=>!!mine(v,'infirmary','bp'),'Build the Infirmary.'),
     cast('camp','I borrowed the Siege Camp from Grusk. It is an outpost: you build it at a dungeon where you have a party. It works for whoever holds that dungeon, so a rival can take it over.',v=>!!mine(v,'camp','dun'),'Build the Siege Camp.'),
-    {t:'You are clearing the trial of the Barrow Fields: your graveyard has at least 4 creatures. Tap a dungeon at any time to read its trial, its loot, and its hazard, a rule that only counts there.',next:1,sel:`.dun[data-s="${COURT}"]`},
+    {t:'You are clearing the trial of the Barrow Fields: your graveyard has at least 4 creatures. Tap a dungeon at any time to read its trial, its loot, and its hazard, a rule that only counts there.',next:1,sel:SPOT},
     end(5,'End your turn, and the delve will be complete.'),
     wait(7,'Grusk is playing.'),
     {t:'The delve is complete, and the party would retire now. But your Infirmary brings 1 creature home. Choose the Drill Captain: it keeps its gear and its counter.',done:v=>!v.ask,ok:(a,v)=>a.a==='save'&&is(a,v,'captain'),no:'Choose the Drill Captain.'},
     {t:'Now the loot. Some loot happens by itself, such as drawing cards. Here you choose: return a creature from your graveyard to your hand. The Hearthwyrm is the strongest.',done:v=>v.players[v.me].note?.k!=='raise',ok:(a,v)=>a.x==='loot'||a.a==='to'&&a.z==='hand'&&v.cards[a.u]?.z==='grave',no:'Take your loot first.'},
-    {t:'The Captain is home with the Blade. The Siege Camp stayed at the dungeon and waits for the next party, yours or a rival’s. If a creature with gear dies in a party, an ally there picks the gear up.',next:1,sel:`.dun[data-s="${COURT}"]`,hi:c=>c.id==='captain'}];
+    {t:'The Captain is home with the Blade. The Siege Camp stayed at the dungeon and waits for the next party, yours or a rival’s. If a creature with gear dies in a party, an ally there picks the gear up.',next:1,sel:SPOT,hi:c=>c.id==='captain'}];
 
   const answer=(t,done,ok,no,hi)=>({t,done,ok,no,hi});
   const KEYS=[
@@ -2275,22 +2276,40 @@ const Lesson = (() => {
     answer('One more card. Five creatures at one dungeon are a full party, and yours can use Vigil 2: exhaust the creature, and Nix has to pay 2 more or the card is cancelled. Nix can’t pay any more. Keep vigil!',v=>v.players[v.me].vigil===v.turnNo,a=>a.x==='vigil'||a.a==='vigil','Use Vigil.'),
     {t:'Well done! A keyword only counts for the card that has it. Every principle has its own: Decay has Rot, Inspiration has Flourish, Dominion has Overrun. You will meet them one by one.',next:1}];
 
-  const party=(l,s=COURT)=>l.map(([id,line,more])=>[id,{s,l:line,...more}]);
+  const TIDE=[
+    {t:'Welcome to Lowtide, the world of the second set! Its cards bring the tide with them. The first round is high tide, and then it changes every round. It is high tide now.',next:1,sel:'.bar .tide'},
+    {t:'Your guildhall is a ship this time: The Nobody Left Behind. A delve with at least 2 creatures in the back line brings 3 more prestige. You have 1 of 5, and the Masked Court brings 1. So that would win you the match!',next:1,sel:HALL},
+    send('ropekeeper','b','Send the Ropekeeper to the back line. It has Rope 1: when an ally there would die in a fight, you may pay 1. Then it comes home instead, fully healed.','Send the Ropekeeper to the back line of the Masked Court.'),
+    {t:'Your Drill Captain is wounded and exhausted. Haul Them In brings creatures home. They arrive exhausted, but the card gets better at high tide: now they arrive ready. Play it and bring only the Captain home.',done:v=>!!mine(v,'captain','hall'),ok:(a,v)=>a.a==='play'&&is(a,v,'haul')&&(l=>l?l.length&&l.every(u=>v.cards[u]?.id==='captain'):!a.d)(a.dig||a.d?.dig),hi:c=>c.id==='haul'&&c.z==='hand',no:'Play Haul Them In and bring only the Drill Captain home.'},
+    {t:'The Captain is ready, so it can rest right away and heal all its damage. Let it rest.',done:v=>!mine(v,'captain','hall')?.dmg,ok:(a,v)=>a.a==='rest'&&is(a,v,'captain'),hi:c=>c.id==='captain'&&c.z==='hall',no:'Let the Drill Captain rest.'},
+    join('bosun','f','The Court asks for 3 different costs. You have a 1 and two 2s there, so you need a 3. Play the Old Bosun into the front line, where it has Guard.','Play the Old Bosun into the front line of the Masked Court.'),
+    end(5,'Keep your last supply for the Rope, and end your turn.'),
+    {t:'A new round starts, and the tide falls. Low tide belongs to Dominion, and that means Grusk.',done:v=>!!v.fight||v.turnNo>6,no:'Wait for Grusk.'},
+    {t:'A Sand Runner has only 1 might. But at low tide it attacks with +2/+0, and Grusk gives +1/+0. That makes 4 damage. It dies, but it would take your Shieldbearer with it.',next:1},
+    {t:'There is the Rope! Pay 1, and the Shieldbearer comes home.',done:v=>!!mine(v,'shield','hall'),ok:(a,v)=>a.a==='rope'&&is(a,v,'shield'),no:'Pay 1 to save the Shieldbearer.'},
+    {t:'Nobody is left behind. The Court still has 3 different costs and 2 creatures in the back line.',done:v=>v.winner!=null,no:'Wait for Grusk.'}];
+
+  const party=(l,s=SITE)=>l.map(([id,line,more])=>[id,{s,l:line,...more}]);
   const ALL={
-    first:{n:'Your first match',t:'Supplies, creatures, dungeons, and how you win',foe:['nix','Nix'],steps:FIRST_MATCH,deal:match,rival:nix,rules:'start',done:'You know the basics now. In a normal match, you may first put back cards of your opening hand that you don’t like. When your turn ends, you may keep 7 cards.'},
+    first:{n:'Your first match',t:'Supplies, creatures, the dungeon, your guildhall',foe:['nix','Nix'],steps:FIRST_MATCH,deal:match,rival:nix,rules:'start',done:'You know the basics now. In a normal match, you choose your guildhall, and you may put back opening cards that you don’t like. When your turn ends, you may keep 7 cards. With three or four guilds, there is one more dungeon for each.'},
     fights:{n:'Fights',t:'Lines, damage, who is hit first, wounds',foe:['tove','The Watch'],steps:FIGHTS,rules:'fights',done:'On your own turn, you may also change the lines of a party, or call a ready creature home from a dungeon. That exhausts it.',
-      deal:st=>stage(st,[{id:'court',by:0,holder:1},{id:'workshop',by:1,holder:null}],[
+      deal:st=>stage(st,[{id:'court',by:null,holder:1}],['table','war'],[
         {hand:['warden','foretold'],hall:['captain','recruit','scout'],sup:3,gm:{z:'hall',ex:true}},
         {hand:['yard','foretold','wyrm'],dun:party([['shield','f'],['archivist','f'],['seer','f']]),sup:3}])},
-    types:{n:'Card types and loot',t:'Sorceries, rituals, gear, blueprints, outposts',foe:['grusk','Grusk'],steps:TYPES,rules:'types',done:'Creatures have no subtype. Below their name you find their race and their home world.',
-      deal:st=>stage(st,[{id:'barrow',by:0,holder:0},{id:'peaks',by:1,holder:null}],[
+    types:{n:'Card types and loot',t:'Sorceries, rituals, gear, blueprints, outposts',foe:['grusk','Grusk'],steps:TYPES,rules:'types',done:'Creatures have no subtype. Below their name you find their race and their home world. Your guildhall is no card of your deck: it lies beside it, like your guildmaster.',
+      deal:st=>stage(st,[{id:'barrow',by:null,holder:0}],['table','war'],[
         {hand:['shoulder','blade','infirmary','camp'],dun:party([['captain','f'],['recruit','f'],['oath','x',{prog:4}]]),grave:['wyrm','warden','shield','scout'],sup:6},
         {hand:['breaker','grasp','summons'],sup:3}])},
     keys:{n:'Keywords and ruses',t:'Reading cards, hiding them, answering a rival',foe:['nix','Nix'],steps:KEYS,rules:'keywords',done:'The rules list every keyword and every sign.',
-      deal:st=>stage(st,[{id:'wall',by:0,holder:0},{id:'workshop',by:1,holder:null}],[
-        {hand:['seercat','coming','wyrm'],hall:['archivist'],dun:party([['recruit','f'],['shield','f'],['warden','f'],['captain','f'],['scout','b']]),pro:['rally'],deck:['foretold','seer','blade','stars'],sup:5},
+      deal:st=>stage(st,[{id:'wall',by:null,holder:0}],['table','trap'],[
+        {hand:['seercat','coming','wyrm'],hall:['archivist'],dun:party([['recruit','f'],['shield','f'],['warden','f'],['captain','f'],['scout','b']]),pro:['rally'],deck:['foretold','seer','blade','stars'],sup:5,is:{feat:true,prestige:2}},
         {hand:['golem','vessel','crown'],pro:['floor'],sup:3}]),
-      rival:v=>{ const c=id=>mine(v,id,'hand'); return c('golem')?{a:'play',u:c('golem').u,d:{}}:c('vessel')&&{a:'play',u:c('vessel').u,d:{}} }}};
+      rival:v=>{ const c=id=>mine(v,id,'hand'); return c('golem')?{a:'play',u:c('golem').u,d:{}}:c('vessel')&&{a:'play',u:c('vessel').u,d:{}} }},
+    tide:{n:'Lowtide',t:'The second set: the tide, Rope, a ship as your guildhall',foe:['grusk','Grusk'],steps:TIDE,rules:'tide',done:'You find these cards in the Lowtide pack. The tide runs in every match in which somebody plays them, and then it counts for everyone.',
+      deal:st=>stage(st,[{id:'court',by:null,holder:0}],['ship','war'],[
+        {hand:['haul','bosun','cutloose'],hall:['ropekeeper'],dun:party([['captain','f',{dmg:3,ex:true}],['shield','f'],['recruit','b']]),sup:5,is:{prestige:1}},
+        {hand:['breaker','grasp','summons'],hall:['sandrunner'],sup:3}],{tide:true,first:1}),
+      rival:v=>at(v,'sandrunner')?{a:'attack',s:SITE}:mine(v,'sandrunner','hall')&&!mine(v,'sandrunner','hall').ex?{a:'go',u:mine(v,'sandrunner','hall').u,s:SITE,l:'f'}:null}};
   const deal=(st,id)=>{ ALL[id].deal(st); return st };
   const rival=(v,id)=>v.fight?{a:'hit'}:v.stack.length?{a:'pass'}:ALL[id].rival===nix?nix(v):(id==='keys'&&!v.players[v.me].packs?{a:'pack',u:mine(v,'crown','hand').u}:packs(v))||ALL[id].rival?.(v)||{a:'end'};
   return {GM,ALL,deal,rival};
@@ -3292,7 +3311,7 @@ function early(a){ const s=lesson(); if(!s||a.a==='art'||s.ok?.(a,V)) return fal
 /* after every drawing: the glow, and the words again in a window that covers them */
 function guide(){ const s=lesson(); if(!s) return; const box=document.querySelector('.veil .sheet'), glow=e=>e?.classList.add('tut');
   if(box&&(S?S.loot:V.ask||V.fight)) box.querySelector('h2')?.insertAdjacentHTML('beforebegin',coach());
-  (box||document.getElementById('t')).querySelectorAll('[data-a]').forEach(b=>{ let a=JSON.parse(b.dataset.a); if(a.x==='way') a={a:a.v,u:a.u}; if(a.x==='packing'&&s.hi&&s.sel==='.mine .sp'||s.ok?.(a,V)) glow(b) });
+  (box||document.getElementById('t')).querySelectorAll('[data-a]').forEach(b=>{ let a=JSON.parse(b.dataset.a); if(a.x==='way') a={a:a.v,u:a.u,...(a.dig&&{dig:a.dig})}; if(a.x==='packing'&&s.hi&&s.sel==='.mine .sp'||s.ok?.(a,V)) glow(b) });
   if(box&&s.pick) box.querySelectorAll(s.pick).forEach(glow);
   if(box) return; if(s.sel) document.querySelectorAll('#t '+s.sel).forEach(glow); if(s.hi) Object.values(V.cards).filter(c=>!c.hid&&c.own===V.me&&s.hi(c,V)).forEach(c=>glow(document.querySelector(`#t [data-u="${CSS.escape(c.u)}"]`)));
   if(seen1!==at1){ seen1=at1; [[...document.querySelectorAll('.board .tut')].at(-1),document.querySelector('.hand .tut')].forEach(e=>e?.scrollIntoView({block:'nearest',inline:'nearest'})) } }
@@ -3690,7 +3709,7 @@ const follow=()=>{ while(lesson()&&!lesson().next&&lesson().done?.(V)) at1++; //
   if(taught()&&V.winner==null&&at1>=course().steps.length&&S?.k!=='lessonDone'){ mark1(); S={k:'lessonDone'}; confetti(false) } };
 function local(a){ const c=V?.cards[a.u]; fail='';
   const I=()=>({...me,lone:W==='friends'?me.lone:lonely(),own:mydeck(me.own)||null,hall:myHall()}), N=()=>{me.name=(document.getElementById('name')?.value??me.name).trim().slice(0,18)||'Player';Net.store.set('me',me)};
-  ({ learn(){ const k=Object.hasOwn(Lesson.ALL,a.k||'')?a.k:'first', [deck,name]=Lesson.ALL[k].foe; N(); anew(); at1=0; seen1=-1; Net.host({name:me.name,deck:Lesson.GM},null,false,{lesson:k,level:'easy',deck,name}) }, lessons(){ S={k:'lessons'}; render() }, next(){ at1++; follow(); render(); Net.go() },
+  ({ learn(){ const k=Object.hasOwn(Lesson.ALL,a.k||'')?a.k:'first', [deck,name]=Lesson.ALL[k].foe; N(); anew(); at1=0; seen1=-1; Net.host({name:me.name,deck:Lesson.GM},null,false,{lesson:k,level:'easy',deck,name,rules:{lone:true}}) }, lessons(){ S={k:'lessons'}; render() }, next(){ at1++; follow(); render(); Net.go() },
     taught(){ Net.leave(); anew(); L=null; status=''; visit('#my-guild'); scrollTo(0,0) }, gallery(){visit('#gallery');scrollTo(0,0)}, back, flip(){flip(a.n)}, only(){only[a.k]=a.v;render()},
     testmode(){Desk.turn(a.on)}, sim(){Arena.act(a)}, testclean(){Desk.wipe()}, ...HALLDO(a,N), host(){N();Net.host(I())}, solo(){N();S=null;Net.host(I(),null,true)}, foe(){ if(a.k==='foes'){ me.pairs=a.v==='pairs'; if(!me.pairs) me.foes=a.v } else if(a.k!=='rival') me[a.k]=a.v; else me.rivals=!a.v?[]:me.rivals.includes(a.v)?me.rivals.filter(k=>k!==a.v):[...me.rivals,a.v]; me.rivals=me.rivals.slice(-(me.pairs?2:me.foes));Net.store.set('me',me);render()},
     bot(){ N(); anew(); const mix=l=>l.map(k=>[Math.random(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]), n=me.pairs?2:me.foes, l=me.rivals.filter(k=>lonely()||!LONERS.includes(k)), more=mix([...Object.keys(DECKS),...loners()].filter(k=>n===1||!l.includes(k)&&k!==me.deck&&!(me.pairs&&k===me.mate))); // several surprises bring different decks
