@@ -898,7 +898,7 @@ const HALLS = {
   stage: {n:'Theatre', p:'Inspiration', pr:1, n1:3, hold:1, dn:6, x:'Once each turn, when you have played a creature, a spell and a relic in that turn and hold a dungeon, gain 1 prestige.', d:'at least 6 spells and relics are in your graveyard'},
   spring: {n:'Healing Spring', p:'Renewal', pr:2, dn:20, x:'When you delve and no creature in the party is wounded, gain 2 more prestige.', d:'your creatures without wounds have at least 20 will together'},
   war: {n:'War Room', p:'Dominion', pr:1, dn:8, x:'When you attack and take a dungeon from a rival, gain 1 prestige.', d:'at least 8 creatures are in one rival’s graveyard'},
-  trap: {n:'Trapdoor', p:'Deceit', pr:1, n1:3, dn:5, x:'Every third time you spring a ruse, gain 1 prestige.', d:'you have sprung at least 5 ruses in this match'},
+  trap: {n:'Trapdoor', p:'Deceit', pr:1, n1:3, hold:1, dn:5, x:'Every third time you spring a ruse while you hold a dungeon, gain 1 prestige.', d:'you have sprung at least 5 ruses while you held a dungeon'},
   tower: {n:'Lonely Tower', p:'Obsession', pr:1, dn:7, x:'When you delve with a single creature, gain 1 more prestige.', d:'one of your creatures has at least 7 might'},
   works: {n:'Workshop', p:'Obsession', pr:1, n1:3, pay:1, hold:1, dn:4, x:'When your turn starts, if you hold a dungeon and have at least 3 relics in play, you may destroy one of them. If you do, gain 1 prestige.', d:'you have at least 4 relics in play'},
   crypt: {n:'Crypt', p:'Decay', pr:1, n1:4, pay:2, hold:1, dn:8, x:'When your turn starts, if you hold a dungeon and at least 4 creatures are in your graveyard, you may put 2 of them under your deck. If you do, gain 1 prestige.', d:'at least 8 creatures are in your graveyard'},
@@ -1974,7 +1974,7 @@ const Engine = (() => {
     if(!ty.includes(kindOf(c))&&ty.push(kindOf(c))===2){ const n=zone(st,'bp',p).filter(k=>k.id==='stage').length; may(st,p,'draw',n,'The Open Stage');
       if(all(st).some(k=>k.id==='languages'&&k.own===p&&inPlay(k))) (st.mays??=[]).push({w:'step',p,both:true,by:'languages'}) }
     if(c.id==='painter'&&!fl) delete d.t; // no Flourish, no target
-    if(told&&me.hall){ me.ruses=(me.ruses||0)+1; if(me.hall==='trap'&&me.ruses%HALLS.trap.n1===0) reward(st,p,HALLS.trap.pr,`${me.ruses} ruses sprung`) }
+    if(told&&me.hall==='trap'&&inside(st,p)){ me.ruses=(me.ruses||0)+1; if(me.ruses%HALLS.trap.n1===0) reward(st,p,HALLS.trap.pr,`${me.ruses} ruses sprung`) }
     if(me.hall==='stage'&&me.act3!==st.turnNo&&WAY.stage(st,p)===HALLS.stage.n1&&inside(st,p)){ me.act3=st.turnNo; reward(st,p,HALLS.stage.pr,'a creature, a spell and a relic in one turn') }
     push(st,{k:'card',u:c.u,by:p,d,fl,...(told&&{told}),...(wet&&{wet}),...(rose&&{rose}),...(feed&&{n:feed}),label:cd.n}) }
 
@@ -2094,7 +2094,7 @@ const Bot = (() => {
   const near=(a,b,k)=>Math.max(0,Math.min(1,a/b))**k;
   function hope(st,p){ const h=st.players[p].hall, H=HALLS[h], n=hallN(st,p), w=n.way?.[0]; let v=n.done?0:DEED*.5*(h==='empty'?near(12,12+Math.max(0,n.deed[0]-H.dn),1):near(...n.deed,2));
     const at=H.hold&&!st.slots.some((_,s)=>holds(st,s,p))?.4:1;
-    if(h==='trap') v+=.6*w/H.n1+.35/H.n1*zone(st,'pro',p).filter(c=>c.lit||D(c).ph!=null).length;
+    if(h==='trap') v+=.6*w/H.n1+at*.35/H.n1*zone(st,'pro',p).filter(c=>c.lit||D(c).ph!=null).length;
     if(h==='archive') v+=at*.7*near(w,H.n1,2); if(h==='works') v+=at*[0,.15,.4,.9,1][Math.min(4,w)];
     if(h==='crypt') v+=at*.6*near(w,H.n1,2);
     if(h==='landing') v+=Math.min(2,w)*.5; if(h==='twice') v+=Math.min(2,field(st,c=>c.own===p&&c.rose).length)*.25; if(st.players[p].bet) v+=st.players[p].bet.yes===!!st.players[p].bet.hit?.8:0;
