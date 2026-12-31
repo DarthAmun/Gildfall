@@ -575,6 +575,13 @@ const KEYWORDS = {
 };
 /* After this, k holds the names, kx the numbers and kl the words in front that say when it happens.
    The rules know each keyword only with the words it has now: a new combination also needs a line in the rules. */
+/* Cards that change a dungeon: parties and outposts stay, only trial, hazard and loot are new. What they do is remake() in the rules */
+Object.assign(CARDS, {
+  hollin: {n:'Hollin Greenwake, Who Brings the Wood', p:'Loyalty + Renewal', c:3, t:'Guildmaster', s:'Elf', m:3, w:4, k:[],
+    x:'When you take a dungeon, you may turn it into Everwood Grove. It changes back after the next delve.'},
+  redrawn: {n:'The Redrawn Map', p:'Wisdom', c:2, t:'Spell', s:'Sorcery', k:[], x:'Replace a dungeon with another of your three dungeons.'},
+  wrongdoor: {n:'The Wrong Door', p:'Deceit', c:1, ph:0, on:'party', t:'Spell', s:'Sorcery', k:[], x:'Replace that dungeon with another random one.'}
+});
 /* The second set, Lowtide. More cards join as they are built. The Tide itself is tide() in the rules. */
 for(const [id,d] of Object.entries({
   ropekeeper: {n:'Ropekeeper', p:'Loyalty', c:2, t:'Creature', s:'Human', h:'Lowtide', m:1, w:3, q:'Common', k:['Rope 1'], x:'At high tide, this creature’s Rope works from the front line too.'},
@@ -603,14 +610,6 @@ const LOWTIDE=Object.getOwnPropertyNames(CARDS).filter(id=>CARDS[id].set==='lowt
 Object.values(CARDS).forEach(d=>{ d.kx={}; d.kl={}; d.k=d.k.map(t=>{ const [,l,w,x]=t.match(/^(?:(.+): )?(\w+)(?: (\d+))?$/); if(x) d.kx[w]=+x; if(l) d.kl[w]=l; return w }) });
 /* What Pell plays face down. It is no card of its own, so no list shows it: not the gallery, not the packs, not the deck builder */
 Object.defineProperty(CARDS,'mask',{value:{n:'Mask', p:'Deceit', c:2, t:'Creature', s:'Mask', m:2, w:2, k:[], kx:{}, kl:{}, q:'Common', x:'A card played face down. Reveal it when it leaves play.'}});
-/* Cards that change a dungeon. For now they are only in the "One dungeon" mode (LONERS, MORE), so no list shows them either: not the gallery, not the packs, not the deck builder.
-   To let them into the normal game, move them up into CARDS, DECKS and RARITY. What they do is remake() in the rules */
-for(const [id,d] of Object.entries({
-  hollin: {n:'Hollin Greenwake, Who Brings the Wood', p:'Loyalty + Renewal', c:3, t:'Guildmaster', s:'Elf', m:3, w:4, q:'Uncommon',
-    x:'When you take a dungeon, you may turn it into Everwood Grove. It changes back after the next delve.'},
-  redrawn: {n:'The Redrawn Map', p:'Wisdom', c:2, t:'Spell', s:'Sorcery', q:'Uncommon', x:'Replace a dungeon with another of your guildmaster’s three dungeons.'},
-  wrongdoor: {n:'The Wrong Door', p:'Deceit', c:1, ph:0, on:'party', t:'Spell', s:'Sorcery', q:'Uncommon', x:'Replace that dungeon with another random one.'}
-})) Object.defineProperty(CARDS,id,{value:{k:[], kx:{}, kl:{}, ...d}});
 /* Signs: texts here are written in full words, and the large card shows these words as signs. Tapping a card explains the signs and keywords it uses.
    SIGNS: name and meaning of each sign. SHORT: words at the start of a text, and the signs that stand for them (drawings are in DRAW). */
 const SIGNS = {
@@ -646,51 +645,50 @@ const WHEN = {
   trial:'when a rival ends their turn while clearing a trial',
   press:'when a rival attacks you or ends their turn while clearing a trial'
 };
-/* The first four belong to the simple guildmasters, for learning the game. They are the starter decks, see STARTERS. */
+/* The ready decks: 60 cards, three dungeons and a guildhall (HALLS) each. The first four belong to the simple guildmasters, for learning the game. They are the starter decks, see STARTERS. */
 const DECKS = {
-  tove: {gm:'tove', dungeons:['wall','barrow','court'],
-    list:{recruit:3,shield:3,warden:3,captain:3,wyrm:2,blade:1,rally:3,infirmary:2,yard:3,kitchen:2,archivist:3,scout:3,seer:3,coming:3,foretold:3},
+  tove: {gm:'tove', dungeons:['wall','barrow','court'], hall:'table',
+    list:{recruit:3,shield:3,warden:3,captain:3,wyrm:3,blade:2,rally:3,infirmary:2,yard:3,kitchen:2,archivist:3,scout:3,seer:3,coming:3,foretold:3,banner:3,redrawn:3,owl:3,mason:3,innkeeper:2,seercat:2,shoulder:1,oath:1},
     how:'Keep five creatures together. A full party makes everyone in it stronger.'},
-  nix: {gm:'nix', dungeons:['workshop','academy','court'],
-    list:{vessel:1,smith:3,golem:3,duelist:3,crown:3,again:3,burn:3,courier:3,walls:3,viper:3,ambusher:3,dagger:3,floor:3,empty:3},
+  nix: {gm:'nix', dungeons:['workshop','academy','court'], hall:'trap',
+    list:{vessel:1,smith:3,golem:3,duelist:3,crown:3,again:3,burn:3,courier:3,walls:3,viper:3,ambusher:3,dagger:3,floor:3,empty:3,seller:3,runner:2,mechanic:2,wrench:3,wine:3,prize:2,mirror:2,wrongdoor:3},
     how:'Hide cards and spring them when your rivals attack. Every ruse brings a new card.'},
-  grusk: {gm:'grusk', dungeons:['peaks','barrow','academy'],
-    list:{conscript:3,drummer:3,breaker:3,peakwyrm:2,splitter:3,summons:3,borrowed:2,camp:2,toll:1,rat:3,pilgrim:3,boar:3,cantor:3,bury:3,grasp:3},
+  grusk: {gm:'grusk', dungeons:['peaks','barrow','academy'], hall:'war',
+    list:{conscript:3,drummer:3,breaker:3,peakwyrm:2,splitter:3,summons:3,borrowed:2,camp:2,toll:1,rat:3,pilgrim:3,boar:3,cantor:3,bury:3,grasp:3,pikeman:3,marshal:3,widow:3,bones:3,herald:2,rise:3,badair:3},
     how:'Attack first and attack often. Your creatures hit harder when they do.'},
-  linnet: {gm:'linnet', dungeons:['fair','everwood','court'],
-    list:{apprentice:3,improviser:3,drake:3,burst:3,idea:3,tune:3,stage:2,sprout:3,gardener:3,mender:3,colossus:2,spring:3,ox:3,charm:3},
+  linnet: {gm:'linnet', dungeons:['fair','everwood','court'], hall:'stage',
+    list:{apprentice:3,improviser:3,drake:3,burst:3,idea:3,tune:3,stage:3,sprout:3,gardener:3,mender:3,colossus:3,spring:3,ox:3,charm:3,poet:3,shepherd:3,painter:3,conductor:2,compost:2,rain:2,harvest:1,coat:1,acorn:1},
     how:'Mix card types and fill your graveyard. It brings you new cards, and some come back.'},
-  morrow: {gm:'morrow', dungeons:['court', 'academy', 'barrow'],
-    list:{viper:3,ambusher:3,courier:3,seller:3,twin:2,owl:2,scout:3,herald:2,robber:3,pilgrim:3,widow:2,coming:3,grasp:3,foretold:2,wine:2,floor:1},
+  morrow: {gm:'morrow', dungeons:['court', 'academy', 'barrow'], hall:'trap',
+    list:{viper:3,ambusher:3,courier:3,seller:3,twin:2,owl:3,scout:3,herald:2,robber:3,pilgrim:3,widow:2,coming:3,grasp:3,foretold:2,wine:2,floor:1,bones:3,seercat:2,empty:3,dagger:3,walls:2,redrawn:3,wrongdoor:3},
     how:'Bury your cards face down and hide them again. Nobody knows if it is a ruse or a bluff.'},
-  bram: {gm:'bram', dungeons:['wall', 'peaks', 'everwood'],
-    list:{captain:3,banner:3,warden:3,shield:3,breaker:3,acorn:3,mender:3,drummer:2,marshal:2,shepherd:3,colossus:2,pikeman:2,spring:3,summons:3,blade:2},
+  bram: {gm:'bram', dungeons:['wall', 'peaks', 'everwood'], hall:'spring',
+    list:{captain:3,banner:3,warden:3,shield:3,breaker:3,acorn:3,mender:3,drummer:2,marshal:2,shepherd:3,colossus:2,pikeman:2,spring:3,summons:3,blade:3,ox:3,sprout:2,infirmary:2,yard:2,charm:3,splitter:2,compost:2,rally:2,harvest:1},
     how:'Plant seeds for small plays, or save them for a war. Every conquest brings the next harvest.'},
-  fenna: {gm:'fenna', dungeons:['workshop', 'fair', 'peaks'],
-    list:{painter:3,breaker:3,collector:3,improviser:3,masterpiece:2,drummer:2,smith:2,apprentice:2,drake:2,burst:3,summons:3,again:3,burn:2,idea:2,wrench:3,splitter:2},
+  fenna: {gm:'fenna', dungeons:['workshop', 'fair', 'peaks'], hall:'works',
+    list:{painter:3,breaker:3,collector:3,improviser:3,masterpiece:3,drummer:2,smith:2,apprentice:2,drake:2,burst:3,summons:3,again:3,burn:3,idea:3,wrench:3,splitter:2,duelist:3,poet:3,marshal:3,prize:2,coat:2,crown:2,borrowed:2},
     how:'Play your best spells twice, and throw gear into the machine before it explodes.'},
-  pell: {gm:'pell', dungeons:['fair', 'wall', 'court'],
-    list:{twin:3,painter:3,viper:3,seller:3,captain:3,ambusher:3,banner:3,warden:3,runner:3,shield:3,improviser:3,juggler:2,poet:2,burst:3},
+  pell: {gm:'pell', dungeons:['fair', 'wall', 'court'], hall:'stage',
+    list:{twin:3,painter:3,viper:3,seller:3,captain:3,ambusher:3,banner:3,warden:3,runner:3,shield:3,improviser:3,juggler:2,poet:2,burst:3,idea:3,rally:2,floor:3,empty:2,wine:2,coat:2,dagger:3,wrongdoor:3},
     how:'Send masks into the dungeons, keep some supplies ready, and show the true face in the middle of a fight.'},
-  avenor: {gm:'avenor', dungeons:['wall','barrow','court'],
-    list:{recruit:3,shield:3,warden:3,captain:3,wyrm:2,blade:1,rally:3,infirmary:2,yard:3,kitchen:2,archivist:3,scout:3,seer:3,coming:3,foretold:3},
+  hollin: {gm:'hollin', dungeons:['wall','fair','court'], hall:'spring',
+    list:{recruit:3,shield:3,warden:3,captain:3,banner:3,sprout:3,keeper:3,mender:3,shepherd:3,gardener:2,colossus:2,rally:3,rain:2,charm:2,infirmary:2,innkeeper:2,wyrm:2,mason:2,yard:2,kitchen:2,acorn:3,spring:2,ox:3,shoulder:1,compost:1},
+    how:'Take the dungeon and let the wood grow over it. In Everwood Grove, your party heals and only has to stay alive.'},
+  avenor: {gm:'avenor', dungeons:['wall','barrow','court'], hall:'archive',
+    list:{recruit:3,shield:3,warden:3,captain:3,wyrm:2,blade:3,rally:3,infirmary:3,yard:3,kitchen:2,archivist:3,scout:3,seer:3,coming:3,foretold:3,banner:2,mason:3,omens:2,seercat:2,oath:2,book:2,starroom:1,redrawn:3},
     how:'Build at home and keep watch. A full party that stands ready is rewarded.'},
-  corvane: {gm:'corvane', dungeons:['workshop','academy','court'],
-    list:{vessel:3,smith:3,golem:3,duelist:2,crown:2,again:3,burn:3,lab:2,courier:2,walls:2,viper:3,ambusher:3,dagger:3,floor:3,empty:3},
+  corvane: {gm:'corvane', dungeons:['workshop','academy','court'], hall:'tower',
+    list:{vessel:3,smith:3,golem:3,duelist:2,crown:3,again:3,burn:3,lab:3,courier:3,walls:3,viper:3,ambusher:3,dagger:3,floor:3,empty:3,nobody:3,collector:3,wrench:3,mirror:2,prize:2,wrongdoor:3},
     how:'Hide the pieces. Then fuse one monster in a single turn.'},
-  maerith: {gm:'maerith', dungeons:['peaks','barrow','academy'],
-    list:{conscript:3,drummer:3,breaker:3,peakwyrm:2,splitter:3,summons:3,borrowed:2,camp:2,toll:1,rat:3,pilgrim:3,boar:3,cantor:3,bury:3,grasp:3},
+  maerith: {gm:'maerith', dungeons:['peaks','barrow','academy'], hall:'crypt',
+    list:{conscript:3,drummer:3,breaker:3,peakwyrm:3,splitter:3,summons:3,borrowed:3,camp:3,toll:1,rat:3,pilgrim:3,boar:3,cantor:3,bury:3,grasp:3,general:2,widow:2,bones:2,robber:2,marshal:2,badair:3,bell:2,shovel:1,tear:1},
     how:'Strike first and build where you win. Then raise whoever fell.'},
-  virelai: {gm:'virelai', dungeons:['fair','everwood','court'],
-    list:{apprentice:3,improviser:3,drake:3,burst:3,idea:3,tune:3,stage:2,sprout:3,gardener:3,mender:3,colossus:2,spring:3,ox:3,charm:3},
+  virelai: {gm:'virelai', dungeons:['fair','everwood','court'], hall:'spring',
+    list:{apprentice:3,improviser:3,drake:3,burst:3,idea:3,tune:3,stage:3,sprout:3,gardener:3,mender:3,colossus:3,spring:3,ox:3,charm:3,poet:3,painter:3,shepherd:3,conductor:2,muse:2,harvest:2,rain:2,coat:1},
     how:'Mix creatures, spells and relics. What you lose comes back.'}
 };
-const ROAMERS = ['morrow','bram','fenna','pell']; // three principles each. They have no campaign and no boss battle either: they join after the first win against them on Medium
+const ROAMERS = ['morrow','bram','fenna','pell','hollin']; // they have no campaign and no boss battle either: they join after the first win against them on Medium
 const STARTERS = ['tove','nix','grusk','linnet']; // the decks a new guild chooses from. They have no campaign and no boss battle: they join after the first win against them
-const LONERS = ['hollin']; // guildmasters who only play "One dungeon". Object.keys(DECKS) doesn't list them
-Object.defineProperty(DECKS,'hollin',{value:{gm:'hollin', dungeons:['wall','fair','court'],
-  list:{recruit:3,shield:3,warden:3,captain:3,banner:3,sprout:3,keeper:3,mender:3,shepherd:3,gardener:2,colossus:2,rally:3,rain:2,charm:2,infirmary:2},
-  how:'Take the dungeon and let the wood grow over it. In Everwood Grove, your party heals and only has to stay alive.'}});
 /* need: how much the trial asks for, sg: whose sign stands in for a picture that is still missing. Which dungeons a deck brings is in DECKS. */
 const DUNGEONS = {
   peaks: {n:'Dragon Peaks', pr:3, trial:'Your party has at least 10 might', haz:'Attacking parties deal 2 more damage', loot:'Draw 1 card'},
@@ -716,7 +714,7 @@ const PICS = {marn:'50% 15%', ropekeeper:'50% 20%', bosun:'50% 18%', rower:'50% 
   charm:'50% 50%', yard:'60% 40%', kitchen:'42% 40%', camp:'56% 35%', toll:'50% 15%', burn:'50% 20%', floor:'50% 35%', empty:'52% 20%', blade:'50% 40%',
   infirmary:'50% 60%', crown:'50% 20%', lab:'50% 40%', walls:'50% 40%', dagger:'50% 55%',
   wall:'50% 0%', workshop:'50% 35%', fair:'50% 15%', everwood:'50% 70%'};
-const GOAL = 6, PAIRGOAL = 10; // prestige to win, alone and as a pair
+const GOAL = 5, PAIRGOAL = 10; // prestige to win, alone and as a pair
 /* Boss battles of your guild: a guildmaster who bends the rules. n name, turn and rage: what the player reads. What they do is BOSS in the rules.
    'rage' happens once, when the boss's turn starts and a rival has RAGE prestige. */
 const RAGE = 3;
@@ -771,11 +769,6 @@ const ODD = {
   market: {n:'Market Day', x:'Each guild draws 1 more card when its turn starts.', art:'fair'},
   heirlooms: {n:'Heirlooms', x:'Each guild starts with a random blueprint in play.', art:'walls'}
 };
-/* "One dungeon": a mode to try other base rules, for two guilds. newGame(…,{lone:true}) turns it on, look for st.lone in the Engine: one dungeon,
-   a guildhall for every guild (HALLS), a goal of LONEGOAL prestige, and everyone plays the deck of their guildmaster with 20 more cards (MORE).
-   To take it out again: delete this block and everything with "lone" or "hall" as a guildhall in this file. */
-const LONEGOAL = 5;
-const LONE = {n:'One dungeon', x:`There is only one dungeon, for both guilds. Every guild has a guildhall with its own ways to gain prestige. Everyone plays with 60 cards, and the first guild with ${LONEGOAL} prestige wins.`};
 /* Guildhalls: p the principle (none: every guildmaster can have it). Each has two ways to gain prestige: x can happen again and again and gives pr prestige, d happens once per match,
    when the guild's turn starts, and gives DEED prestige. n1 is what x needs, pay how many cards it costs, hold: x only pays while you hold a dungeon, dn what d needs. The rules are in the Engine: bonus(), reward(), feats(), dues(). */
 const DEED = 2;
@@ -785,34 +778,22 @@ const HALLS = {
   archive: {n:'Archive', p:'Wisdom', pr:1, n1:5, pay:2, hold:1, dn:8, x:'When your turn starts, if you hold a dungeon and have at least 5 cards in hand, you may discard 2 of them. If you do, gain 1 prestige.', d:'you have at least 8 supplies'},
   stage: {n:'Theatre', p:'Inspiration', pr:1, n1:3, hold:1, dn:6, x:'Once each turn, when you have played a creature, a spell and a relic in that turn and hold a dungeon, gain 1 prestige.', d:'at least 6 spells and relics are in your graveyard'},
   spring: {n:'Healing Spring', p:'Renewal', pr:2, dn:20, x:'When you delve and no creature in the party is wounded, gain 2 more prestige.', d:'your creatures without wounds have at least 20 will together'},
-  war: {n:'War Room', p:'Dominion', pr:1, dn:8, x:'When you attack and take the dungeon from a rival, gain 1 prestige.', d:'at least 8 creatures are in your rival’s graveyard'},
+  war: {n:'War Room', p:'Dominion', pr:1, dn:8, x:'When you attack and take a dungeon from a rival, gain 1 prestige.', d:'at least 8 creatures are in one rival’s graveyard'},
   trap: {n:'Trapdoor', p:'Deceit', pr:1, n1:3, dn:5, x:'Every third time you spring a ruse, gain 1 prestige.', d:'you have sprung at least 5 ruses in this match'},
   tower: {n:'Lonely Tower', p:'Obsession', pr:3, dn:7, x:'When you delve with a single creature, gain 3 more prestige.', d:'one of your creatures has at least 7 might'},
   works: {n:'Workshop', p:'Obsession', pr:1, n1:3, pay:1, hold:1, dn:4, x:'When your turn starts, if you hold a dungeon and have at least 3 relics in play, you may destroy one of them. If you do, gain 1 prestige.', d:'you have at least 4 relics in play'},
   crypt: {n:'Crypt', p:'Decay', pr:1, n1:4, pay:2, hold:1, dn:8, x:'When your turn starts, if you hold a dungeon and at least 4 creatures are in your graveyard, you may put 2 of them under your deck. If you do, gain 1 prestige.', d:'at least 8 creatures are in your graveyard'},
   empty: {n:'Last Page', pr:1, n1:3, hold:1, dn:36, x:'Once each turn, when you draw your third card in that turn while you hold a dungeon, gain 1 prestige.', d:'your deck has 36 cards or fewer'}
 };
-const FIRSTHALL = {tove:'table',nix:'trap',grusk:'war',linnet:'stage',morrow:'trap',bram:'spring',fenna:'works',pell:'stage',avenor:'archive',corvane:'tower',maerith:'crypt',virelai:'spring',hollin:'spring'}; // the choice you start with
 const hallsOf = deck => Object.keys(HALLS).filter(h=>!HALLS[h].p||CARDS[DECKS[deck].gm].p.split(' + ').includes(HALLS[h].p));
-const MORE = {
-  tove:{banner:3,redrawn:3,owl:3,mason:3,innkeeper:2,seercat:2,wyrm:1,blade:1,shoulder:1,oath:1},
-  nix:{seller:3,runner:2,mechanic:2,wrench:3,wine:3,prize:2,mirror:2,wrongdoor:3},
-  grusk:{pikeman:3,marshal:3,widow:3,bones:3,herald:2,rise:3,badair:3},
-  linnet:{poet:3,shepherd:3,painter:3,conductor:2,stage:1,compost:2,rain:2,harvest:1,coat:1,colossus:1,acorn:1},
-  morrow:{bones:3,seercat:2,owl:1,empty:3,dagger:3,walls:2,redrawn:3,wrongdoor:3},
-  bram:{ox:3,sprout:2,infirmary:2,yard:2,charm:3,splitter:2,compost:2,rally:2,harvest:1,blade:1},
-  fenna:{duelist:3,poet:3,marshal:3,masterpiece:1,idea:1,burn:1,prize:2,coat:2,crown:2,borrowed:2},
-  pell:{idea:3,rally:2,floor:3,empty:2,wine:2,coat:2,dagger:3,wrongdoor:3},
-  avenor:{banner:2,mason:3,omens:2,seercat:2,oath:2,infirmary:1,blade:2,book:2,starroom:1,redrawn:3},
-  corvane:{nobody:3,courier:1,collector:3,wrench:3,mirror:2,prize:2,crown:1,lab:1,walls:1,wrongdoor:3},
-  maerith:{general:2,widow:2,bones:2,robber:2,marshal:2,peakwyrm:1,badair:3,bell:2,camp:1,borrowed:1,shovel:1,tear:1},
-  virelai:{poet:3,painter:3,shepherd:3,conductor:2,muse:2,colossus:1,stage:1,harvest:2,rain:2,coat:1},
-  hollin:{innkeeper:2,wyrm:2,mason:2,yard:2,kitchen:2,acorn:3,spring:2,ox:3,shoulder:1,compost:1}
-};
-/* the test mode plays Lowtide's Loyalty cards with Tove in One dungeon */
-FIRSTHALL.tove='ship', MORE.tove={ropekeeper:3,bosun:3,rower:3,hermit:2,marn:1,haul:2,heave:2,cutloose:1,longrope:2,ropebridge:1};
-const listOf = (deck,lone) => { const l={...DECKS[deck].list}; if(lone) for(const id in MORE[deck]) l[id]=(l[id]||0)+MORE[deck][id]; return l };
-if (typeof module !== 'undefined') module.exports = {LOWTIDE,LONERS,LONE,HALLS,MORE,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
+/* More ready decks to play in Practice and in rooms: the first ones with cards of the second set. They have the shape of a deck from the deck builder */
+const READY = [
+  {id:'r-tove2', n:'Tove, Lowtide', gm:'tove', dungeons:DECKS.tove.dungeons, hall:'ship',
+    list:{ropekeeper:3,bosun:3,rower:3,hermit:2,marn:1,haul:2,heave:2,cutloose:1,longrope:2,ropebridge:1,recruit:3,shield:3,warden:3,captain:3,wyrm:2,blade:1,rally:3,infirmary:2,yard:3,kitchen:2,archivist:3,scout:3,seer:3,coming:3,foretold:3}},
+  {id:'r-grusk2', n:'Grusk, Lowtide', gm:'grusk', dungeons:DECKS.grusk.dungeons, hall:'war',
+    list:{sandrunner:3,racer:3,shark:2,voice:2,pressgang:2,charge:2,nohide:2,everyship:2,flagsand:2,firstflag:1,conscript:3,drummer:3,rat:3,boar:3,cantor:3,bury:2,grasp:2,breaker:3,splitter:3,summons:3,borrowed:2,marshal:3,pikeman:2,camp:2,toll:1,pilgrim:1}}
+];
+if (typeof module !== 'undefined') module.exports = {LOWTIDE,HALLS,READY,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
 </script>
 <!-- RULES -->
 <script>
@@ -847,21 +828,21 @@ const Engine = (() => {
      x.mix is how many of each card type its deck has. Only the guild itself sees both, see view() */
   const tally=(st,p,k)=>{ if(st.quick) return; const n=st.players[p].n??={}; n[k]=(n[k]||0)+1 };
   const HEIRS=['infirmary','yard','kitchen','starroom','walls','mirror','bell','props','stage','greenhouse']; // blueprints that help every guild
-  function newGame(players, art, rules) { // rules: {goal} for a match with another goal, {teams:true} for pairs, {odd} for a rule of ODD, {lone:true} for one dungeon. A player's edge: creatures that already stand in their hall
+  function newGame(players, art, rules) { // rules: {goal} for a match with another goal, {teams:true} for pairs, {odd} for a rule of ODD, {classic:true} for the rules before the guildhalls (the tutorial plays with them). A player's edge: creatures that already stand in their hall
     const st = {players:[],cards:{},slots:[],stack:[],passes:[],turn:0,round:1,turnNo:1,dry:0,claimedAny:false,claimedNow:false,
-      fight:null,ask:null,again:null,winner:null,log:[],li:0,o:1,art:art||{},...(rules?.goal>0&&{goal:rules.goal}),...(rules&&Object.hasOwn(ODD,rules.odd||'')&&{odd:rules.odd}),...(rules?.lone&&players.length===2&&{lone:true,goal:LONEGOAL})};
+      fight:null,ask:null,again:null,winner:null,log:[],li:0,o:1,art:art||{},...(rules?.goal>0&&{goal:rules.goal}),...(rules&&Object.hasOwn(ODD,rules.odd||'')&&{odd:rules.odd}),...(rules?.classic?{goal:rules.goal||6}:{halls:true})}; // halls: the match is played with guildhalls and one dungeon fewer than guilds
     if(rules?.teams&&players.length===4){ st.teams=true; st.goal??=PAIRGOAL }
     players.forEach((pl,p)=>{
-      const dk = st.lone ? {...DECKS[pl.deck],list:listOf(pl.deck,1)} : pl.own ? {gm:pl.deck,list:pl.own.list,dungeons:pl.own.dungeons} : DECKS[pl.deck]; // own: a deck from the deck builder
-      st.players.push({name:pl.name,deck:pl.deck,prestige:0,claimed:[],tax:0,path:null,fused:0,disc:0,packs:0,gmUsed:false,types:[],...(pl.boss&&Object.hasOwn(BOSS,pl.boss)&&{boss:pl.boss}),...(st.lone&&{hall:(l=>l.includes(pl.hall)?pl.hall:l[Math.random()*l.length|0])(hallsOf(pl.deck))})});
+      const dk = pl.own ? {gm:pl.deck,list:pl.own.list,dungeons:pl.own.dungeons,hall:pl.own.hall} : DECKS[pl.deck], fit=hallsOf(pl.deck); // own: a deck from the deck builder
+      st.players.push({name:pl.name,deck:pl.deck,prestige:0,claimed:[],tax:0,path:null,fused:0,disc:0,packs:0,gmUsed:false,types:[],...(pl.boss&&Object.hasOwn(BOSS,pl.boss)&&{boss:pl.boss}),sites:[...dk.dungeons],...(st.halls&&{hall:[pl.own?dk.hall:pl.hall,DECKS[pl.deck].hall].find(h=>fit.includes(h))})});
       const ids=[]; for(const [id,n] of Object.entries(dk.list)) for(let i=0;i<n;i++) ids.push(id); if(wet(ids)) st.tide=true;
       st.players[p].mix=ids.reduce((a,id)=>({...a,[CARDS[id].t]:(a[CARDS[id].t]||0)+1}),{});
       shuffle(ids).forEach(id=>add(st,id,p,'deck')); if(st.odd==='heirlooms'){ const id=HEIRS[Math.random()*HEIRS.length|0]; add(st,id,p,'bp'); say(st,`${pl.name} starts with ${CARDS[id].n}.`) }
       for(const id of pl.edge||[]) if(Object.hasOwn(CARDS,id)) add(st,id,p,'hall');
-      add(st,dk.gm,p,'guild'); const mine=shuffle([...dk.dungeons]); st.slots.push({id:mine[0],by:p,holder:null}); // one of the three, drawn blind, stays for the whole match
+      add(st,dk.gm,p,'guild'); const mine=shuffle([...dk.dungeons]); st.slots.push({id:mine[0],by:p,holder:null}); // one of the three, drawn blind
     });
     if(st.odd) say(st,`This week’s rule, ${ODD[st.odd].n}: ${ODD[st.odd].x}`);
-    if(st.lone){ const l=Object.keys(DUNGEONS); st.slots=[{id:l[Math.random()*l.length|0],by:null,holder:null}]; say(st,`${LONE.n}: ${LONE.x}`); st.players.forEach((x,p)=>say(st,`${name(st,p)}’s guildhall is the ${HALLS[x.hall].n}.`)) }
+    if(st.halls){ if(st.slots.length>1) st.slots.splice(Math.random()*st.slots.length|0,1); st.players.forEach((x,p)=>say(st,`${name(st,p)}’s guildhall is the ${HALLS[x.hall].n}.`)) } // one dungeon fewer than guilds, so somebody always has to fight
     st.players.forEach((_,p)=>draw(st,p,5));
     st.turn=Math.random()*players.length|0;
     st.first=st.turn;
@@ -890,7 +871,7 @@ const Engine = (() => {
     c.z=z; c.p=x.p??c.own; c.o=st.o++;
     if (x.s!=null) c.s=x.s; if (x.l) c.l=x.l==='b'&&st.slots[c.s]?.id==='fair'?'f':x.l; /* no back line at the Fair */ if (x.on) c.on=x.on;
   }
-  function draw(st,p,n){ let k=0; for(let i=0;i<n;i++){const d=zone(st,'deck',p); if(!d.length) break; put(st,d[0],'hand'); k++} if(st.lone&&k&&st.first!=null&&st.ask?.k!=='opening') drew(st,p,k); return k }
+  function draw(st,p,n){ let k=0; for(let i=0;i<n;i++){const d=zone(st,'deck',p); if(!d.length) break; put(st,d[0],'hand'); k++} if(st.halls&&k&&st.first!=null&&st.ask?.k!=='opening') drew(st,p,k); return k }
   /* the top n cards of a deck go into the graveyard: Rot does it to rivals, Seed to yourself */
   const rot=(st,p,n)=>{ n+=all(st).filter(c=>c.id==='herald'&&c.own===p&&inPlay(c)).length; st.players.forEach((_,q)=>!pal(st,q,p)&&mill(st,q,n)) }; // Herald of the Rot: Rot +1
   const seed=(st,p,n)=>{ mill(st,p,n); if(st.players[p].deck==='linnet') may(st,p,'draw',1,'Linnet') };
@@ -988,7 +969,7 @@ const Engine = (() => {
   /* A dungeon becomes another one: parties and outposts stay. back: it changes back after the next delve there (sl.was is what it really is) */
   function remake(st,s,id,back,by){ const sl=st.slots[s], old=sl.id; if(back) sl.was??=old; else delete sl.was; sl.id=id; delete sl.since; if(id==='fair') party(st,s).forEach(c=>c.l='f');
     say(st,`${DUNGEONS[old].n} turns into ${DUNGEONS[id].n}.`); if(!st.quick&&by) st.big={i:++st.li,t:`${DUNGEONS[old].n} turns into ${DUNGEONS[id].n}`,s:`${by}. Trial: ${DUNGEONS[id].trial}.`,turned:id} }
-  const mapped=(st,p)=>DECKS[st.players[p].deck].dungeons, unseen=(st,l)=>l.filter(id=>!st.slots.some(x=>x?.id===id)); // the Redrawn Map: what it can bring
+  const mapped=(st,p)=>st.players[p].sites||DECKS[st.players[p].deck].dungeons, unseen=(st,l)=>l.filter(id=>!st.slots.some(x=>x?.id===id)); // the Redrawn Map: what it can bring
   /* Hollin: when the holder of a dungeon changes and it is now hers. In the computer's imagined games she decides at once */
   const wooded=(st,s)=>{ const id=st.slots[s].id; return DUNGEONS[id].pr<=DUNGEONS.everwood.pr&&!met(st,s) };
   function taken(st){ if(st.fight) return; st.slots.forEach((sl,s)=>{ if(!sl||sl.had===sl.holder) return; sl.had=sl.holder; const p=sl.holder; if(p==null||st.players[p].deck!=='hollin'||sl.id==='everwood') return;
@@ -1309,7 +1290,7 @@ const Engine = (() => {
   /* ---------- turns ---------- */
   /* A delve: the party retires, that is its creatures leave for the graveyard without dying. The dungeon and its outposts stay for the next party */
   /* ---------- guildhalls (HALLS) ---------- */
-  function reward(st,p,n,why){ const x=st.players[p], h=HALLS[x.hall].n, was=st.big; if(st.winner!=null) return; x.prestige+=n; x.claimed.push('hall'); st.claimedNow=true; say(st,`${name(st,p)}’s ${h} gives ${n} prestige: ${why}.`);
+  function reward(st,p,n,why){ const x=st.players[p], h=HALLS[x.hall].n, was=st.big; if(st.winner!=null) return; pair(st,p).forEach(q=>st.players[q].prestige+=n); x.claimed.push('hall'); st.claimedNow=true; say(st,`${name(st,p)}’s ${h} gives ${n} prestige: ${why}.`);
     const more=was?.on===st.turnNo&&was.p===p?was:null, got=n+(more?.got||0); // one announcement for everything that happens at once
     st.big={i:++st.li,t:more?more.t:`${name(st,p)}’s ${h}: ${why}`,s:`+${got} prestige${more?`, with the ${h}`:''}, now ${x.prestige} of ${goal(st)}`,p,ids:more?.ids,on:st.turnNo,got};
     if(x.prestige>=goal(st)){ st.winner=p; say(st,`${name(st,p)} wins with ${x.prestige} prestige.`) } }
@@ -1318,7 +1299,7 @@ const Engine = (() => {
   function drew(st,p,k){ const x=st.players[p], was=x.drawn?.t===st.turnNo?x.drawn.n:0, H=HALLS.empty; x.drawn={t:st.turnNo,n:was+k}; if(x.hall==='empty'&&was<H.n1&&was+k>=H.n1&&inside(st,p)) reward(st,p,H.pr,`${H.n1} cards drawn in one turn`) }
   const WAY={archive:(st,p)=>zone(st,'hand',p).length,stage:(st,p)=>['Creature','Spell','Relic'].filter(t=>st.players[p].plays?.[t]).length,trap:(st,p)=>(st.players[p].ruses||0)%HALLS.trap.n1,works:(st,p)=>relics(st,p).length,crypt:(st,p)=>fallen(st,p).filter(isCre).length,empty:(st,p)=>(d=>d?.t===st.turnNo?d.n:0)(st.players[p].drawn)};
   const sent=(st,c)=>{ const x=st.players[c.own]; x.homed=(x.homed||0)+1 }; // a card brought this creature home, for The Nobody Left Behind
-  const FEAT={ship:(st,p)=>st.players[p].homed||0,table:(st,p)=>troop(st,p).length,archive:(st,p)=>zone(st,'sup',p).length,stage:(st,p)=>fallen(st,p).filter(c=>!isCre(c)).length,spring:(st,p)=>troop(st,p).filter(c=>!c.dmg).reduce((a,c)=>a+eff(st,c).w,0),war:(st,p)=>fallen(st,1-p).filter(isCre).length,trap:(st,p)=>st.players[p].ruses||0,
+  const FEAT={ship:(st,p)=>st.players[p].homed||0,table:(st,p)=>troop(st,p).length,archive:(st,p)=>zone(st,'sup',p).length,stage:(st,p)=>fallen(st,p).filter(c=>!isCre(c)).length,spring:(st,p)=>troop(st,p).filter(c=>!c.dmg).reduce((a,c)=>a+eff(st,c).w,0),war:(st,p)=>Math.max(...st.players.map((_,q)=>pal(st,q,p)?0:fallen(st,q).filter(isCre).length)),trap:(st,p)=>st.players[p].ruses||0,
     tower:(st,p)=>Math.max(0,...troop(st,p).map(c=>eff(st,c).m)),works:WAY.works,crypt:WAY.crypt,empty:(st,p)=>zone(st,'deck',p).length};
   /* how far a guildhall is: way and deed are [now, needed] or null when that part can't be counted, done: the deed is paid */
   const hallN=(st,p)=>{ const x=st.players[p], h=x.hall; return h?{way:WAY[h]?[WAY[h](st,p),HALLS[h].n1]:null,deed:[FEAT[h](st,p),HALLS[h].dn],done:!!x.feat}:null };
@@ -1331,15 +1312,15 @@ const Engine = (() => {
   const dues=(st,p)=>(h=>h==='works'?relics(st,p):h==='crypt'?fallen(st,p).filter(isCre):zone(st,'hand',p))(st.players[p].hall); // what can be paid
   function closeSlot(st,s,p){ const sl=st.slots[s]; for(const c of party(st,s,p)) put(st,c,'grave'); sl.holder=null; return sl }
   // +1 prestige each: the whole party counts, also creatures that will return home
-  function bonus(st,s){ return {...extra(st,s),flag:flags(st,s,'firstflag').length} }
-  function extra(st,s){ const h=st.slots[s]?.holder, pt=h==null?[]:party(st,s,h); if(st.lone){ const x=st.players[h]?.hall, y=(k,ok)=>x===k&&ok?HALLS[k].pr:0; return {full:y('table',full(pt)),solo:y('tower',pt.length===1),hale:y('spring',pt.length>0&&pt.every(c=>!c.dmg)),back:y('ship',pt.filter(c=>c.l==='b').length>1)} } return {full:+full(pt),solo:+(pt.length===1),hale:+(pt.length>0&&pt.every(c=>!c.dmg))} }
+  function bonus(st,s,p){ return {...extra(st,s,p),flag:flags(st,s,'firstflag').length} }
+  function extra(st,s,p){ const h=st.slots[s]?.holder, pt=h==null?[]:party(st,s,h); if(st.halls){ const x=st.players[p??(st.teams?due(st,s):h)??h]?.hall, /* in a pair, the hall of whoever delves counts */ y=(k,ok)=>x===k&&ok?HALLS[k].pr:0; return {full:y('table',full(pt)),solo:y('tower',pt.length===1),hale:y('spring',pt.length>0&&pt.every(c=>!c.dmg)),back:y('ship',pt.filter(c=>c.l==='b').length>1)} } return {full:+full(pt),solo:+(pt.length===1),hale:+(pt.length>0&&pt.every(c=>!c.dmg))} }
   // what a delve there is worth right now
   /* Return: what it costs to bring a creature home instead of letting it retire, 0 if it can't. Corvane gives it to every creature with one fused under it. */
   const returns=(st,c)=>pair(st,c.own).some(q=>st.players[q].deck==='corvane')&&on(st,c.u).some(isCre)?1:0;
-  const prize=(st,s)=>{ const b=bonus(st,s); return DUNGEONS[st.slots[s].id].pr+b.full+b.solo+b.hale+(b.back||0)+b.flag };
+  const prize=(st,s,p)=>{ const b=bonus(st,s,p); return DUNGEONS[st.slots[s].id].pr+b.full+b.solo+b.hale+(b.back||0)+b.flag };
   /* Nobody can draw any more: after two whole rounds without a delve the most prestige wins, a tie goes to whoever delved last */
   function dried(st){ st.dry=!st.claimedNow&&st.players.every((_,q)=>!zone(st,'deck',q).length)?(st.dry||0)+1:0;
-    if(!st.dry||!st.claimedAny&&!(st.lone&&st.players.some(x=>x.prestige))) return false;
+    if(!st.dry||!st.claimedAny&&!(st.halls&&st.players.some(x=>x.prestige))) return false;
     if(st.dry<2){ st.big={i:++st.li,t:'Every deck is empty',s:'If nobody delves in this round, the most prestige wins.'}; say(st,'Every deck is empty. If nobody delves in this round, the most prestige wins.'); return false }
     st.winner=st.players.map((x,q)=>q).sort((a,b)=>st.players[b].prestige-st.players[a].prestige||(st.players[b].delved||0)-(st.players[a].delved||0))[0];
     say(st,`Every deck is empty and two rounds passed without a delve. ${name(st,st.winner)} wins with ${st.players[st.winner].prestige} prestige.`); return true }
@@ -1393,11 +1374,11 @@ const Engine = (() => {
     while(q.won.length){ const s=q.won[0], pt=party(st,s,p).filter(c=>!q.keep.includes(c.u)&&!q.paid?.includes(c.u));
       const bp=zone(st,'bp',p), beds=bp.filter(c=>c.id==='infirmary').length+(pl.deck==='avenor'&&pl.path==='true'?bp.length:0)+(st.slots[s].id==='wall'?1:0)-q.keep.length;
       if(beds>0&&pt.length>beds){ st.ask={...q,k:'save',s,beds}; say(st,`${name(st,p)} chooses who returns from ${DUNGEONS[st.slots[s].id].n}.`); return }
-      const can=beds>0||q.done||pl.prestige+prize(st,s)>=goal(st)?[]:pt.filter(c=>returns(st,c)&&returns(st,c)<=ready(st,p).length);
+      const can=beds>0||q.done||pl.prestige+prize(st,s,p)>=goal(st)?[]:pt.filter(c=>returns(st,c)&&returns(st,c)<=ready(st,p).length);
       if(can.length){ st.ask={...q,k:'back',s,who:can.map(c=>c.u)}; return }
-      if(!(beds>0)&&pl.prestige+prize(st,s)<goal(st)){ const l=pt.filter(c=>!q.shell?.includes(c.u)), hosts=l.filter(c=>c.id==='hermit'), who=l.filter(c=>hosts.some(k=>k!==c));
+      if(!(beds>0)&&pl.prestige+prize(st,s,p)<goal(st)){ const l=pt.filter(c=>!q.shell?.includes(c.u)), hosts=l.filter(c=>c.id==='hermit'), who=l.filter(c=>hosts.some(k=>k!==c));
         if(hosts.length>(q.shell?.length||0)&&who.length) if(who.length>1){ st.ask={...q,k:'shell',s,who:who.map(c=>c.u)}; return } else (q.shell??=[]).push(who[0].u) }
-      const ex=bonus(st,s); if(beds>0) q.keep.push(...pt.map(c=>c.u));
+      const ex=bonus(st,s,p); if(beds>0) q.keep.push(...pt.map(c=>c.u));
       zone(st,'bp',p).filter(c=>c.id==='infirmary').slice(0,q.keep.length).forEach((_,i)=>sent(st,st.cards[q.keep[i]]));
       for(const u of q.keep){ put(st,st.cards[u],'hall'); say(st,`${D(st.cards[u]).n} returns home from the delve.`) }
       for(const u of q.paid||[]){ const c=st.cards[u]; put(st,c,'hall'); c.ex=true; say(st,`${D(c).n} returns home exhausted.`) }
@@ -1413,7 +1394,7 @@ const Engine = (() => {
       if(id==='workshop'){ const top=zone(st,'deck',p).slice(0,4).map(c=>c.u); if(top.length){ st.ask={...q,k:'dig',top}; return } }
       if(id==='everwood'){ const l=zone(st,'grave',p); if(l.length>2){ st.ask={...q,k:'grow',n:2}; return } l.forEach(c=>sprouts(st,p,c)) } }
     const gain=q.gain.map(id=>DUNGEONS[id]);
-    if(gain.length) st.big={i:++st.li,t:`${name(st,p)} completes a delve at ${gain.map(d=>d.n).join(' and ')}`,s:`+${gain.reduce((a,d)=>a+d.pr,0)+q.plus.reduce((a,n)=>a+n,0)} prestige${extras(q.plus)}, now ${pl.prestige} of ${goal(st)}`,p,ids:[...q.gain],...(st.lone&&{on:st.turnNo,got:gain.reduce((a,d)=>a+d.pr,0)+q.plus.reduce((a,n)=>a+n,0)})};
+    if(gain.length) st.big={i:++st.li,t:`${name(st,p)} completes a delve at ${gain.map(d=>d.n).join(' and ')}`,s:`+${gain.reduce((a,d)=>a+d.pr,0)+q.plus.reduce((a,n)=>a+n,0)} prestige${extras(q.plus)}, now ${pl.prestige} of ${goal(st)}`,p,ids:[...q.gain],...(st.halls&&{on:st.turnNo,got:gain.reduce((a,d)=>a+d.pr,0)+q.plus.reduce((a,n)=>a+n,0)})};
     if(pl.prestige>=goal(st)) st.winner=p;
     if(st.winner!=null) say(st,`${name(st,st.winner)} wins with ${st.players[st.winner].prestige} prestige.`);
     if(pl.hall&&st.winner==null&&feats(st,p)) return; noon(st,p) }
@@ -1711,13 +1692,13 @@ const Bot = (() => {
 
   /* ---- a complete game that fits everything this seat can see ---- */
   function imagine(v){
-    const st={}; for(const k of ['goal','odd','lone','tide','teams','slots','stack','turn','first','round','turnNo','dry','claimedAny','claimedNow','fight','ask','again','winner','o']) st[k]=copy(v[k]);
+    const st={}; for(const k of ['goal','odd','halls','tide','teams','slots','stack','turn','first','round','turnNo','dry','claimedAny','claimedNow','fight','ask','again','winner','o']) st[k]=copy(v[k]);
     Object.assign(st,{passes:[],log:[],li:0,art:{},cards:{},quick:[]});
-    st.players=v.players.map(x=>({name:x.name,deck:x.deck,prestige:x.prestige,claimed:[...x.claimed],tax:x.tax,path:x.path,delved:x.delved,fused:x.fused,disc:x.disc,packs:x.packs,gmUsed:x.gmUsed,gmTurn:x.gmTurn,heat:x.heat,war:x.war,sight:x.sight,vigil:x.vigil,types:[...x.types||[]],note:x.note,owls:x.owls,guess:x.guess,guessN:x.guessN,sprung:x.sprung,prof:x.prof,risen:x.risen,bell:x.bell,poet:x.poet,hall:x.hall,ruses:x.ruses,feat:x.feat,drawn:x.drawn,act3:x.act3,homed:x.homed,bridge:x.bridge,...(x.plays&&{plays:{...x.plays}})}));
+    st.players=v.players.map(x=>({name:x.name,deck:x.deck,prestige:x.prestige,claimed:[...x.claimed],tax:x.tax,path:x.path,delved:x.delved,fused:x.fused,disc:x.disc,packs:x.packs,gmUsed:x.gmUsed,gmTurn:x.gmTurn,heat:x.heat,war:x.war,sight:x.sight,vigil:x.vigil,types:[...x.types||[]],note:x.note,owls:x.owls,guess:x.guess,guessN:x.guessN,sprung:x.sprung,prof:x.prof,risen:x.risen,bell:x.bell,poet:x.poet,hall:x.hall,sites:x.sites,ruses:x.ruses,feat:x.feat,drawn:x.drawn,act3:x.act3,homed:x.homed,bridge:x.bridge,...(x.plays&&{plays:{...x.plays}})}));
     const put=c=>{ st.cards[c.u]=c; st.quick.push(c) }, seen=Object.values(v.cards);
     seen.forEach(c=>{ if(c.hid) return; const {e,cost,fit,...k}=c; put({...k}) });
     v.players.forEach((x,p)=>{ // what is left of the deck list, spread over all the places nobody can look into
-      const rest=listOf(x.deck,v.lone); seen.forEach(c=>{ if(!c.hid&&(c.org??c.own)===p&&rest[c.real||c.id]) rest[c.real||c.id]-- });
+      const rest={...DECKS[x.deck].list}; seen.forEach(c=>{ if(!c.hid&&(c.org??c.own)===p&&rest[c.real||c.id]) rest[c.real||c.id]-- });
       const ids=mix(Object.entries(rest).flatMap(([id,n])=>Array(n).fill(id))), any=Object.keys(DECKS[x.deck].list);
       const take=ruse=>{ const i=ruse&&Math.random()<.85?ids.findIndex(id=>CARDS[id].ph!=null):-1; return (i<0?ids.pop():ids.splice(i,1)[0])||any[Math.random()*any.length|0] };
       st.quick.forEach(c=>{ if(c.id==='mask'&&!c.real&&(c.org??c.own)===p) c.real=take() });
@@ -1791,7 +1772,7 @@ const Bot = (() => {
     everyship:(st,p)=>{ const l=zone(st,'hall',p).filter(c=>sails(st,p,c)).sort((a,b)=>Engine.eff(st,b).m-Engine.eff(st,a).m||b.ex-a.ex); return st.slots.flatMap((sl,s)=>!sl?[]:[3,2,1].filter(k=>k<=l.length&&party(st,s,p).length+k<=5).map(k=>({s,dig:l.slice(0,k).map(c=>c.u)}))) },
     heave:(st,p)=>at(mine(st,p).filter(c=>c.z==='dun'&&(c.l==='f'||ranged(st,c)))),
     cutloose:(st,p,c)=>{ const l=buried(st,p,c).filter(x=>isCre(x)&&D(x).c<=2).sort((a,b)=>D(b).c-D(a).c||D(b).m+D(b).w-D(a).m-D(a).w).slice(0,high(st)?3:2); return l.length>1?[{dig:l.map(x=>x.u)}]:[] },
-    redrawn:(st,p)=>{ const l=DECKS[st.players[p].deck].dungeons; return st.slots.flatMap((x,s)=>l.map((id,n)=>({s,n})).filter(o=>!st.slots.some(y=>y?.id===l[o.n]))) }, wrongdoor:()=>[{}], prize:(st,p)=>at(mine(st,p)), everything:(st,p)=>{ const n=zone(st,'sup',p).length; return mine(st,p).flatMap(c=>[1,2,3,4,6,8].filter(k=>k<=n).map(k=>({u:c.u,n:k}))) }, stars:()=>[{}], badair:()=>[{}], rain:(st,p)=>at(mine(st,p)), compost:(st,p,c)=>{ const l=buried(st,p,c), t=l.filter(x=>!isCre(x)).sort((a,b)=>D(a).c-D(b).c)[0]||l[0]; return t?[{u:t.u}]:[] },
+    redrawn:(st,p)=>{ const l=st.players[p].sites||DECKS[st.players[p].deck].dungeons; return st.slots.flatMap((x,s)=>l.map((id,n)=>({s,n})).filter(o=>!st.slots.some(y=>y?.id===l[o.n]))) }, wrongdoor:()=>[{}], prize:(st,p)=>at(mine(st,p)), everything:(st,p)=>{ const n=zone(st,'sup',p).length; return mine(st,p).flatMap(c=>[1,2,3,4,6,8].filter(k=>k<=n).map(k=>({u:c.u,n:k}))) }, stars:()=>[{}], badair:()=>[{}], rain:(st,p)=>at(mine(st,p)), compost:(st,p,c)=>{ const l=buried(st,p,c), t=l.filter(x=>!isCre(x)).sort((a,b)=>D(a).c-D(b).c)[0]||l[0]; return t?[{u:t.u}]:[] },
     harvest:(st,p,c)=>{ const l=['Creature','Spell','Relic'].map(t=>buried(st,p,c).filter(x=>D(x).t===t).sort((a,b)=>D(b).c-D(a).c)[0]).filter(Boolean); return l.length?[{dig:l.map(x=>x.u)}]:[] }, norest:(st,p)=>at(mine(st,p).filter(c=>c.ex)), tear:(st,p)=>at(st.quick.filter(c=>built(c)&&(!pal(st,c.own,p)||c.s!=null))), finale:()=>[{}], rise:(st,p)=>buried(st).some(isCre)?[{}]:[], aside:(st,p)=>at(mine(st,p).filter(c=>(c.z==='dun'||c.ex||c.p!==c.own)&&!crowned(st,c))), wine:(st,p)=>at(foes(st,p)), itwasme:(st,p)=>at(foes(st,p)), coming:st=>D(st.cards[st.stack.at(-1)?.u]||{id:'novice'}).c>=3?cancel(st):[], empty:cancel, burn:(st,p)=>cheap(st,p,1).flatMap(u=>{ const l=foes(st,p); return l.length?l.map(t=>({u,t:t.u})):[{u}] }), idea:(st,p)=>{ const l=mine(st,p); return l.length?at(l):[{}] }, bury:(st,p)=>at(own(st,p)), rally:(st,p)=>held(st,p).map(s=>({s})), shoulder:(st,p)=>held(st,p).map(s=>({s})),
     borrowed:(st,p)=>{ const t=st.stack.at(-1); return foes(st,p).flatMap(u=>mine(st,p).filter(q=>t?.s==null||q.s===t.s).map(q=>({u:u.u,t:q.u}))) },
     summons:(st,p)=>[...foes(st,p),...mine(st,p)].flatMap(c=>st.slots.map((_,s)=>s).filter(s=>movable(st,c,s)).map(s=>({u:c.u,s}))),
@@ -1867,7 +1848,7 @@ const Bot = (() => {
     const sup=zone(st,'sup',p).length, use=c=>D(c).c>sup+2?-D(c).c:D(c).c;
     if(q.k==='gaze'){ const bp=zone(st,'bp',p), has=c=>D(c).s==='Blueprint'&&(crowded(st,p)||bp.some(k=>k.id===c.id)), keep=c=>D(c).c<=sup+2&&!has(c)&&!(sup>5&&D(c).c<2&&!owls(st,p));
       return {a:'gaze',top:q.top.map(u=>st.cards[u]).filter(keep).sort((a,b)=>use(b)-use(a)).map(c=>c.u)} }
-    if(q.k==='name'){ const n={}; for(const [id,k] of Object.entries(listOf(st.players[(p+1)%st.players.length].deck,st.lone))) n[CARDS[id].t]=(n[CARDS[id].t]||0)+k; return {a:'name',t:Object.keys(n).sort((a,b)=>n[b]-n[a])[0]} }
+    if(q.k==='name'){ const n={}; for(const [id,k] of Object.entries(DECKS[st.players[(p+1)%st.players.length].deck].list)) n[CARDS[id].t]=(n[CARDS[id].t]||0)+k; return {a:'name',t:Object.keys(n).sort((a,b)=>n[b]-n[a])[0]} }
     if(q.k==='raise'){ const bp=zone(st,'bp',p), l=zone(st,'hand',p).filter(c=>D(c).s==='Blueprint').sort((a,b)=>bp.some(k=>k.id===a.id)-bp.some(k=>k.id===b.id)||D(b).c-D(a).c); return {a:'raise',u:l[0]?.u} }
     if(q.k==='echo'){ if(q.best) return q.best; const m=echoes?.[q.u]; if(m&&!act(clone(st),p,m)) return q.best=m; const base=clone(st); act(base,p,{a:'echo'}); flow(base); let top=score(base,p)+.05, best={a:'echo'}; // tries the spell on every target again
       const big=d=>[d.u,d.t].reduce((n,u)=>n+(isCre(st.cards[u])?worthy(st,st.cards[u]):0),0), l=casts(st,p,st.cards[q.u],'echo'); // with many creatures only the 12 biggest targets
@@ -1966,7 +1947,7 @@ if (typeof module !== 'undefined') module.exports = Bot;
    It reads CARDS, DECKS and DUNGEONS, so new cards, decks and dungeons are in the packs and in the deck builder by themselves.
    Everything is kept in this browser under gf-guild. Change the numbers of the game loop here. */
 const Guild = (() => {
-  const SIZE=40, MAX=3, SITES=3;   // a deck: cards, copies of one card, dungeons
+  const SIZE=60, MAX=3, SITES=3;   // a deck: cards, copies of one card, dungeons. Every deck also has a guildhall
   const ALLIES=0;                  // cards from outside the guildmaster's principles, never from their opposites. 0 = none, Amon's choice
   const OPPOSITE={Loyalty:'Dominion',Wisdom:'Deceit',Inspiration:'Obsession',Renewal:'Decay'}; Object.entries(OPPOSITE).forEach(([a,b])=>OPPOSITE[b]=a);
   const WIN={easy:60,medium:100,hard:150,boss:200}, LOSS=10;   // cores for a win, and for each prestige you had in a defeat (at least one)
@@ -2042,11 +2023,15 @@ const Guild = (() => {
   /* a deck from anywhere (storage, another player), with only what this version of the game knows */
   function tidy(d){ if(!d||typeof d!=='object'||!own(DECKS,d.gm)) return null; const list={};
     for(const [id,n] of Object.entries(d.list||{})) if(own(CARDS,id)&&!isGm(id)&&num(n,MAX)) list[id]=num(n,MAX);
-    return {id:String(d.id||'').slice(0,12),n:String(d.n||'').replace(/\s+/g,' ').trim().slice(0,28)||CARDS[d.gm].n.split(/,| the/)[0],gm:d.gm,list,dungeons:[...new Set(Array.isArray(d.dungeons)?d.dungeons:[])].filter(x=>own(DUNGEONS,x)).slice(0,SITES)} }
+    return {id:String(d.id||'').slice(0,12),n:String(d.n||'').replace(/\s+/g,' ').trim().slice(0,28)||CARDS[d.gm].n.split(/,| the/)[0],gm:d.gm,hall:hallsOf(d.gm).includes(d.hall)?d.hall:DECKS[d.gm].hall,list,dungeons:[...new Set(Array.isArray(d.dungeons)?d.dungeons:[])].filter(x=>own(DUNGEONS,x)).slice(0,SITES)} }
   const guest=d=>{ const t=tidy(d); return t&&!wrong(t).length?t:null }; // a deck someone brings to a table
   const nid=()=>Math.random().toString(36).slice(2,8);
+  /* Guilds from before 2027 had decks of 40 cards (v 1). Nothing is lost: every deck gets up to 20 more cards from the ready deck of its guildmaster, and the guild gets the cards it is missing for that */
+  function sixty(g){ for(const d of g.decks){ let more=20; const l=Object.entries(DECKS[d.gm].list).reverse();
+    for(const [id,n] of l) while(more&&sum(d.list)<SIZE&&(d.list[id]||0)<n){ d.list[id]=(d.list[id]||0)+1; more-- }
+    for(const [id,n] of Object.entries(d.list)) if((g.cards[id]||0)<n) g.cards[id]=n } }
   function clean(x){ if(!x||typeof x!=='object'||!own(DECKS,x.start)) return null;
-    const g={v:1,start:x.start,cores:num(x.cores),cards:{},gms:[],dungeons:[],decks:[],cur:'',beat:{},won:num(x.won),lost:num(x.lost),packs:num(x.packs),free:[],looks:{},show:{},dry:{},paid:String(x.paid||''),camp:{},quests:[],day:num(x.day),swap:num(x.swap),sum:{},led:[],done:[],week:{no:num(x.week?.no),won:num(x.week?.won)},gild:[],told:String(x.told||'')}, arr=l=>Array.isArray(l)?l:[];
+    const g={v:2,start:x.start,cores:num(x.cores),cards:{},gms:[],dungeons:[],decks:[],cur:'',beat:{},won:num(x.won),lost:num(x.lost),packs:num(x.packs),free:[],looks:{},show:{},dry:{},paid:String(x.paid||''),camp:{},quests:[],day:num(x.day),swap:num(x.swap),sum:{},led:[],done:[],week:{no:num(x.week?.no),won:num(x.week?.won)},gild:[],told:String(x.told||'')}, arr=l=>Array.isArray(l)?l:[];
     g.quests=arr(x.quests).filter(q=>q&&own(QUESTS,q.k)&&(q.k!=='path'||own(OPPOSITE,q.p))).slice(0,OPEN).map(q=>({k:q.k,n:num(q.n),...(q.k==='path'&&{p:q.p})})); g.done=Object.keys(AIMS).filter(k=>arr(x.done).includes(k)); g.gild=arr(x.gild).filter(l=>LOOKS.includes(l)).slice(0,50); g.led=Object.keys(DECKS).filter(k=>arr(x.led).includes(k));
     for(const k of ['Creature','Spell','Relic','ruse','fell','delve','friend','pairs','hard','quest','week','book','tinker']) if(num(x.sum?.[k])) g.sum[k]=num(x.sum[k]);
     for(const [id,n] of Object.entries(x.cards||{})) if(own(CARDS,id)&&!isGm(id)&&num(n,MAX)) g.cards[id]=num(n,MAX);
@@ -2056,12 +2041,11 @@ const Guild = (() => {
     g.gms=[...new Set([x.start,...arr(x.gms)])].filter(k=>own(DECKS,k)); g.dungeons=[...new Set(arr(x.dungeons))].filter(k=>own(DUNGEONS,k)); g.free=arr(x.free).filter(k=>k==='mixed'||k==='lowtide'||own(DECKS,k)).slice(0,50);
     for(const k in x.beat||{}) if(own(DECKS,k)) g.beat[k]=PRIZES.filter(l=>arr(x.beat[k]).includes(l));
     for(const k in x.camp||{}) if(own(CAMPS,k)) g.camp[k]=num(x.camp[k],CAMPS[k].steps.length);
-    g.decks=arr(x.decks).map(tidy).filter(d=>d&&g.gms.includes(d.gm)).slice(0,30); g.decks.forEach((d,i)=>{ if(!d.id||g.decks.findIndex(e=>e.id===d.id)<i) d.id=nid() });
+    g.decks=arr(x.decks).map(tidy).filter(d=>d&&g.gms.includes(d.gm)).slice(0,30); if(!(num(x.v)>1)) sixty(g); if(x.fresh60||!(num(x.v)>1)) g.fresh60=1; g.decks.forEach((d,i)=>{ if(!d.id||g.decks.findIndex(e=>e.id===d.id)<i) d.id=nid() });
     g.cur=g.decks.some(d=>d.id===x.cur)?x.cur:g.decks[0]?.id||''; return g }
-  function found(k){ const d=DECKS[k]; return clean({start:k,cards:d.list,dungeons:d.dungeons,decks:[{id:nid(),n:`${CARDS[k].n.split(/,| the/)[0]}’s first guild`,gm:k,list:d.list,dungeons:d.dungeons}]}) }
+  function found(k){ const d=DECKS[k]; return clean({v:2,start:k,cards:d.list,dungeons:d.dungeons,decks:[{id:nid(),n:`${CARDS[k].n.split(/,| the/)[0]}’s first guild`,gm:k,hall:d.hall,list:d.list,dungeons:d.dungeons}]}) }
   /* the guild of the test mode: everything there is, again on every visit, so new cards are in it by themselves. Your own test decks stay */
-  function rich(x){ const all=Object.keys(CARDS), t=x||{decks:Object.keys(DECKS).map(k=>({id:nid(),n:`${CARDS[k].n.replace(/^Sister /,'').split(/[ ,]/)[0]}, starter list`,gm:k,list:DECKS[k].list,dungeons:DECKS[k].dungeons}))}; if(!(t.decks||[]).some(d=>d.n==='Tove, Lowtide')){ t.decks=[{id:nid(),n:'Tove, Lowtide',gm:'tove',list:{ropekeeper:3,bosun:3,rower:3,hermit:2,marn:1,haul:2,heave:1,cutloose:1,longrope:2,ropebridge:1,captain:3,shield:3,warden:2,recruit:1,archivist:3,scout:3,seer:3,foretold:3},dungeons:DECKS.tove.dungeons},...t.decks||[]] }
-    if(!t.decks.some(d=>d.n==='Grusk, Lowtide')) t.decks=[{id:nid(),n:'Grusk, Lowtide',gm:'grusk',list:{sandrunner:3,racer:3,shark:2,voice:2,pressgang:2,charge:2,nohide:2,everyship:2,flagsand:2,firstflag:1,conscript:3,drummer:3,rat:3,boar:3,cantor:3,bury:2,grasp:2},dungeons:DECKS.grusk.dungeons},...t.decks]
+  function rich(x){ const all=Object.keys(CARDS), t=x||{decks:Object.keys(DECKS).map(k=>({id:nid(),n:`${CARDS[k].n.replace(/^Sister /,'').split(/[ ,]/)[0]}, starter list`,gm:k,hall:DECKS[k].hall,list:DECKS[k].list,dungeons:DECKS[k].dungeons}))}; t.decks=[...READY.filter(r=>!(t.decks||[]).some(d=>d.n===r.n&&sum(d.list)===SIZE)).map(r=>({...r,id:nid()})),...(t.decks||[]).filter(d=>!READY.some(r=>r.n===d.n&&sum(d.list)!==SIZE))]
     return clean({...t,start:'tove',cores:99999,cards:Object.fromEntries(all.filter(id=>!isGm(id)).map(id=>[id,MAX])),gms:Object.keys(DECKS),dungeons:Object.keys(DUNGEONS),beat:Object.fromEntries(Object.keys(DECKS).map(k=>[k,PRIZES])),camp:Object.fromEntries(Object.keys(CAMPS).map(k=>[k,CAMPS[k].steps.length]))}) }
   const has=(g,id)=>isGm(id)?+g.gms.includes(id):g.cards[id]||0;
   /* a special card is never turned into cores: you keep its look, for all your copies of the card, and it is the one you play with until you choose another */
@@ -2601,7 +2585,7 @@ const crest=(d,x,y,s)=>{ const k=`class="sg" x="${q2(x-s/2)}" y="${q2(y-s/2)}" w
   return `<svg ${k} viewBox="-3 -3 106 106">${p.map((x,i)=>{const [a,b]=at(CUT[n][i],2.5).split(' '), [e,h]=at(CUT[n][i],1.75).split(' '); return `<g transform="translate(${q2(a-50)} ${q2(b-50)})"><g clip-path="url(#cut${n}${i})"><g transform="translate(${q2(e-50)} ${q2(h-50)})">${SIGIL[x]}</g></g></g>`}).join('')}</svg>` };
 /* rarity: only a look and a name, no rules. The shape tells the rarity, its colours and golden sigil the principle */
 const RARITY={Common:'shoulder recruit shield warden kitchen camp blade scout archivist novice stars aside spyglass collector prize wrench vessel smith burn courier dagger floor fox runner wine conscript drummer splitter pikeman norest rat pilgrim robber badair shovel bury apprentice improviser juggler coat burst idea sprout keeper rain compost gardener charm',
- Uncommon:'tove nix grusk linnet captain rally infirmary yard toll seer coming omens starroom golem again lab mechanic viper seller empty walls summons borrowed taker boar grasp bell cantor drake painter props tune mender greenhouse ox spring',
+ Uncommon:'tove nix grusk linnet hollin redrawn wrongdoor captain rally infirmary yard toll seer coming omens starroom golem again lab mechanic viper seller empty walls summons borrowed taker boar grasp bell cantor drake painter props tune mender greenhouse ox spring',
  Rare:'morrow bram fenna pell banner mason oath foretold seercat comet twin mirror professor duelist crown ambusher breaker marshal tear herald widow ossuary stage poet conductor shepherd harvest bough',
  Legendary:'innkeeper owl book nobody itwasme everything masterpiece bones rise muse finale general acorn wyrm peakwyrm avenor corvane maerith colossus virelai'};
 Object.values(CARDS).forEach(d=>{ if(!d.set) d.q='Common' }); // a new card counts as common until it is listed
