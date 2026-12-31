@@ -1,6 +1,6 @@
 # Guildfall
 
-A trading card game about rival guilds, for 2 to 4 players. This is the online table, with twelve guildmasters and their decks.
+A trading card game about rival guilds, for 2 to 4 players. This is the online table, with thirteen guildmasters and their decks.
 
 **Play:** https://darthamun.github.io/Gildfall/
 
@@ -15,9 +15,11 @@ Every step in a match is shown: cards come to the middle, point at their targets
 
 The start page only says where to go (`home()`). Practice has the address `#practice`, playing with friends `#friends`; both use `setup()` and `picker()` in `index.html`, which list new decks by themselves.
 
-## One dungeon
+## Guildhalls and the number of dungeons
 
-A mode to try out other base rules, for two guilds: one dungeon, a guildhall for every guild that says how it gains extra prestige, 60 cards and a goal of 5 prestige. Turn it on in Practice under **Rules**, or in the lobby of a room with two players. In the code it is `st.lone`, `LONE`, `HALLS` (texts and amounts of the guildhalls) and `MORE` (the 20 extra cards of every deck); the note above `LONE` says how to take it out again.
+Every guild has a guildmaster, a guildhall and a deck of 60 cards. There is one dungeon fewer than guilds, and the first guild with 5 prestige wins. The guildhall says how a guild gains prestige besides delving: one way that works again and again, and one goal that counts once per match. Texts and amounts are in `HALLS`, the rules in `bonus()`, `reward()`, `feats()` and `dues()` in `Engine`. The ready decks in `DECKS` name their guildhall in `hall`; `READY` holds more ready decks, with cards of the second set.
+
+`newGame(…,{classic:true})` still plays the rules from before (goal 6, one dungeon for each guild, no guildhalls). Guilds that were saved with 40 card decks are filled up when they load, see `sixty()` in `Guild`.
 
 ## Two against two
 
