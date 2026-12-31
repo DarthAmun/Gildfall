@@ -17,7 +17,7 @@ The start page only says where to go (`home()`). Practice has the address `#prac
 
 ## One dungeon
 
-A mode to try out other base rules, for two guilds: one dungeon, the first spell or relic a guild plays in a turn draws a card, a won fight in the dungeon gives 1 prestige, and everyone plays with 60 cards. Turn it on in Practice under **Rules**, or in the lobby of a room with two players. In the code it is `st.lone`, `LONE` and `MORE` (the 20 extra cards of every deck); the note above `LONE` says how to take it out again.
+A mode to try out other base rules, for two guilds: one dungeon that closes when nobody delves for 3 rounds, a guildhall for every guild that says how it gains extra prestige, 60 cards and a goal of 5 prestige. Turn it on in Practice under **Rules**, or in the lobby of a room with two players. In the code it is `st.lone`, `LONE`, `HALLS` (texts and amounts of the guildhalls) and `MORE` (the 20 extra cards of every deck); the note above `LONE` says how to take it out again.
 
 ## Two against two
 
