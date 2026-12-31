@@ -803,16 +803,16 @@ const STARTERS = ['tove','nix','grusk','linnet']; // the decks a new guild choos
 /* need: how much the trial asks for, sg: whose sign stands in for a picture that is still missing. Which dungeons a deck brings is in DECKS. */
 const DUNGEONS = {
   peaks: {n:'Dragon Peaks', trial:'Your party has at least 10 might', haz:'Attacking parties deal 2 more damage', loot:'Draw 1 card'},
-  academy: {n:'Mage Academy', trial:'Your hand is empty', haz:'While a party clears this trial, its creatures have +0/+2', loot:'Draw 2 cards'},
+  academy: {n:'Mage Academy', need:2, trial:'You have at most 2 cards in your hand', haz:'While a party clears this trial, its creatures have +0/+2', loot:'Draw 2 cards'},
   court: {n:'Masked Court', trial:'Your party has creatures of at least 3 different costs', haz:'', loot:'Your top 2 cards become supplies'},
   barrow: {n:'Barrow Fields', trial:'Your graveyard has at least 4 creatures', haz:'Damage here can’t be healed', loot:'Return a creature from your graveyard to your hand'},
-  wall: {n:'Watchfire Wall', need:5, sg:'Loyalty', trial:'You have a full party here', haz:'Exhausted creatures fight here at full might', loot:'Return 1 of your creatures here to your hall'},
+  wall: {n:'Watchfire Wall', need:5, sg:'Loyalty', trial:'You have a full party here', haz:'Exhausted creatures fight here at full might. The holder’s creatures have +0/+1', loot:'Return 1 of your creatures here to your hall'},
   workshop: {n:'Sealed Workshop', sg:'Obsession', trial:'Your party has exactly 1 creature', haz:'While fighting, a creature alone in its party has +2/+0', loot:'Look at your top 4 cards. Take 1 and put the rest under your deck'},
   fair: {n:'Wandering Fair', need:3, sg:'Inspiration', trial:'Your party has creatures of at least 3 different home worlds. Your guildmaster counts as one more', haz:'There is no back line', loot:'Draw 1 card. Your top card becomes a supply'},
   everwood: {n:'Everwood Grove', need:14, sg:'Renewal', trial:'Your party has at least 14 will left', haz:'When your turn starts, heal 1 damage from each of your creatures here', loot:'2 cards from your graveyard become supplies'},
   sunken: {n:'Sunken Garden', need:3, sg:'Renewal', set:'lowtide', guest:true, trial:'Your party has at least 3 creatures and none of them is wounded', haz:'When the tide rises, heal all damage from the creatures here', loot:'1 card from your graveyard becomes a supply'},
   bellow: {n:'The Bell Below', sg:'Loyalty', set:'lowtide', trial:'Your party has at least 2 creatures in the front line and 2 in the back line', haz:'When the tide rises, deal 1 damage to each creature in the front line here', loot:'Look at your top 3 cards. Take 1 and put the rest under your deck'},
-  sleeper: {n:'The Sleeper’s Back', need:3, max:6, sg:'Decay', set:'lowtide', trial:'Your party has at least 3 creatures and at most 6 might', haz:'After a fight here, deal 1 damage to each creature here', loot:'Return a spell or relic from your graveyard to your hand'},
+  sleeper: {n:'The Sleeper’s Back', need:2, max:6, sg:'Decay', set:'lowtide', trial:'Your party has at least 2 creatures and at most 6 might', haz:'After a fight here, deal 1 damage to each creature here', loot:'Return a spell or relic from your graveyard to your hand'},
   school: {n:'The Flooded School', need:3, sg:'Wisdom', set:'lowtide', trial:'At low tide, 3 of your creatures here are in the front line. At high tide, 3 are in the back line', haz:'Ruses cost 1 more to spring in answer to an attack here', loot:'Draw 2 cards. Then put 1 card from your hand under your deck'},
   moon: {n:'The Fallen Moon', need:3, sg:'Dominion', set:'lowtide', trial:'The tide has changed 3 times since you took this dungeon', haz:'At low tide, attacking creatures have +1/+0 here', loot:'Return a card from your graveyard to your hand'}
 };
@@ -1026,7 +1026,7 @@ const Engine = (() => {
     else if(w==='sup'){ topSupply(st,p,n); say(st,`${name(st,p)} gains ${n>1?`${n} supplies`:'a supply'} from ${src}.`) }
     else for(;n>0;n--){ const c=zone(st,'deck',p)[0]; if(!c) return; seed(st,p,1); if(c.z==='grave'&&isCre(c)&&!warded(st,p)){ sprouts(st,p,c); c.ex=true } } }
   // when the computer says yes. Measured in 2,200 games per stopping point: drawing pays off up to 6 cards in hand, supplies up to 9. Saving the deck for later doesn't help
-  const wise=(st,p,w)=>{ const h=zone(st,'hand',p).length; return w==='draw'?h<6&&!(!h&&st.slots.some(x=>x?.id==='academy'&&pal(st,x.holder,p))):zone(st,'sup',p).length<9&&zone(st,'deck',p).length>3 };
+  const wise=(st,p,w)=>{ const h=zone(st,'hand',p).length; return w==='draw'?h<6&&!(h===DUNGEONS.academy.need&&st.slots.some(x=>x?.id==='academy'&&pal(st,x.holder,p))):zone(st,'sup',p).length<9&&zone(st,'deck',p).length>3 };
   function offer(st){ while(!st.ask&&!st.fight&&st.winner==null&&st.mays?.length){ const q=st.mays.shift(); if(q.w==='grove'){ const sl=st.slots[q.s]; if(sl.holder===q.p&&sl.id!=='everwood') st.ask={k:'grove',p:q.p,s:q.s}; continue } if(q.w==='relief'){ const l=relief(st,st.cards[q.u]); if(l.length&&st.cards[q.u].own===q.p) st.ask={k:'relief',p:q.p,u:q.u,who:l.map(c=>c.u)}; continue } if(q.w==='gaze'){ gaze(st,q.p,q.n); continue } if(q.w==='lamp'){ const top=zone(st,'deck',q.p).slice(0,3).map(c=>c.u); if(top.length) st.ask={k:'dig',p:q.p,top,src:named1('farlight')}; continue } if(q.w==='dive'||q.w==='salvage'){ const who=still1(st,q.who).filter(u=>q.w==='dive'||fitsIn(st,q.p,st.cards[u])); if(who.length&&(q.w==='dive'||!warded(st,q.p))) st.ask={k:q.w,p:q.p,who,...(q.bare&&{bare:true}),...(q.n&&{n:q.n}),...(q.by&&{by:q.by})}; else if(q.bare) draw(st,q.p,1); continue } if(q.w==='found'){ if(found(st,q.p,q.u,q.by)) st.ask={k:'echo',p:q.p,u:q.u,by:q.by}; continue } if(q.w==='wish'){ if(inPlay(st.cards[q.u])) st.ask={k:'wish',p:q.p,u:q.u,ids:wishes(st,q.p)}; continue } if(q.w==='lure'){ const l=lures(st,q.p,st.cards[q.u]); if(l.length&&luring(st,q.p).length&&!pal(st,st.cards[q.u].own,q.p)) st.ask={k:'lure',p:q.p,u:q.u,to:l}; continue } if(q.w==='recall'){ const l=encored(st,q.p,st.cards[q.u]); if(l.length&&st.cards[q.u].own===q.p) st.ask={k:'recall',p:q.p,u:q.u,who:l.map(c=>c.u)}; continue } if(q.w==='rite'){ const c=st.cards[q.u]; if(c.z==='dun'&&c.prog>=D(c).r){ say(st,`${D(c).n} is finished.`); rite(st,q.p,c); sweep(st) } continue } if(q.w==='verse'){ const top=zone(st,'deck',q.p).slice(0,5).map(c=>c.u); if(top.length) st.ask={k:'verse',p:q.p,top,by:q.by}; continue } if(q.w==='book'){ const l=st.players.map((_,i)=>i).filter(i=>!pal(st,i,q.p)&&secrets(st,i).length); if(l.length>1) st.ask={k:'whom',p:q.p,who:l}; else if(l.length) lookIn(st,q.p,l[0],'harbourbook'); continue } if(q.w==='bring'){ const l=bringing(st,q.p,q.by,q.s); if(l.length) st.ask={k:'bring',p:q.p,by:q.by,s:q.s,n:q.n,who:l.map(c=>c.u)}; continue } if(q.w==='sing'){ const l=singing(st,q.p); if(l.length) st.ask={k:'sing',p:q.p,who:l.map(c=>c.u)}; continue } if(q.w==='stash'){ if(zone(st,'hand',q.p).length&&zone(st,'pro',q.p).length<limit(st,q.p)) st.ask={k:'stash',p:q.p}; continue } if(q.w==='mislead'){ const l=misled(st,q.p,q.s); if(l.length) st.ask={k:'mislead',p:q.p,s:q.s,by:q.by,who:l.map(c=>c.u)}; continue } if(q.w==='step'){ const l=steppers(st,q.p,q.both,q.s); if(l.length) st.ask={k:'step',p:q.p,by:q.by,both:q.both,who:l.map(c=>c.u)}; continue } if(q.w==='ride'){ const c=st.cards[q.u], l=c.own===q.p?riders(st,c):[]; if(l.length) st.ask={k:'ride',p:q.p,u:q.u,who:l.map(c=>c.u)}; continue } if(q.w==='ebb'){ const l=washedUp(st,q.p,q.id); if(q.id==='turtle'&&new Set(l.map(c=>c.id)).size===1) washUp(st,q.p,q.id,l[0]); else if(l.length) st.ask={k:'ebb',p:q.p,id:q.id,who:l.map(c=>c.u)}; continue } if(q.w==='gang'){ const who=pressed(st,q.p,q.who); if(who.length) st.ask={k:'gang',p:q.p,u:q.u,who}; continue } if(q.w==='echo'){ if(st.cards[q.u].z==='grave'&&st.players[q.p].gmTurn!==st.turnNo) st.ask={k:'echo',...q}; continue } q.n=Math.min(q.n,zone(st,'deck',q.p).length); if(q.n) st.ask={k:'may',...q} }
     if(st.dawn&&!st.ask&&!st.fight&&st.winner==null){ const l=st.dawn; st.dawn=null; dawn(st,l); sweep(st); settle(st); offer(st) } }
   /* Relief Rower c: who may go home. The question comes from offer() */
@@ -1125,7 +1125,8 @@ const Engine = (() => {
       if(c.l==='f') m+=pt.filter(q=>q!==c&&q.id==='captain').length;
       if(c.id==='duelist'&&c.l==='f'&&pt.filter(q=>q.l==='f').length===1) m+=3;
       if(c.l==='f'&&holds(st,c.s,c.own)) m+=all(st).filter(q=>q.id==='camp'&&q.z==='dun'&&q.s===c.s).length;
-      if(st.slots[c.s]?.id==='academy'&&holds(st,c.s,c.own)&&pair(st,c.own).some(q=>!zone(st,'hand',q).length)) w+=2;
+      if(st.slots[c.s]?.id==='academy'&&holds(st,c.s,c.own)&&pair(st,c.own).some(q=>zone(st,'hand',q).length<=DUNGEONS.academy.need)) w+=2;
+      if(st.slots[c.s]?.id==='wall'&&holds(st,c.s,c.own)) w+=1;
     }
     return {m:Math.max(0,m),w,b:Math.max(0,m-c.tm-show)}; // b: might without what lasts only this turn
   }
@@ -1136,7 +1137,7 @@ const Engine = (() => {
   /* then: will it be met when p's next turn starts, if nothing else happens? Only the trials that look at the tide differ */
   function met(st,s,p,then){ const sl=st.slots[s]; if(!sl||sl.holder==null) return false; if(p==null){ if(st.teams) return pair(st,sl.holder).some(q=>met(st,s,q,then)); p=sl.holder }
     if(sl.id==='peaks') return party(st,s,p).reduce((a,c)=>a+eff(st,c).b,0)>=10; // might for this turn only is gone when the delve counts
-    if(sl.id==='academy') return !zone(st,'hand',p).length;
+    if(sl.id==='academy') return zone(st,'hand',p).length<=DUNGEONS.academy.need;
     if(sl.id==='court') return new Set(party(st,s,p).map(c=>D(c).c)).size>=3;
     if(sl.id==='barrow') return dead(st,p)>=4;
     const pt=party(st,s,p), n=DUNGEONS[sl.id].need;
@@ -1532,7 +1533,7 @@ const Engine = (() => {
   const place1=(st,id,p,z,u)=>{ add(st,id,p,z); const c=Object.values(st.cards).at(-1); if(u){ delete st.cards[c.u]; c.u=u; st.cards[u]=c } return c };
   function stage(x,look){ const st={players:[],cards:{},slots:[{id:x.site,by:null,holder:1}],stack:[],passes:[],turn:0,first:0,round:1,turnNo:1,fight:null,ask:null,winner:null,log:[],li:0,o:1,art:{}};
     x.sides.forEach((s,p)=>{ st.players.push({name:['Attacker','Defender'][p],deck:s.gm||'',prestige:0,claimed:[],tax:0,path:null,fused:0,disc:0,packs:0,types:['Creature','Spell','Relic'].slice(0,s.types||0),...(s.war&&s.gm==='bram'&&{war:true})});
-      for(let i=0;look&&i<LAST[1];i++) add(st,LAST[0],p,'deck'); if(!s.empty) add(st,LAST[0],p,'hand'); for(let i=0;i<(s.grave||0);i++) add(st,'recruit',p,'grave');
+      for(let i=0;look&&i<LAST[1];i++) add(st,LAST[0],p,'deck'); if(!s.empty) for(let i=0;i<=DUNGEONS.academy.need;i++) add(st,LAST[0],p,'hand'); for(let i=0;i<(s.grave||0);i++) add(st,'recruit',p,'grave');
       s.units.forEach((n,i)=>{ const u=p+'.'+i; Object.assign(place1(st,n.id,p,'dun',u),{s:0,l:x.site==='fair'?'f':n.l,dmg:n.dmg||0,ct:n.ct||0,tm:n.tm||0,ex:!!n.ex}); (n.on||[]).forEach((id,k)=>place1(st,id,p,'on',u+'.'+k).on=u) }) });
     (x.posts||[]).forEach(id=>place1(st,id,1,'dun').s=0); if(!look) st.quick=Object.values(st.cards); /* no log, no offers, ten times as fast */ return st }
   const cast1=st=>all(st).filter(c=>c.u[1]==='.'); // the cards both sides brought
@@ -2079,14 +2080,14 @@ const Bot = (() => {
     peaks:(st,p,pt)=>sum(pt.map(c=>Engine.eff(st,c).b))/10,
     court:(st,p,pt)=>new Set(pt.map(c=>D(c).c)).size/3,
     barrow:(st,p)=>zone(st,'grave',p).filter(isCre).length/4,
-    academy:(st,p)=>1-zone(st,'hand',p).length/6,
+    academy:(st,p)=>1-Math.max(0,zone(st,'hand',p).length-DUNGEONS.academy.need)/6,
     wall:(st,p,pt)=>full(pt)?1:pt.length/DUNGEONS.wall.need,
     workshop:()=>.4, // a crowd there has to go home again
     fair:(st,p,pt)=>worlds(pt)/DUNGEONS.fair.need,
     everwood:(st,p,pt)=>vigor(st,pt)/DUNGEONS.everwood.need,
     sunken:(st,p,pt)=>Math.min(1,pt.length/3)*(1-.6*pt.filter(c=>c.dmg).length/Math.max(1,pt.length)),
     bellow:(st,p,pt)=>['f','b'].reduce((a,l)=>a+Math.min(2,pt.filter(c=>c.l===l).length),0)/4,
-    sleeper:(st,p,pt)=>Math.min(1,pt.length/3)*Math.min(1,6/Math.max(1,sum(pt.map(c=>Engine.eff(st,c).m)))),
+    sleeper:(st,p,pt)=>Math.min(1,pt.length/DUNGEONS.sleeper.need)*Math.min(1,DUNGEONS.sleeper.max/Math.max(1,sum(pt.map(c=>Engine.eff(st,c).m)))),
     school:(st,p,pt)=>Math.min(1,pt.filter(c=>c.l===(tideThen(st,p)==='high'?'b':'f')).length/3*.7+pt.length/3*.3),
     moon:(st,p,pt)=>Math.min(1,.25+.25*(moons(st.slots[pt[0]?.s]||{})+(rolls(st,p)?1:0))) };
   const PRESTIGE=13, PERSONAL=['academy','barrow']; // trials about a hand or a graveyard: in a pair each partner can meet them
@@ -2630,12 +2631,12 @@ const Lesson = (() => {
     send('shield','f','A party has a front line and a back line. Whoever stands in front fights and gets hit first. Send your Shieldbearer to the front line.','Send the Shieldbearer to the front line of the Watchfire Wall.'),
     send('recruit','b','Send the Gate Recruit to the back line. It can’t be hit there while someone stands in front.','Send the Gate Recruit to the back line.'),
     strike('Now start the fight. Both sides deal their might as damage at the same time. A creature dies when the damage reaches its will.',v=>v.slots[SITE].holder===v.me),
-    {t:'The Vessel is dead, and the Wall is yours. Your Shieldbearer took 1 damage and has 1 will left. Attacking has also exhausted your party until your next turn.',next:1,hi:c=>c.id==='shield'&&c.z==='dun'},
+    {t:'The Vessel is dead, and the Wall is yours. Your Shieldbearer took 1 damage. But the Wall helps its holder: your creatures have +0/+1 there, so the Shieldbearer still has 2 will. Attacking has also exhausted your party until your next turn.',next:1,hi:c=>c.id==='shield'&&c.z==='dun'},
     play('recruit','You have 3 supplies. Play another Gate Recruit straight into the party, in the back line.',v=>there(v,'recruit')>1,d=>d.s===SITE&&d.l==='b',a=>a.d?.s===SITE?'Choose the back line. The recruit is safer there.':'Play the Gate Recruit into the party at the Wall.'),
     {t:'Nix will want the Wall back. Rally the Line is also a ruse: hide it now, and you can use it on a rival’s turn. Hiding a card costs 1.',done:v=>!!mine(v,'rally','pro'),ok:(a,v)=>a.a==='hide'&&is(a,v,'rally'),hi:c=>c.id==='rally'&&c.z==='hand',sel:'.mine .slot',no:'Hide Rally the Line.'},
     end(5,'Your last supply stays ready. You need it to spring the ruse. End your turn.'),
     {t:'Nix is playing. Keep an eye on the Wall.',done:v=>v.stack.at(-1)?.k==='attack'||v.turnNo>6,no:'Wait for Nix.'},
-    {t:'Nix attacks! Your wounded Shieldbearer would die. Rally the Line heals 2 damage from your party and gives it +2/+0. Spring your ruse!',done:v=>!!v.fight||v.turnNo>6,ok:(a,v)=>a.a==='spring'&&is(a,v,'rally'),no:'Spring Rally the Line. It saves your Shieldbearer.'},
+    {t:'Nix attacks! Your Shieldbearer deals only 2 damage, and the Ember Smith has 3 will. Rally the Line heals 2 damage from your party and gives it +2/+0. Spring your ruse!',done:v=>!!v.fight||v.turnNo>6,ok:(a,v)=>a.a==='spring'&&is(a,v,'rally'),no:'Spring Rally the Line. Then the Ember Smith dies.'},
     {t:'This is the fight. Your Shieldbearer deals 4 and the Ember Smith dies. The Smith deals 1, and your Shieldbearer survives.',next:1},
     wait(7,'The Wall is still yours. Nix finishes the turn.'),
     pack(4,'Your turn. Pack a card, so that you have 4 supplies.'),
@@ -3341,7 +3342,7 @@ const SECTIONS=[
  <p>“This” is the card itself. “Here” is the dungeon or hall it is in. “Allies” are your other creatures, and your “party” is your creatures at one dungeon. “Your top card” is the top card of your deck. When a card says “you may”, you can say no.</p>`],
 ['setup','Setup',()=>`<ul><li>Each guild has a guildmaster, a guildhall, a deck of ${Guild.SIZE} cards and ${Guild.SITES} dungeons.</li><li>Your guildmaster and your guildhall start face up beside your deck.</li><li>Each guild draws one of its own dungeons at random. Then one of the drawn dungeons is taken away at random, so there is one dungeon fewer than guilds: one in a duel, two with three guilds, three with four. Anyone can go to any of them.</li><li>Everyone draws 5 cards. Once, you may put any number of them back and draw as many new ones. After that, the old ones are shuffled into your deck.</li><li>A random guild starts, and draws only 1 card on its first turn.</li></ul>`],
 ['turn','Your turn',()=>`<ol><li><b>Ready.</b> All your cards ready.</li><li><b>Delve.</b> You complete a delve at every dungeon where you meet the trial.</li><li><b>Draw</b> 2 cards.</li><li><b>Act.</b> In any order and as often as you like: play cards, move your creatures, attack and hide cards. Once per turn you may also pack a supply.</li><li><b>End.</b> You may keep 7 cards in your hand. Discard the rest before you end your turn.</li></ol>
- <p>The first three steps happen by themselves. Delves come before you draw, so an empty hand still counts for the Mage Academy.</p>`],
+ <p>The first three steps happen by themselves. Delves come before you draw, so the Mage Academy counts your hand without the 2 new cards.</p>`],
 ['supplies','Supplies and costs',()=>`<p>Supplies pay for everything. Once per turn, you may <b>pack</b> any card from your hand as a supply. It goes face down, arrives ready and has no colour, so every card can pay for every other card.</p>
  <ul><li><b>Tap</b> ${whole}: the supply lies sideways and is ready again on your next turn.</li><li><b>Use up</b> ${broken}: the supply goes to your graveyard. If a card asks for both, you may use up a supply that you just tapped.</li></ul>
  <p>A cost can never fall below 0.</p>`],
@@ -4388,7 +4389,7 @@ const Arena=(()=>{ const WHO=['Attacker','Defender'], LINE={f:'Front',b:'Back'},
   function one(r,p,i){ const u=p+'.'+i, n=X.sides[p].units[i], k=r.units?.[u], aimed1=r.x.sides[p].units[i].first&&X.sides[p].units.length>1;
     return `<div class="su ${k&&!k.alive?'dead':''} ${n.first?'fst':''}">${pickBtn({f:'open',p,i},still(r.v.cards[u]),`${nick(n.id)}, change`)}<span class="cap">${k?`<i>${k.deals?`hits for ${k.deals}`:'deals nothing'}</i><br>${k.alive?k.takes?`takes ${k.takes}, ${k.left} left`:'unhurt':`<b>${k.takes?`takes ${k.takes}, `:''}dies</b>`}${aimed1?'<br><i>aimed at first</i>':''}`:''}</span>${X.site==='fair'?'':b(n.l==='f'?'To the back':'To the front',{f:'line',p,i},'sm')}</div>` }
   function half1(r,p){ const s=X.sides[p], has=id=>s.units.some(n=>n.id===id||n.on.includes(id)), lines=X.site==='fair'?['f']:p?['b','f']:['f','b'];
-    const more=[s.gm==='bram'&&onoff('At war',s.war,{f:'flag',p,k:'war'}),p&&X.site==='academy'&&onoff('Empty hand',s.empty,{f:'flag',p,k:'empty'})].filter(Boolean);
+    const more=[s.gm==='bram'&&onoff('At war',s.war,{f:'flag',p,k:'war'}),p&&X.site==='academy'&&onoff(`At most ${DUNGEONS.academy.need} cards in hand`,s.empty,{f:'flag',p,k:'empty'})].filter(Boolean);
     return `<section class="simp"><header><h2>${WHO[p]}</h2><select data-sim="gm${p}" aria-label="${WHO[p]}: guildmaster"><option value="">No guildmaster</option>${Object.keys(CARDS).filter(isGM).map(id=>`<option value="${id}" ${id===s.gm?'selected':''}>${E(first(id))} leads</option>`).join('')}</select>${s.units.length?b('Empty',{f:'wipe',p},'sm'):''}</header>
     ${more.length?row(more):''}${has('boar')?step('Creatures in the graveyard',s.grave,{f:'num',p,k:'grave'},0,9):''}${has('drake')||has('coat')?step('Card types played this turn',s.types,{f:'num',p,k:'types'},0,3):''}
     ${lines.map(l=>`<div class="siml"><span class="lab">${LINE[l]}</span><div>${s.units.map((n,i)=>(X.site==='fair'?'f':n.l)===l?one(r,p,i):'').join('')}${s.units.length<5?b('+ Add',{f:'add',p,l},'',`aria-label="Add to the ${WHO[p].toLowerCase()}’s ${LINE[l].toLowerCase()} line"`):''}</div></div>`).join('')}
