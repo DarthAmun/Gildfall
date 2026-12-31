@@ -1646,6 +1646,7 @@ const Bot = (() => {
   const run=(st,p,mv)=>mv.every(a=>!act(st,p,a));
   const HEAVY=4; // what costs this much goes back from the opening hand
   /* the small duties: questions and fights that somebody has to settle */
+  let echoes=null; // while ranked() compares moves: what Fenna's machine did with each spell, or a big board would take minutes
   function duty(st,p){ const f=st.fight, q=st.ask;
     if(f){ if(f.a!==p&&f.d!==p||f.ok[p]) return null; const l=unmaskable(st,p,f.h!=null?guests(st,f.h):party(st,f.s,p)); if(!l.length) return {a:'hit'};
       const b=clone(st); act(b,p,{a:'hit'}); flow(b); let top=score(b,p)+.05, best={a:'hit'}; // Pell: is it better to show a face first?
@@ -1661,8 +1662,9 @@ const Bot = (() => {
       return {a:'gaze',top:q.top.map(u=>st.cards[u]).filter(keep).sort((a,b)=>use(b)-use(a)).map(c=>c.u)} }
     if(q.k==='name'){ const n={}; for(const [id,k] of Object.entries(listOf(st.players[(p+1)%st.players.length].deck,st.lone))) n[CARDS[id].t]=(n[CARDS[id].t]||0)+k; return {a:'name',t:Object.keys(n).sort((a,b)=>n[b]-n[a])[0]} }
     if(q.k==='raise'){ const bp=zone(st,'bp',p), l=zone(st,'hand',p).filter(c=>D(c).s==='Blueprint').sort((a,b)=>bp.some(k=>k.id===a.id)-bp.some(k=>k.id===b.id)||D(b).c-D(a).c); return {a:'raise',u:l[0]?.u} }
-    if(q.k==='echo'){ if(q.best) return q.best; const base=clone(st); act(base,p,{a:'echo'}); flow(base); let top=score(base,p)+.05, best={a:'echo'}; // tries the spell on every target again
-      for(const x of casts(st,p,st.cards[q.u],'echo')){ const n=clone(st), a={a:'echo',y:1,d:x.d}; if(act(n,p,a)) continue; flow(n); const v=score(n,p); if(v>top){ top=v; best=a } } return q.best=best }
+    if(q.k==='echo'){ if(q.best) return q.best; const m=echoes?.[q.u]; if(m&&!act(clone(st),p,m)) return q.best=m; const base=clone(st); act(base,p,{a:'echo'}); flow(base); let top=score(base,p)+.05, best={a:'echo'}; // tries the spell on every target again
+      const big=d=>[d.u,d.t].reduce((n,u)=>n+(st.cards[u]?worthy(st,st.cards[u]):0),0), l=casts(st,p,st.cards[q.u],'echo'); // with many creatures only the 12 biggest targets
+      for(const x of l.length>12?l.map(x=>[big(x.d),x]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]):l){ const n=clone(st), a={a:'echo',y:1,d:x.d}; if(act(n,p,a)) continue; flow(n); const v=score(n,p); if(v>top){ top=v; best=a } } if(echoes) echoes[q.u]=best; return q.best=best }
     if(q.k==='may') return {a:'may',n:wise(st,p,q.w)?q.n:0};
     if(q.k==='bless') return {a:'bless',u:q.who.map(u=>st.cards[u]).sort((a,b)=>(b.id==='acorn')-(a.id==='acorn')||worthy(st,b)-worthy(st,a))[0].u};
     if(q.k==='finale'){ const top=q.top.map(u=>st.cards[u]), big=(l,f=c=>D(c).c)=>l.sort((a,b)=>f(b)-f(a))[0], c=big(top.filter(c=>D(c).t==='Creature')), s=big(top.filter(c=>D(c).t==='Spell'),use);
@@ -1690,10 +1692,10 @@ const Bot = (() => {
     const b=clone(st); flow(b); let top=score(b,p)+.8, best=null; // a ruse kept is worth something too
     for(const a of l){ const n=clone(st); if(act(n,p,a)) continue; flow(n); const v=score(n,p); if(v>top){ top=v; best=a } } return best }
   const overlooked=(st,a,n)=>{ let h=st.turnNo*7919; for(const x of `${a.u??a.s}${a.a==='go'?a.s:''}`) h=Math.imul(h^x.charCodeAt(0),16777619)>>>0; return (h>>>8)%1000<n*1000 };
-  function ranked(st,p,lv){ const out=[];
+  function ranked(st,p,lv){ const out=[], outer=echoes; echoes={};
     for(const mv of moves(st,p)){ if(lv?.miss&&mv[0].a!=='pack'&&overlooked(st,mv[0],lv.miss)) continue;
       const n=clone(st); if(!run(n,p,mv)) continue; flow(n); out.push({mv,v:score(n,p)+(lv?.blur?(Math.random()-.5)*2*lv.blur:0)}) }
-    return out.sort((a,b)=>b.v-a.v) }
+    echoes=outer; return out.sort((a,b)=>b.v-a.v) }
   function best(st,p,lv){ const t=ranked(st,p,lv)[0]; return t&&t.v>score(st,p)+.05?t.mv:null }
   const worst=(st,p)=>zone(st,'hand',p).sort((a,b)=>D(b).c-D(a).c)[0];
   const spare=(st,p)=>zone(st,'hand',p).length>7?{a:'to',u:worst(st,p).u,z:'grave'}:null;
