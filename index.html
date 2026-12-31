@@ -1844,10 +1844,11 @@ const Bot = (() => {
   const HEAVY=4; // what costs this much goes back from the opening hand
   /* the small duties: questions and fights that somebody has to settle */
   let echoes=null; // while ranked() compares moves: what Fenna's machine did with each spell, or a big board would take minutes
+  let showing=false;
   function duty(st,p){ const f=st.fight, q=st.ask;
-    if(f&&!f.over){ if(f.a!==p&&f.d!==p||f.ok[p]) return null; const l=unmaskable(st,p,f.h!=null?guests(st,f.h):party(st,f.s,p)); if(!l.length) return {a:'hit'};
-      const b=clone(st); act(b,p,{a:'hit'}); flow(b); let top=score(b,p)+.05, best={a:'hit'}; // Pell: is it better to show a face first?
-      for(const c of l){ const n=clone(st), a={a:'unmask',u:c.u}; if(act(n,p,a)) continue; flow(n); const v=score(n,p); if(v>top){ top=v; best=a } } return best }
+    if(f&&!f.over){ if(f.a!==p&&f.d!==p||f.ok[p]) return null; const l=unmaskable(st,p,f.h!=null?guests(st,f.h):party(st,f.s,p)); if(!l.length||showing) return {a:'hit'}; // in a fight imagined for this very choice nobody shows another face: with many masks on both sides that would never end
+      showing=true; try{ const b=clone(st); act(b,p,{a:'hit'}); flow(b); let top=score(b,p)+.05, best={a:'hit'}; // Pell: is it better to show a face first?
+      for(const c of l){ const n=clone(st), a={a:'unmask',u:c.u}; if(act(n,p,a)) continue; flow(n); const v=score(n,p); if(v>top){ top=v; best=a } } return best }finally{ showing=false } }
     if(!q||q.p!==p) return null;
     if(q.k==='opening') return {a:'opening',l:zone(st,'hand',p).filter(c=>D(c).c>=HEAVY).map(c=>c.u)};
     if(q.k==='save') return {a:'save',u:party(st,q.s,p).filter(c=>!q.keep.includes(c.u)).sort((a,b)=>worthy(st,b)-worthy(st,a))[0]?.u};
@@ -1885,7 +1886,7 @@ const Bot = (() => {
   function path(st,p){ const pl=st.players[p]; return pl.deck==='avenor'&&!pl.path&&st.claimedAny?{a:'path',v:'true'}:null }
   /* settles everything that is open. With react everyone uses their ruses, without it nobody does */
   function flow(st,react){ for(let i=0;i<80&&st.winner==null;i++){
-      const p=st.players.findIndex((_,q)=>duty(st,q)); if(p>=0){ if(act(st,p,duty(st,p))) return; continue }
+      let a=null; const p=st.players.findIndex((_,q)=>a=duty(st,q)); if(p>=0){ if(act(st,p,a)) return; continue }
       const t=st.stack.at(-1); if(!t) return; const l=others(st,t.by).filter(q=>!st.passes.includes(q)), q=l.find(q=>mayAnswer(st,q))??l[0]; if(q==null) return;
       act(st,q,(react&&answer(st,q))||{a:'pass'}) } }
   const answers=(st,p)=>[...st.quick.filter(c=>canVigil(st,p,c)).sort((a,b)=>worthy(st,a)-worthy(st,b)).slice(0,1).map(c=>({a:'vigil',u:c.u})),
