@@ -1744,7 +1744,7 @@ const Bot = (() => {
     if(q.k==='name'){ const n={}; for(const [id,k] of Object.entries(listOf(st.players[(p+1)%st.players.length].deck,st.lone))) n[CARDS[id].t]=(n[CARDS[id].t]||0)+k; return {a:'name',t:Object.keys(n).sort((a,b)=>n[b]-n[a])[0]} }
     if(q.k==='raise'){ const bp=zone(st,'bp',p), l=zone(st,'hand',p).filter(c=>D(c).s==='Blueprint').sort((a,b)=>bp.some(k=>k.id===a.id)-bp.some(k=>k.id===b.id)||D(b).c-D(a).c); return {a:'raise',u:l[0]?.u} }
     if(q.k==='echo'){ if(q.best) return q.best; const m=echoes?.[q.u]; if(m&&!act(clone(st),p,m)) return q.best=m; const base=clone(st); act(base,p,{a:'echo'}); flow(base); let top=score(base,p)+.05, best={a:'echo'}; // tries the spell on every target again
-      const big=d=>[d.u,d.t].reduce((n,u)=>n+(st.cards[u]?worthy(st,st.cards[u]):0),0), l=casts(st,p,st.cards[q.u],'echo'); // with many creatures only the 12 biggest targets
+      const big=d=>[d.u,d.t].reduce((n,u)=>n+(isCre(st.cards[u])?worthy(st,st.cards[u]):0),0), l=casts(st,p,st.cards[q.u],'echo'); // with many creatures only the 12 biggest targets
       for(const x of l.length>12?l.map(x=>[big(x.d),x]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>x[1]):l){ const n=clone(st), a={a:'echo',y:1,d:x.d}; if(act(n,p,a)) continue; flow(n); const v=score(n,p); if(v>top){ top=v; best=a } } if(echoes) echoes[q.u]=best; return q.best=best }
     if(q.k==='grove'){ const v=[0,1].map(y=>{ const n=clone(st); act(n,p,{a:'grove',y}); flow(n); return score(n,p) }); return {a:'grove',y:+(v[1]>v[0]||v[1]===v[0]&&Engine._.wooded(st,q.s))} }
     if(q.k==='may') return {a:'may',n:wise(st,p,q.w)?q.n:0};
