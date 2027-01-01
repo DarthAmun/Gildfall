@@ -40,9 +40,9 @@ def call(path, data=None):
         sys.exit(f'ComfyUI does not answer at {SERVER}. Start it in {COMFY} with  .venv/bin/python main.py  ({e})')
 
 
-def prompt_for(card, setup, style, ref):
+def prompt_for(card, setup, style, refs):
     kind = setup['kinds'][card['kind']]
-    parts = [setup['ref_text']] if ref else []
+    parts = [setup['ref_text'] if len(refs) == 1 else setup['refs_text'].replace('REFS', ', '.join(f'<ref_image_{i}>' for i in range(len(refs))))] if refs else []
     parts += [kind['lead'], card['what']]
     if card.get('world'):
         parts.append('World: ' + setup['worlds'][card['world']])
@@ -50,17 +50,20 @@ def prompt_for(card, setup, style, ref):
     return '\n\n'.join(parts)
 
 
-def workflow(name, prompt, size, seed, prefix, image=None):
+def workflow(name, prompt, size, seed, prefix, images=()):
     text = (HERE / f'workflow_{name}.json').read_text(encoding='utf-8')
     flow = json.loads(text)
     for node in flow.values():
         for k, v in node['inputs'].items():
             if v == 'CARD_PROMPT': node['inputs'][k] = prompt
-            elif v == 'REFERENCE': node['inputs'][k] = image
             elif k == 'width': node['inputs'][k] = size[0]
             elif k == 'height': node['inputs'][k] = size[1]
             elif k == 'seed': node['inputs'][k] = seed
             elif k == 'filename_prefix': node['inputs'][k] = prefix
+    if images:  # node 10 loads the first reference, more of them get nodes of their own
+        for i, image in enumerate(images):
+            flow[f'{10 if not i else 100 + i}'] = {'class_type': 'LoadImage', 'inputs': {'image': image}}
+            flow['11']['inputs'][f'images.image{i}'] = [f'{10 if not i else 100 + i}', 0]
     return flow
 
 
@@ -80,11 +83,12 @@ def model_of(flow):
 
 def make(a, cards, setup):
     style = a.style or setup['style'] or sys.exit('No style is fixed yet, so say which one with --style.')
-    image = ref = None
-    if a.ref:
-        ref = pathlib.Path(a.ref) if a.ref != 'fixed' else HERE / (setup['reference'] or sys.exit('No style reference is fixed yet.'))
-        image = f'guildfall-ref-{sha(ref)[:12]}{ref.suffix}'
-        if not (COMFY / 'input' / image).exists(): shutil.copy(ref, COMFY / 'input' / image)
+    refs, images = [], []
+    if a.ref is not None:
+        refs = [pathlib.Path(r) for r in a.ref] or [HERE / r for r in setup['reference'] or sys.exit('No style reference is fixed yet.')]
+        for ref in refs:
+            images.append(f'guildfall-ref-{sha(ref)[:12]}{ref.suffix}')
+            if not (COMFY / 'input' / images[-1]).exists(): shutil.copy(ref, COMFY / 'input' / images[-1])
     comfy = call('/system_stats')['system']['comfyui_version']
     for id in a.ids:
         card = cards[id]
@@ -93,9 +97,9 @@ def make(a, cards, setup):
         for _ in range(a.n):
             seed = a.seed if a.seed is not None else random.randrange(2**32)
             size = setup['kinds'][card['kind']]['size']
-            prompt = prompt_for(card, setup, style, ref)
-            name = 'edit' if ref else 't2i'
-            flow = workflow(name, prompt, size, seed, f'guildfall/{id}/{style}{"-ref" if ref else ""}', image)
+            prompt = prompt_for(card, setup, style, refs)
+            name = 'edit' if refs else 't2i'
+            flow = workflow(name, prompt, size, seed, f'guildfall/{id}/{style}{a.tag or ("-ref" if refs else "")}', images)
             begun = time.time()
             job = call('/prompt', {'prompt': flow})['prompt_id']
             while job not in (h := call(f'/history/{job}')): time.sleep(1)
@@ -106,7 +110,7 @@ def make(a, cards, setup):
             tries = card.setdefault('tries', [])
             tries.append({'try': len(tries) + 1, 'date': f'{datetime.date.today()}', 'seed': seed, 'size': size, 'style': style,
                           'workflow': name, 'workflow_sha256': sha(HERE / f'workflow_{name}.json'), 'model': model_of(flow), 'comfyui': comfy,
-                          **({'reference_sha256': sha(ref)} if ref else {}), 'file': str(file.relative_to(COMFY)), 'sha256': sha(file),
+                          **({'references': [{'name': r.stem, 'sha256': sha(r)} for r in refs]} if refs else {}), 'file': str(file.relative_to(COMFY)), 'sha256': sha(file),
                           'prompt': prompt, 'verdict': ''})
             save(cards)
             print(f'{id} try {len(tries)}: {time.time() - begun:.0f} s, seed {seed}, {file}', flush=True)
@@ -142,13 +146,13 @@ def export(a, cards, setup):
 
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest='do', required=True)
-q = s.add_parser('show'); q.add_argument('ids', nargs='+'); q.add_argument('--style'); q.add_argument('--ref', action='store_true')
+q = s.add_parser('show'); q.add_argument('ids', nargs='+'); q.add_argument('--style'); q.add_argument('--ref', nargs='*')
 q = s.add_parser('make'); q.add_argument('ids', nargs='+'); q.add_argument('-n', type=int, default=1); q.add_argument('--seed', type=int); q.add_argument('--style')
-q.add_argument('--ref', nargs='?', const='fixed', help='use the fixed style reference, or for a style test the file you name'); q.add_argument('--again', action='store_true')
+q.add_argument('--ref', nargs='*', help='use the fixed style references, or for a style test the files you name'); q.add_argument('--tag', default='', help='added to the file names of a test'); q.add_argument('--again', action='store_true')
 q = s.add_parser('approve'); q.add_argument('id'); q.add_argument('number', type=int)
 q = s.add_parser('export'); q.add_argument('id'); q.add_argument('--focus', default='50% 40%'); q.add_argument('--zoom', type=float, default=.7)
 a = p.parse_args(); cards, setup = load('cards.json'), load('setup.json')
 if a.do == 'show':
-    for id in a.ids: print(f'== {id}\n' + prompt_for(cards[id], setup, a.style or setup['style'] or 'painted', a.ref) + '\n')
+    for id in a.ids: print(f'== {id}\n' + prompt_for(cards[id], setup, a.style or setup['style'] or 'painted', [] if a.ref is None else a.ref or setup['reference'] or ['?']) + '\n')
 else:
     {'make': make, 'approve': approve, 'export': export}[a.do](a, cards, setup)

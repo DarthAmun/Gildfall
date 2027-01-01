@@ -55,5 +55,6 @@
  "worlds": {
   "lowtide": "Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse."
  },
- "no": "The picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark."
+ "no": "The picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+ "refs_text": "Use REFS only as style references. They all share one painting technique. Match that technique, the brushwork and the level of drama exactly. Do not copy any subject, object, setting or colour from them."
 }

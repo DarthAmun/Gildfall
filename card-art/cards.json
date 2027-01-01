@@ -63,11 +63,105 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/leviathan/painted-ref_00001_.png",
     "sha256": "972649c82b0785d5def5eab993645acc8a38533a9bb2168adda990318440d810",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a character or creature for an epic high fantasy trading card.\n\nSubject: the Leviathan Who Brings the Rain, a legendary whale as big as an island that swims through the air on a flood of its own. Living coral gardens in full blossom pink grow on its broad back, waterfalls run down its sides, and its old, wise eye glows softly. It dives down towards us, large and close, its huge head and one fin filling the picture, and beneath it a dry, ruined stone hall is just turning into a blooming reef.\nSetting: high above ancient ruins at the edge of the sea floor, a towering dark storm cloud that follows the whale like a cloak, warm sunbeams breaking through the rain.\nMood: overwhelming and gentle at the same time, the end of a long drought.\nAccent colours: blossom pink coral and deep sea blue.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear main figure, seen close and large, in the middle of a dynamic action. The head sits in the middle third of the picture, slightly above centre, with a little space above it, so it survives a tight crop around the face. The figure is clearly brighter than the background, with a strong, simple silhouette.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "Good whale, good colours."
+    "verdict": "Good whale, good colours.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
+   },
+   {
+    "try": 4,
+    "date": "2027-01-01",
+    "seed": 2001,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     },
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     },
+     {
+      "name": "oath",
+      "sha256": "15326aba01c13ad4c21318f1b9a10e53fa132e770dfdad0c36b229afc311a17d"
+     }
+    ],
+    "file": "output/guildfall/leviathan/painted-three_00001_.png",
+    "sha256": "ced9ebd15c857e82a5a8ec9256c3e583841e012ad2394667815831558454708b",
+    "prompt": "Use <ref_image_0>, <ref_image_1>, <ref_image_2> only as style references. They all share one painting technique. Match that technique, the brushwork and the level of drama exactly. Do not copy any subject, object, setting or colour from them.\n\nWide 4:3 landscape illustration of a character or creature for an epic high fantasy trading card.\n\nSubject: the Leviathan Who Brings the Rain, a legendary whale as big as an island that swims through the air on a flood of its own. Living coral gardens in full blossom pink grow on its broad back, waterfalls run down its sides, and its old, wise eye glows softly. It dives down towards us, large and close, its huge head and one fin filling the picture, and beneath it a dry, ruined stone hall is just turning into a blooming reef.\nSetting: high above ancient ruins at the edge of the sea floor, a towering dark storm cloud that follows the whale like a cloak, warm sunbeams breaking through the rain.\nMood: overwhelming and gentle at the same time, the end of a long drought.\nAccent colours: blossom pink coral and deep sea blue.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear main figure, seen close and large, in the middle of a dynamic action. The head sits in the middle third of the picture, slightly above centre, with a little space above it, so it survives a tight crop around the face. The figure is clearly brighter than the background, with a strong, simple silhouette.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "The tail became the dragon wing from Maerith, and the beam of Farlight is in the sky."
+   },
+   {
+    "try": 5,
+    "date": "2027-01-01",
+    "seed": 2001,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "wyrm",
+      "sha256": "a92d61ad059925ece8ae425d47d5f3ebc346a5a28d76eff1b0dddcd4d2da5fac"
+     }
+    ],
+    "file": "output/guildfall/leviathan/painted-kind_00001_.png",
+    "sha256": "d925c94b8ce692ba89b85f48d304395dc6c448ea155750b6c00ac82e6d3b9f2f",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a character or creature for an epic high fantasy trading card.\n\nSubject: the Leviathan Who Brings the Rain, a legendary whale as big as an island that swims through the air on a flood of its own. Living coral gardens in full blossom pink grow on its broad back, waterfalls run down its sides, and its old, wise eye glows softly. It dives down towards us, large and close, its huge head and one fin filling the picture, and beneath it a dry, ruined stone hall is just turning into a blooming reef.\nSetting: high above ancient ruins at the edge of the sea floor, a towering dark storm cloud that follows the whale like a cloak, warm sunbeams breaking through the rain.\nMood: overwhelming and gentle at the same time, the end of a long drought.\nAccent colours: blossom pink coral and deep sea blue.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear main figure, seen close and large, in the middle of a dynamic action. The head sits in the middle third of the picture, slightly above centre, with a little space above it, so it survives a tight crop around the face. The figure is clearly brighter than the background, with a strong, simple silhouette.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Good."
+   },
+   {
+    "try": 6,
+    "date": "2027-01-01",
+    "seed": 2001,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     }
+    ],
+    "file": "output/guildfall/leviathan/painted-farlight_00001_.png",
+    "sha256": "a3f8211f2bf83a2d60795e527eb1d696ff188708bf5c9e4d246e82aaae7a0f4c",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a character or creature for an epic high fantasy trading card.\n\nSubject: the Leviathan Who Brings the Rain, a legendary whale as big as an island that swims through the air on a flood of its own. Living coral gardens in full blossom pink grow on its broad back, waterfalls run down its sides, and its old, wise eye glows softly. It dives down towards us, large and close, its huge head and one fin filling the picture, and beneath it a dry, ruined stone hall is just turning into a blooming reef.\nSetting: high above ancient ruins at the edge of the sea floor, a towering dark storm cloud that follows the whale like a cloak, warm sunbeams breaking through the rain.\nMood: overwhelming and gentle at the same time, the end of a long drought.\nAccent colours: blossom pink coral and deep sea blue.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear main figure, seen close and large, in the middle of a dynamic action. The head sits in the middle third of the picture, slightly above centre, with a little space above it, so it survives a tight crop around the face. The figure is clearly brighter than the background, with a strong, simple silhouette.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Best whale, whole tail visible."
    }
   ]
  },
@@ -165,11 +259,16 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/waterin/painted-ref_00001_.png",
     "sha256": "032bfdaf8656d6689a66004f503360de215f69a12fb14e484a23c52e98455fc8",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a powerful spell for an epic high fantasy trading card.\n\nSubject: the sea is let into a dungeon. A small figure of the Reefkin, a people made of living coral, pushes open two gigantic bronze gates with both hands. Behind them, the flood breaks into a dark stone hall in a glowing turquoise wave, large in the centre of the picture, and wherever the water touches the grim walls, coral, sea roses and shoals of golden fish burst out of the stone.\nSetting: a huge old dungeon hall with chains and black pillars, one half still dead and grey, the other half already a blooming underwater garden.\nMood: a triumphant turning point, wild joy.\nAccent colours: bright turquoise and blossom pink against dark stone.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "The Reefkin wears armour and a crown like the reference."
+    "verdict": "The Reefkin wears armour and a crown like the reference.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
    },
    {
     "try": 4,
@@ -187,11 +286,16 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/waterin/painted-ref_00002_.png",
     "sha256": "2d33a6e3726dfc5ca40106ba7eca330f5b65ed5fd4a090c2680175556c5e8b33",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a powerful spell for an epic high fantasy trading card.\n\nSubject: the sea is let into a dungeon. One of the Reefkin stands between two gigantic solid bronze doors and pushes them apart, one hand flat on each door. The Reefkin is a slender person grown entirely out of living pink coral, with rough pink coral skin dotted white, a crown of waving coral branches instead of hair and large golden eyes. Behind them, the flood breaks into a dark stone hall in a glowing turquoise wave, large in the centre of the picture, and wherever the water touches the grim walls, coral, sea anemones and shoals of golden fish burst out of the stone.\nSetting: a huge old dungeon hall with chains and black pillars, one half still dead and grey, the other half already a blooming underwater garden.\nMood: a triumphant turning point, wild joy.\nAccent colours: bright turquoise and blossom pink against dark stone.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "Made of coral now, but creepy and too large. The wave is lost."
+    "verdict": "Made of coral now, but creepy and too large. The wave is lost.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
    },
    {
     "try": 5,
@@ -251,11 +355,16 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/waterin/painted-ref_00003_.png",
     "sha256": "9eb0b38b429ea5f50ddda8e6bf3f6615bf0552ae58d712a5c71cf1234d5fdb96",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a powerful spell for an epic high fantasy trading card.\n\nSubject: the sea is let into a dungeon. Two gigantic solid bronze doors, five times as tall as a person, have just swung open. In the gap between them stands one small Reefkin, seen from behind with both arms raised in joy, wearing a flowing cloak of green kelp. The Reefkin has soft pink skin with tiny white dots and a crown of waving coral branches instead of hair. Past the small figure, the flood breaks through the doors into a dark stone hall in a towering, glowing turquoise wave, large in the centre of the picture, and wherever the water touches the grim walls, coral, sea anemones and shoals of golden fish burst out of the stone.\nSetting: a huge old dungeon hall with chains and black pillars, one half still dead and grey, the other half already a blooming underwater garden.\nMood: a triumphant turning point, wild joy.\nAccent colours: bright turquoise and blossom pink against dark stone.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "Clear wave and doors, no horror. But the Reefkin looks like a cute axolotl and a bit too childish, and it faces us."
+    "verdict": "Clear wave and doors, no horror. But the Reefkin looks like a cute axolotl and a bit too childish, and it faces us.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
    },
    {
     "try": 8,
@@ -298,6 +407,95 @@
     "sha256": "bd2441954d9e9b17b6fc887aba29f27377644373777ad0bd9b27c7233b759ce2",
     "prompt": "Wide 4:3 landscape illustration of a powerful spell for an epic high fantasy trading card.\n\nSubject: the sea is let into a dungeon. Two gigantic solid bronze doors, five times as tall as a person, have just swung open. In the gap between them stands one small Reefkin, seen from behind with both arms raised in joy, wearing a flowing cloak of green kelp. The Reefkin has soft pink skin with tiny white dots and a crown of waving coral branches instead of hair. Past the small figure, the flood breaks through the doors into a dark stone hall in a towering, glowing turquoise wave, large in the centre of the picture, and wherever the water touches the grim walls, coral, sea anemones and shoals of golden fish burst out of the stone.\nSetting: a huge old dungeon hall with chains and black pillars, one half still dead and grey, the other half already a blooming underwater garden.\nMood: a triumphant turning point, wild joy.\nAccent colours: bright turquoise and blossom pink against dark stone.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nPainterly fantasy trading card illustration in traditional oil paint, with visible confident brushstrokes and soft lost edges in the background. Muted earthy palette of ochre, moss green and slate blue with one warm accent light. Strong directional light, deep shadows, atmospheric haze. One clear focal point filling the middle of the frame, with a readable silhouette. No text, no letters, no border, no card frame.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
     "verdict": "Clear wave and doors, no horror. But the Reefkin looks like a cute axolotl and a bit too childish, and it faces us."
+   },
+   {
+    "try": 10,
+    "date": "2027-01-01",
+    "seed": 2003,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     },
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     },
+     {
+      "name": "oath",
+      "sha256": "15326aba01c13ad4c21318f1b9a10e53fa132e770dfdad0c36b229afc311a17d"
+     }
+    ],
+    "file": "output/guildfall/waterin/painted-three_00001_.png",
+    "sha256": "ef184d12790e02acc9f9855704065bc2dc8987b4bbea0d6f418948e238e6dd67",
+    "prompt": "Use <ref_image_0>, <ref_image_1>, <ref_image_2> only as style references. They all share one painting technique. Match that technique, the brushwork and the level of drama exactly. Do not copy any subject, object, setting or colour from them.\n\nWide 4:3 landscape illustration of a powerful spell for an epic high fantasy trading card.\n\nSubject: the sea is let into a dungeon. Two gigantic solid bronze doors, five times as tall as a person, have just swung open. In the gap between them stands one small Reefkin, seen from behind with both arms raised in joy, wearing a flowing cloak of green kelp. The Reefkin has soft pink skin with tiny white dots and a crown of waving coral branches instead of hair. Past the small figure, the flood breaks through the doors into a dark stone hall in a towering, glowing turquoise wave, large in the centre of the picture, and wherever the water touches the grim walls, coral, sea anemones and shoals of golden fish burst out of the stone.\nSetting: a huge old dungeon hall with chains and black pillars, one half still dead and grey, the other half already a blooming underwater garden.\nMood: a triumphant turning point, wild joy.\nAccent colours: bright turquoise and blossom pink against dark stone.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Fine, but not better than one reference and twice as slow."
+   },
+   {
+    "try": 11,
+    "date": "2027-01-01",
+    "seed": 2003,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "oath",
+      "sha256": "15326aba01c13ad4c21318f1b9a10e53fa132e770dfdad0c36b229afc311a17d"
+     }
+    ],
+    "file": "output/guildfall/waterin/painted-kind_00001_.png",
+    "sha256": "f5c6e6c9a324e1e41bcc8894eb8546f90cbd851560e874fd653bbc10d549a883",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a powerful spell for an epic high fantasy trading card.\n\nSubject: the sea is let into a dungeon. Two gigantic solid bronze doors, five times as tall as a person, have just swung open. In the gap between them stands one small Reefkin, seen from behind with both arms raised in joy, wearing a flowing cloak of green kelp. The Reefkin has soft pink skin with tiny white dots and a crown of waving coral branches instead of hair. Past the small figure, the flood breaks through the doors into a dark stone hall in a towering, glowing turquoise wave, large in the centre of the picture, and wherever the water touches the grim walls, coral, sea anemones and shoals of golden fish burst out of the stone.\nSetting: a huge old dungeon hall with chains and black pillars, one half still dead and grey, the other half already a blooming underwater garden.\nMood: a triumphant turning point, wild joy.\nAccent colours: bright turquoise and blossom pink against dark stone.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Good."
+   },
+   {
+    "try": 12,
+    "date": "2027-01-01",
+    "seed": 2003,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     }
+    ],
+    "file": "output/guildfall/waterin/painted-farlight_00001_.png",
+    "sha256": "194896cc29a6ea9a681bac2e86ecb3cb74318b275a580b8421ba7301da092fa8",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a powerful spell for an epic high fantasy trading card.\n\nSubject: the sea is let into a dungeon. Two gigantic solid bronze doors, five times as tall as a person, have just swung open. In the gap between them stands one small Reefkin, seen from behind with both arms raised in joy, wearing a flowing cloak of green kelp. The Reefkin has soft pink skin with tiny white dots and a crown of waving coral branches instead of hair. Past the small figure, the flood breaks through the doors into a dark stone hall in a towering, glowing turquoise wave, large in the centre of the picture, and wherever the water touches the grim walls, coral, sea anemones and shoals of golden fish burst out of the stone.\nSetting: a huge old dungeon hall with chains and black pillars, one half still dead and grey, the other half already a blooming underwater garden.\nMood: a triumphant turning point, wild joy.\nAccent colours: bright turquoise and blossom pink against dark stone.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Best wave. The Reefkin is still too cute."
    }
   ]
  },
@@ -383,11 +581,16 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/sunken/painted-ref_00001_.png",
     "sha256": "3fb844a3c990dfedf68dad9729d856434aa03d282df86061a430c62c3c60f664",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 16:9 landscape illustration of a legendary place for an epic high fantasy trading card game.\n\nSubject: the Sunken Garden, a grim old dungeon that the sea has turned into a paradise. Mighty halls, stairs and arches of dark stone stand knee-deep in clear, glowing water. Gardens of pink coral as tall as trees grow out of every wall, sea roses open like lamps, and shoals of golden fish swim through the air between the pillars as if it were water, too. In the centre a round window lets in the light of the giant moon. Between the corals we still see traces of the old dungeon: a rusty portcullis, a chain, a stone throne with a crab on it.\nLight: turquoise light from the water below and silver moonlight from above.\nMood: enchanted, peaceful, only for a short while.\nAccent colours: blossom pink and bright turquoise.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: a wide establishing view. The main landmark is large and stands in the middle or slightly right of it, a little above centre. Everything important lies in the middle band of the picture, because the top and bottom edges may be cropped. The lower middle is calm and dark, with little detail. Near the left or right side, a small round-topped stone gate glows warm orange from within, and five tiny adventurers have just stepped out of it, to show the huge scale.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "Garden roses, otherwise good."
+    "verdict": "Garden roses, otherwise good.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
    },
    {
     "try": 4,
@@ -405,11 +608,16 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/sunken/painted-ref_00002_.png",
     "sha256": "57157f6a9de83c6b7e915fb35e0fe22b8545392a5fc6aa8433a2421374e58f2f",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 16:9 landscape illustration of a legendary place for an epic high fantasy trading card game.\n\nSubject: the Sunken Garden, a grim old dungeon that the sea has turned into a paradise. Mighty halls, stairs and arches of dark stone stand knee-deep in clear, glowing water. Gardens of pink coral as tall as trees grow out of every wall, sea anemones with waving tentacles glow like lamps, and shoals of golden fish swim through the air between the pillars as if it were water, too. In the centre a round window lets in the light of the giant moon. Between the corals we still see traces of the old dungeon: a rusty portcullis, a chain, a stone throne with a crab on it.\nLight: turquoise light from the water below and silver moonlight from above.\nMood: enchanted, peaceful, only for a short while.\nAccent colours: blossom pink and bright turquoise.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: a wide establishing view. The main landmark is large and stands in the middle or slightly right of it, a little above centre. Everything important lies in the middle band of the picture, because the top and bottom edges may be cropped. The lower middle is calm and dark, with little detail. Near the left or right side, a small round-topped stone gate glows warm orange from within, and five tiny adventurers have just stepped out of it, to show the huge scale.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "Good. Two warm gates instead of one."
+    "verdict": "Good. Two warm gates instead of one.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
    },
    {
     "try": 5,
@@ -452,6 +660,95 @@
     "sha256": "87601222c9ba537b661eb60bbae9c07360bb18bb5a60aef5848054d703d0bb76",
     "prompt": "Wide 16:9 landscape illustration of a legendary place for an epic high fantasy trading card game.\n\nSubject: the Sunken Garden, a grim old dungeon that the sea has turned into a paradise. Mighty halls, stairs and arches of dark stone stand knee-deep in clear, glowing water. Gardens of pink coral as tall as trees grow out of every wall, sea anemones with waving tentacles glow like lamps, and shoals of golden fish swim through the air between the pillars as if it were water, too. In the centre a round window lets in the light of the giant moon. Between the corals we still see traces of the old dungeon: a rusty portcullis, a chain, a stone throne with a crab on it.\nLight: turquoise light from the water below and silver moonlight from above.\nMood: enchanted, peaceful, only for a short while.\nAccent colours: blossom pink and bright turquoise.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: a wide establishing view. The main landmark is large and stands in the middle or slightly right of it, a little above centre. Everything important lies in the middle band of the picture, because the top and bottom edges may be cropped. The lower middle is calm and dark, with little detail. Near the left or right side, a small round-topped stone gate glows warm orange from within, and five tiny adventurers have just stepped out of it, to show the huge scale.\n\nPainterly fantasy trading card illustration in traditional oil paint, with visible confident brushstrokes and soft lost edges in the background. Muted earthy palette of ochre, moss green and slate blue with one warm accent light. Strong directional light, deep shadows, atmospheric haze. One clear focal point filling the middle of the frame, with a readable silhouette. No text, no letters, no border, no card frame.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
     "verdict": "Same picture idea as try 5, duller."
+   },
+   {
+    "try": 7,
+    "date": "2027-01-01",
+    "seed": 2002,
+    "size": [
+     1792,
+     1008
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     },
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     },
+     {
+      "name": "oath",
+      "sha256": "15326aba01c13ad4c21318f1b9a10e53fa132e770dfdad0c36b229afc311a17d"
+     }
+    ],
+    "file": "output/guildfall/sunken/painted-three_00001_.png",
+    "sha256": "73126ed7a0f07997b60bd66b8f27939f63ac68f8b5ab4b9cbf1fa62375ce9df9",
+    "prompt": "Use <ref_image_0>, <ref_image_1>, <ref_image_2> only as style references. They all share one painting technique. Match that technique, the brushwork and the level of drama exactly. Do not copy any subject, object, setting or colour from them.\n\nWide 16:9 landscape illustration of a legendary place for an epic high fantasy trading card game.\n\nSubject: the Sunken Garden, a grim old dungeon that the sea has turned into a paradise. Mighty halls, stairs and arches of dark stone stand knee-deep in clear, glowing water. Gardens of pink coral as tall as trees grow out of every wall, sea anemones with waving tentacles glow like lamps, and shoals of golden fish swim through the air between the pillars as if it were water, too. In the centre a round window lets in the light of the giant moon. Between the corals we still see traces of the old dungeon: a rusty portcullis, a chain, a stone throne with a crab on it.\nLight: turquoise light from the water below and silver moonlight from above.\nMood: enchanted, peaceful, only for a short while.\nAccent colours: blossom pink and bright turquoise.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: a wide establishing view. The main landmark is large and stands in the middle or slightly right of it, a little above centre. Everything important lies in the middle band of the picture, because the top and bottom edges may be cropped. The lower middle is calm and dark, with little detail. Near the left or right side, a small round-topped stone gate glows warm orange from within, and five tiny adventurers have just stepped out of it, to show the huge scale.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Fine, but not better than one reference and twice as slow."
+   },
+   {
+    "try": 8,
+    "date": "2027-01-01",
+    "seed": 2002,
+    "size": [
+     1792,
+     1008
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "peaks",
+      "sha256": "970e7caa5fe8e9e833b76021d5a012bd90eaa652a9d58ed1d2aa4963deab9bd5"
+     }
+    ],
+    "file": "output/guildfall/sunken/painted-kind_00001_.png",
+    "sha256": "51e97fe6937031e047c18fbaee2ff7d1b33b569a4864d1b126d0fceaf1dc0cae",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 16:9 landscape illustration of a legendary place for an epic high fantasy trading card game.\n\nSubject: the Sunken Garden, a grim old dungeon that the sea has turned into a paradise. Mighty halls, stairs and arches of dark stone stand knee-deep in clear, glowing water. Gardens of pink coral as tall as trees grow out of every wall, sea anemones with waving tentacles glow like lamps, and shoals of golden fish swim through the air between the pillars as if it were water, too. In the centre a round window lets in the light of the giant moon. Between the corals we still see traces of the old dungeon: a rusty portcullis, a chain, a stone throne with a crab on it.\nLight: turquoise light from the water below and silver moonlight from above.\nMood: enchanted, peaceful, only for a short while.\nAccent colours: blossom pink and bright turquoise.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: a wide establishing view. The main landmark is large and stands in the middle or slightly right of it, a little above centre. Everything important lies in the middle band of the picture, because the top and bottom edges may be cropped. The lower middle is calm and dark, with little detail. Near the left or right side, a small round-topped stone gate glows warm orange from within, and five tiny adventurers have just stepped out of it, to show the huge scale.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Copied the whole mountain and dragon of the Dragon Peaks. The garden is gone."
+   },
+   {
+    "try": 9,
+    "date": "2027-01-01",
+    "seed": 2002,
+    "size": [
+     1792,
+     1008
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     }
+    ],
+    "file": "output/guildfall/sunken/painted-farlight_00001_.png",
+    "sha256": "52c788b69ac8fc04d0e526ac668eccb3fb7b62f1012242be4091819bb3071087",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 16:9 landscape illustration of a legendary place for an epic high fantasy trading card game.\n\nSubject: the Sunken Garden, a grim old dungeon that the sea has turned into a paradise. Mighty halls, stairs and arches of dark stone stand knee-deep in clear, glowing water. Gardens of pink coral as tall as trees grow out of every wall, sea anemones with waving tentacles glow like lamps, and shoals of golden fish swim through the air between the pillars as if it were water, too. In the centre a round window lets in the light of the giant moon. Between the corals we still see traces of the old dungeon: a rusty portcullis, a chain, a stone throne with a crab on it.\nLight: turquoise light from the water below and silver moonlight from above.\nMood: enchanted, peaceful, only for a short while.\nAccent colours: blossom pink and bright turquoise.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: a wide establishing view. The main landmark is large and stands in the middle or slightly right of it, a little above centre. Everything important lies in the middle band of the picture, because the top and bottom edges may be cropped. The lower middle is calm and dark, with little detail. Near the left or right side, a small round-topped stone gate glows warm orange from within, and five tiny adventurers have just stepped out of it, to show the huge scale.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Best of all: one glowing gate."
    }
   ]
  },
@@ -519,11 +816,78 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/sunkcap/painted-ref_00001_.png",
     "sha256": "141719ec57d9747462bdfd9bbb152c6ba1db9c083531c280f68698c6e34516b4",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a character or creature for an epic high fantasy trading card.\n\nSubject: the Captain Who Went Down First, a legendary drowned captain who refused to leave the ship and never came up. A towering undead man with pale green, translucent skin, a beard of living seaweed and calm, glowing moss-green eyes. The splendid captain’s coat is torn and overgrown with barnacles and small shells, and water runs from its sleeves without end. One hand rests on an old ship’s wheel that stands upright in the sand. The other is raised, palm out, against a gigantic wave behind, and the wave has stopped and waits.\nSetting: the open sea floor at the last second of low tide, a silent crew of the drowned as dim shapes left and right, the moon shining green through the standing wave.\nMood: quiet, absolute authority, sad and magnificent.\nAccent colours: moss green and old gold.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear main figure, seen close and large, in the middle of a dynamic action. The head sits in the middle third of the picture, slightly above centre, with a little space above it, so it survives a tight crop around the face. The figure is clearly brighter than the background, with a strong, simple silhouette.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "Good, closest to the game. The crew became an army, taken over from the reference."
+    "verdict": "Good, closest to the game. The crew became an army, taken over from the reference.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
+   },
+   {
+    "try": 4,
+    "date": "2027-01-01",
+    "seed": 2001,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     },
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     },
+     {
+      "name": "oath",
+      "sha256": "15326aba01c13ad4c21318f1b9a10e53fa132e770dfdad0c36b229afc311a17d"
+     }
+    ],
+    "file": "output/guildfall/sunkcap/painted-three_00001_.png",
+    "sha256": "561ae81cae2ca9f376c389b790018866b900e1352615cfe351d835d7fe2b3f5b",
+    "prompt": "Use <ref_image_0>, <ref_image_1>, <ref_image_2> only as style references. They all share one painting technique. Match that technique, the brushwork and the level of drama exactly. Do not copy any subject, object, setting or colour from them.\n\nWide 4:3 landscape illustration of a character or creature for an epic high fantasy trading card.\n\nSubject: the Captain Who Went Down First, a legendary drowned captain who refused to leave the ship and never came up. A towering undead man with pale green, translucent skin, a beard of living seaweed and calm, glowing moss-green eyes. The splendid captain’s coat is torn and overgrown with barnacles and small shells, and water runs from its sleeves without end. One hand rests on an old ship’s wheel that stands upright in the sand. The other is raised, palm out, against a gigantic wave behind, and the wave has stopped and waits.\nSetting: the open sea floor at the last second of low tide, a silent crew of the drowned as dim shapes left and right, the moon shining green through the standing wave.\nMood: quiet, absolute authority, sad and magnificent.\nAccent colours: moss green and old gold.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear main figure, seen close and large, in the middle of a dynamic action. The head sits in the middle third of the picture, slightly above centre, with a little space above it, so it survives a tight crop around the face. The figure is clearly brighter than the background, with a strong, simple silhouette.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Copied the beam of Farlight and the army of Maerith."
+   },
+   {
+    "try": 5,
+    "date": "2027-01-01",
+    "seed": 2001,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     }
+    ],
+    "file": "output/guildfall/sunkcap/painted-farlight_00001_.png",
+    "sha256": "3904c8b5abc4399687996186bc6bdd675926759175aa497fcc4b16a06f473a9a",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a character or creature for an epic high fantasy trading card.\n\nSubject: the Captain Who Went Down First, a legendary drowned captain who refused to leave the ship and never came up. A towering undead man with pale green, translucent skin, a beard of living seaweed and calm, glowing moss-green eyes. The splendid captain’s coat is torn and overgrown with barnacles and small shells, and water runs from its sleeves without end. One hand rests on an old ship’s wheel that stands upright in the sand. The other is raised, palm out, against a gigantic wave behind, and the wave has stopped and waits.\nSetting: the open sea floor at the last second of low tide, a silent crew of the drowned as dim shapes left and right, the moon shining green through the standing wave.\nMood: quiet, absolute authority, sad and magnificent.\nAccent colours: moss green and old gold.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear main figure, seen close and large, in the middle of a dynamic action. The head sits in the middle third of the picture, slightly above centre, with a little space above it, so it survives a tight crop around the face. The figure is clearly brighter than the background, with a strong, simple silhouette.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Good. The crew is a crowd in coats, no soldiers."
    }
   ]
  },
@@ -654,11 +1018,16 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/wetboots/painted-ref_00001_.png",
     "sha256": "5286e4f0a2c25987e8459d6365d4181b43d8fcb72623d030c744f82d4ac6dfb9",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.\n\nSubject: a pair of old, heavy sailor’s boots that stand there as if somebody invisible were still in them. The dark leather is overgrown with moss and tiny shells, the brass buckles shine, and clear, thin sea water with a faint green glow fills them to the brim and runs over the tops like two small waterfalls without ever ending. A single line of plain, wet boot prints leads across the wooden floor towards us, although nobody is walking.\nSetting: the worn threshold of a dark house by the sea, the door half open, moonlight from behind.\nMood: a small ghost story with a wink.\nAccent colours: moss green and old brass.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "Good. Darkest of the three."
+    "verdict": "Good. Darkest of the three.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
    },
    {
     "try": 5,
@@ -680,6 +1049,95 @@
     "sha256": "a9763d02deb21d2bfe68d623d1d29c371d0c0dd8461618d3dafac033358f0702",
     "prompt": "Wide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.\n\nSubject: a pair of old, heavy sailor’s boots that stand there as if somebody invisible were still in them. The dark leather is overgrown with moss and tiny shells, the brass buckles shine, and clear, thin sea water with a faint green glow fills them to the brim and runs over the tops like two small waterfalls without ever ending. A single line of plain, wet boot prints leads across the wooden floor towards us, although nobody is walking.\nSetting: the worn threshold of a dark house by the sea, the door half open, moonlight from behind.\nMood: a small ghost story with a wink.\nAccent colours: moss green and old brass.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
     "verdict": "Repeat of try 2, to check that a seed gives the same picture again."
+   },
+   {
+    "try": 6,
+    "date": "2027-01-01",
+    "seed": 2001,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     },
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     },
+     {
+      "name": "oath",
+      "sha256": "15326aba01c13ad4c21318f1b9a10e53fa132e770dfdad0c36b229afc311a17d"
+     }
+    ],
+    "file": "output/guildfall/wetboots/painted-three_00001_.png",
+    "sha256": "151beaa17699d4490cd01d5e09fbcba3b5c23e9aeb5a047add157639a06133cd",
+    "prompt": "Use <ref_image_0>, <ref_image_1>, <ref_image_2> only as style references. They all share one painting technique. Match that technique, the brushwork and the level of drama exactly. Do not copy any subject, object, setting or colour from them.\n\nWide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.\n\nSubject: a pair of old, heavy sailor’s boots that stand there as if somebody invisible were still in them. The dark leather is overgrown with moss and tiny shells, the brass buckles shine, and clear, thin sea water with a faint green glow fills them to the brim and runs over the tops like two small waterfalls without ever ending. A single line of plain, wet boot prints leads across the wooden floor towards us, although nobody is walking.\nSetting: the worn threshold of a dark house by the sea, the door half open, moonlight from behind.\nMood: a small ghost story with a wink.\nAccent colours: moss green and old brass.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Fine, but not better than one reference and twice as slow."
+   },
+   {
+    "try": 7,
+    "date": "2027-01-01",
+    "seed": 2001,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "blade",
+      "sha256": "38da264d5ffd657e2d8420ed720541ed098a9258c1d8d01e597b66017ea4931a"
+     }
+    ],
+    "file": "output/guildfall/wetboots/painted-kind_00001_.png",
+    "sha256": "d7ec19668d575e06cae55e1f29df760c2bef5c713f0138116615ad86b64871e6",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.\n\nSubject: a pair of old, heavy sailor’s boots that stand there as if somebody invisible were still in them. The dark leather is overgrown with moss and tiny shells, the brass buckles shine, and clear, thin sea water with a faint green glow fills them to the brim and runs over the tops like two small waterfalls without ever ending. A single line of plain, wet boot prints leads across the wooden floor towards us, although nobody is walking.\nSetting: the worn threshold of a dark house by the sea, the door half open, moonlight from behind.\nMood: a small ghost story with a wink.\nAccent colours: moss green and old brass.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Good."
+   },
+   {
+    "try": 8,
+    "date": "2027-01-01",
+    "seed": 2001,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     }
+    ],
+    "file": "output/guildfall/wetboots/painted-farlight_00001_.png",
+    "sha256": "4cffb4a41ea6e6f502ae6237dd6c9f14d962bc7d3fd6e73e6fa8357328e0485d",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.\n\nSubject: a pair of old, heavy sailor’s boots that stand there as if somebody invisible were still in them. The dark leather is overgrown with moss and tiny shells, the brass buckles shine, and clear, thin sea water with a faint green glow fills them to the brim and runs over the tops like two small waterfalls without ever ending. A single line of plain, wet boot prints leads across the wooden floor towards us, although nobody is walking.\nSetting: the worn threshold of a dark house by the sea, the door half open, moonlight from behind.\nMood: a small ghost story with a wink.\nAccent colours: moss green and old brass.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Good, but the door, sea and moon are gone."
    }
   ]
  },
@@ -753,11 +1211,16 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/choir/painted-ref_00001_.png",
     "sha256": "f03419296b8028a7be00629c881a5016ce3b8f878efa54b34fa876011a0c7548",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.\n\nSubject: a wonderful building in a harbour, a concert hall whose roof is a huge open shell and whose walls are a gigantic organ of copper pipes and ship’s bells. The rising tide flows in below and plays the instrument by itself: water shoots through the pipes, and golden light streams out of the open shell into the sky. On the steps, people of all kinds are singing.\nSetting: a harbour town on stilts at high tide, boats full of listeners with small lanterns, the giant moon behind the shell roof.\nMood: festive, moving, a town with one voice.\nAccent colours: sun gold and copper.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "The roof became the dragon wings of the reference."
+    "verdict": "The roof became the dragon wings of the reference.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
    },
    {
     "try": 4,
@@ -775,11 +1238,78 @@
      "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
     },
     "comfyui": "0.50.0",
-    "reference_sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f",
     "file": "output/guildfall/choir/painted-ref_00002_.png",
     "sha256": "228f1c5c6baca3466cd7fcffad2dab350eea97039f2b82076ca9b2a4ccc6cad4",
     "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.\n\nSubject: a wonderful building in a harbour, a concert hall whose roof is a single huge open scallop shell of ribbed, cream-coloured mother-of-pearl and whose walls are a gigantic organ of copper pipes and ship’s bells. The rising tide flows in below and plays the instrument by itself: water shoots through the pipes, and golden light streams out of the open shell into the sky. On the steps, people of all kinds are singing.\nSetting: a harbour town on stilts at high tide, boats full of listeners with small lanterns, the giant moon behind the shell roof.\nMood: festive, moving, a town with one voice.\nAccent colours: sun gold and copper.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
-    "verdict": "Good. Shell is clear, no wings left."
+    "verdict": "Good. Shell is clear, no wings left.",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     }
+    ]
+   },
+   {
+    "try": 5,
+    "date": "2027-01-01",
+    "seed": 2002,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "maerith",
+      "sha256": "6d81a2d2bf8d60bdd10fd576ba53cfae2b36502feb909ff3e14652e92932db1f"
+     },
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     },
+     {
+      "name": "oath",
+      "sha256": "15326aba01c13ad4c21318f1b9a10e53fa132e770dfdad0c36b229afc311a17d"
+     }
+    ],
+    "file": "output/guildfall/choir/painted-three_00001_.png",
+    "sha256": "1d771bb5d2486e9147e976ce159f6905e9cc217dd02bfa1e6653c84d83868ac8",
+    "prompt": "Use <ref_image_0>, <ref_image_1>, <ref_image_2> only as style references. They all share one painting technique. Match that technique, the brushwork and the level of drama exactly. Do not copy any subject, object, setting or colour from them.\n\nWide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.\n\nSubject: a wonderful building in a harbour, a concert hall whose roof is a single huge open scallop shell of ribbed, cream-coloured mother-of-pearl and whose walls are a gigantic organ of copper pipes and ship’s bells. The rising tide flows in below and plays the instrument by itself: water shoots through the pipes, and golden light streams out of the open shell into the sky. On the steps, people of all kinds are singing.\nSetting: a harbour town on stilts at high tide, boats full of listeners with small lanterns, the giant moon behind the shell roof.\nMood: festive, moving, a town with one voice.\nAccent colours: sun gold and copper.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Fine, but not better than one reference and twice as slow."
+   },
+   {
+    "try": 6,
+    "date": "2027-01-01",
+    "seed": 2002,
+    "size": [
+     1536,
+     1152
+    ],
+    "style": "painted",
+    "workflow": "edit",
+    "workflow_sha256": "a657ca1440d5658ae9425afb7279a26f2ee5b95b531374ab0d6c7a8b8a89a926",
+    "model": {
+     "file": "flux3-image-klein-int8-convrot.safetensors",
+     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2"
+    },
+    "comfyui": "0.50.0",
+    "references": [
+     {
+      "name": "farlight",
+      "sha256": "e207c0dd6e77a4aa5f59ce6974fc35542b385f7db26f69284de9242e0c179560"
+     }
+    ],
+    "file": "output/guildfall/choir/painted-kind_00001_.png",
+    "sha256": "1027ba15f6a04f6ba0f6a1bc6a86c68abc1adc64e237527c82fb9004e10989e7",
+    "prompt": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.\n\nWide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.\n\nSubject: a wonderful building in a harbour, a concert hall whose roof is a single huge open scallop shell of ribbed, cream-coloured mother-of-pearl and whose walls are a gigantic organ of copper pipes and ship’s bells. The rising tide flows in below and plays the instrument by itself: water shoots through the pipes, and golden light streams out of the open shell into the sky. On the steps, people of all kinds are singing.\nSetting: a harbour town on stilts at high tide, boats full of listeners with small lanterns, the giant moon behind the shell roof.\nMood: festive, moving, a town with one voice.\nAccent colours: sun gold and copper.\n\nWorld: Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse.\n\nFraming: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size.\n\nStyle: a hand-painted epic high fantasy illustration in thick gouache and oil. Visible confident brushstrokes, simplified shapes in the shadows, crisp detail only at the focal point. Heroic scale, ornate and otherworldly design, powerful visible magic. Strong contrast between radiant magical light and deep plum shadows, saturated jewel colours. Painterly, not photorealistic, not glossy 3D. Nothing ordinary, nothing drab.\n\nThe picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark.",
+    "verdict": "Good."
    }
   ]
  },
