@@ -3417,13 +3417,13 @@ const STONEOF={
  Inspiration:(w,h)=>soft(`M${-w} ${h*.5}Q${-w*.5} ${-h*1.9} ${-w*.1} 0T${w} ${-h*.5}`,.6)+pip(-w,h*.55,.95)+pip(w,-h*.55,.95)+pip(0,0,.55)+pip(-w*.15,-h*1.05,.5)+pip(w*.15,h*1.05,.5),
  Renewal:(w,h)=>soft(`M${-w} 0H${w}`,.45)+[-.75,-.05].flatMap(t=>[-1,1].map(f=>`<path d="${`M${q2(t*w)} 0Q${q2((t+.15)*w)} ${q2(f*h*1.25)} ${q2((t+.72)*w)} ${q2(f*h*1.05)}Q${q2((t+.6)*w)} ${q2(f*h*.2)} ${q2(t*w)} 0Z`}" fill="${G}" stroke="${DIM}" stroke-width=".6" paint-order="stroke"/>`)).join('')+pip(w,0,.6) };
 /* the trim around a picture. dx: how much wider for a second gem. set: whose line and corner. ps: the practices of a guildmaster, whose stones sit on the line. Without them it has the stones of the set.
-   The left side belongs to the first practice and the right side to the last. The top belongs to the second of three, or to both of two with the set's own stone between them */
+   The left side belongs to the first practice and the right side to the last. The top belongs to the second of three, or to both of two. Its middle stone is always the set's own */
 const trims=(dx,set='gates',ps=[])=>{
   // around the cost: the gem's own outline, F wider on every side, in the same place as .fr .co
   const X=8.8, hw=4.43, y0=2.76, y1=6.28, y2=14.2, y3=17.7, k=(y3-y2)/hw, v=Math.hypot(1,k), low=(d,x)=>y3+d*v-k*Math.abs(x-X), up=(d,x)=>y0-d*v+k*Math.abs(x-X), R=d=>X+hw+d, F=3.9;
   const frame=`M${q2(X+dx+(F*v-y0-.6)/k)} -.6L${R(F)+dx} ${q2(up(F,R(F)))}V${q2(low(F,R(F)))}L${X+dx} ${q2(low(F,X))}${dx?`H${X}`:''}L-.6 ${q2(low(F,-.6))}`; // dx: how much wider for a second gem
   const facets=line([[X+hw+dx,y1,R(F)+dx,up(F,R(F))],[X+hw+dx,y2,R(F)+dx,low(F,R(F))],[X+dx,y3,X+dx,low(F,X)],...(dx?[[X,y3,X,low(F,X)]]:[]),[X-hw,y2,X-hw-F,low(F,X-hw-F)]].map(p=>`M${q2(p[0])} ${q2(p[1])}L${q2(p[2])} ${q2(p[3])}`).join(''),.45);
-  const e=3.2, c=9, r=100-e, top=ps.length>2?[ps[1],ps[1],ps[1]]:ps.length>1?[ps[0],'',ps[1]]:[ps[0],ps[0],ps[0]], gap=ps.length||set!=='gates'?[4.9,6.6]:[4.2,6];
+  const e=3.2, c=9, r=100-e, top=ps.length>2?[ps[1],'',ps[1]]:[ps[0],'',ps.at(-1)], gap=ps.length||set!=='gates'?[4.9,6.6]:[4.2,6];
   // s: 0 along the top at y=q, 1 down the left at x=q, 2 down the right. The middle stone is the longest
   const side=(q,a,b,s)=>{ const at=(t,o=0)=>s?`${q2(q+(s>1?-o:o))} ${q2(t)}`:`${q2(t)} ${q2(q+o)}`, g=(b-a)/4, m=ps.length||set!=='gates'?[3.5,5.2]:s?[3.6,6]:[3.2,5.2]; let h='';
     for(let i=0;i<4;i++){ const A=a+i*g+(i?gap[i===2?1:0]:0), B=a+(i+1)*g-(i===3?0:gap[i===1?1:0]), big=i===1, z=big?(gap[1]>6?2:1.9):gap[1]>6?1.5:1.4, p=s===1?ps[0]:s?ps.at(-1):top[i]; h+=WAY[set](A,B,at,i===3);
