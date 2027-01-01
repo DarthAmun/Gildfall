@@ -43,7 +43,7 @@ Prices, rewards, pack contents and the rules for building a deck are at the top 
 
 ## Quests, achievements and the weekly challenge
 
-All three are on the **Goals** page of your guild (`#my-guild/goals`). A new quest comes every day, up to three wait, and none runs out. Every Monday brings one strange rule for both sides, worked out from the date, so everyone gets the same one without a server. Big achievements let you choose a card, and one copy of it gets gold leaf or full art.
+All three are on the **Goals** page of your guild (`#my-guild/goals`). A new quest comes every day, up to three wait, and none runs out. Every Monday brings one strange rule for both sides, worked out from the date, so everyone gets the same one without a server. Big achievements let you choose a card, and one copy of it gets the foil of its set or full art.
 
 Quests are in `QUESTS` and achievements in `AIMS`, both in `Guild`; `count()` adds up a finished match, from what `tally()` in the Engine noted. The strange rules have their texts in `ODD`, what they do is wherever the Engine asks for `st.odd`. Keep all of them independent of the prestige goal, the number of dungeons and the deck size.
 
