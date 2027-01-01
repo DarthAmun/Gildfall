@@ -1,0 +1,59 @@
+{
+ "style": null,
+ "reference": null,
+ "ref_text": "Use <ref_image_0> only as a style reference. Match its painting technique, brushwork and level of drama exactly. Do not copy its subject, setting or colours.",
+ "kinds": {
+  "guildmaster": {
+   "size": [
+    1536,
+    1152
+   ],
+   "lead": "Wide 4:3 landscape illustration of a legendary hero for an epic high fantasy trading card.",
+   "framing": "Framing: a low camera angle looking up at one towering hero, seen from the thighs up in a dynamic, commanding pose. The face sits in the middle of the picture, slightly above centre, with clear space above the head and on both sides, so it survives a tight crop. The figure is clearly brighter than the background, with a strong, simple silhouette."
+  },
+  "creature": {
+   "size": [
+    1536,
+    1152
+   ],
+   "lead": "Wide 4:3 landscape illustration of a character or creature for an epic high fantasy trading card.",
+   "framing": "Framing: one clear main figure, seen close and large, in the middle of a dynamic action. The head sits in the middle third of the picture, slightly above centre, with a little space above it, so it survives a tight crop around the face. The figure is clearly brighter than the background, with a strong, simple silhouette."
+  },
+  "spell": {
+   "size": [
+    1536,
+    1152
+   ],
+   "lead": "Wide 4:3 landscape illustration of a powerful spell for an epic high fantasy trading card.",
+   "framing": "Framing: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size."
+  },
+  "relic": {
+   "size": [
+    1536,
+    1152
+   ],
+   "lead": "Wide 4:3 landscape illustration of a legendary relic for an epic high fantasy trading card.",
+   "framing": "Framing: one clear focal point, large and close, in the middle third of the picture and slightly above centre, so it survives a tight crop. Everything else supports it and stays darker and simpler. A strong, simple shape that can be recognised even at a tiny size."
+  },
+  "dungeon": {
+   "size": [
+    1792,
+    1008
+   ],
+   "lead": "Wide 16:9 landscape illustration of a legendary place for an epic high fantasy trading card game.",
+   "framing": "Framing: a wide establishing view. The main landmark is large and stands in the middle or slightly right of it, a little above centre. Everything important lies in the middle band of the picture, because the top and bottom edges may be cropped. The lower middle is calm and dark, with little detail. Near the left or right side, a small round-topped stone gate glows warm orange from within, and five tiny adventurers have just stepped out of it, to show the huge scale."
+  },
+  "hall": {
+   "size": [
+    1792,
+    1008
+   ],
+   "lead": "Wide 16:9 landscape illustration of a legendary place for an epic high fantasy trading card game.",
+   "framing": "Framing: one clear, large subject in the middle of the picture, in its upper two thirds, that can still be recognised when the picture is very small. The top corners and the lower middle are covered by the card later."
+  }
+ },
+ "worlds": {
+  "lowtide": "Lowtide, an ocean world under one enormous pale moon, where the sea pulls back for miles and leaves wet sand, wrecks and drowned cities, and then comes back faster than a horse."
+ },
+ "no": "The picture fills the whole frame. No text, no letters, no card frame, no border, no logo, no watermark."
+}
