@@ -293,7 +293,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .wk{margin-top:10px;border-radius:14px;overflow:hidden;color:var(--cink);--soft:#5a4426;display:grid;grid-template-columns:minmax(150px,300px) 1fr;box-shadow:0 0 0 1px #5a3a0c,0 0 0 4px #dba94a,0 0 0 5px #5a3a0c}.wkp{position:relative;min-height:150px}.wkp .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wkt{padding:14px 18px;display:grid;gap:7px;align-content:start}.wkt b.f{font-size:32px;line-height:1;color:#4a2208}.wkt .pz{margin:0}.wkt .row{align-items:center}@media(max-width:640px){.wk{grid-template-columns:1fr}.wkp{min-height:120px}}
 /* campaigns */
 .pips{display:flex;justify-content:center;align-items:center;gap:7px;min-height:24px}.pips i{width:13px;height:13px;border-radius:50%;border:2px solid #8a6326;background:#0000}.pips i.won{background:#1d5a40;border-color:#0f3a28}.pips i.now{background:#ffd35c;border-color:#5a3a0c;box-shadow:0 0 0 3px #ffd35c66}.pips i.bs{border-radius:3px;transform:rotate(45deg) scale(1.15);margin-left:4px}.deck .cn{font-size:17px;line-height:1.15}
-.call.way{padding:20px 40px}.way .pips i:not(.won,.now){border-color:#f3d27c}.way .pips i.won{background:#4fbf8a;border-color:#d9f5e6}
+.book h3.grp{margin:4px 0 -2px;font-size:22px;color:var(--gold)}.call.way{padding:20px 40px}.way .pips i:not(.won,.now){border-color:#f3d27c}.way .pips i.won{background:#4fbf8a;border-color:#d9f5e6}
 .road{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px;max-width:820px;width:100%;justify-self:center}.road li{position:relative;padding-left:52px}.road li:not(:last-child)::before{content:'';position:absolute;left:18px;top:30px;bottom:-34px;border-left:3px dotted #d9b05a}
 .road .no{position:absolute;left:0;top:16px;width:39px;height:39px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;background:var(--deep);border:2px solid #d9b05a;z-index:1}.road .now .no{background:var(--foil);color:#2a1608;box-shadow:0 0 0 4px #ffd35c55}.road .no svg{width:45px;height:45px;margin:-5px}.road .bs .no{border-radius:9px;border-color:#ff7a4a}
 .stp1{position:relative;border-radius:13px;color:var(--cink);--soft:#5a4426;display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;padding:12px 16px 12px 12px;box-shadow:0 0 0 1px #5a3a0c,0 3px 8px #0005}.now .stp1{box-shadow:0 0 0 2px #5a3a0c,0 0 0 6px #dba94a,0 0 0 7px #5a3a0c}.later .stp1{opacity:.6}.bs .stp1{box-shadow:0 0 0 2px #5a1206,0 0 0 5px #c0452a,0 0 26px #ff5a3455}
@@ -797,7 +797,7 @@ const DECKS = {
     list:{courier:3,viper:3,ambusher:3,seller:3,runner:3,dagger:2,floor:3,empty:3,smuggler:2,stowaway:3,tallow:2,sprout:3,keeper:3,gardener:3,mender:3,shepherd:3,ox:4,colossus:3,spring:2,charm:2,turtle:2,tidehorse:2},
     how:'Hide a creature at the end of your turn. When rivals attack, it is suddenly there, healed.'}
 };
-const ROAMERS = ['morrow','bram','fenna','pell','hollin','hesper','oru','nimm','sael']; // they have no campaign and no boss battle either: they join after the first win against them on Medium
+const ROAMERS = ['morrow','bram','fenna','pell','hollin']; // they have no campaign and no boss battle either: they join after the first win against them on Medium
 const STARTERS = ['tove','nix','grusk','linnet']; // the decks a new guild chooses from. They have no campaign and no boss battle: they join after the first win against them
 /* need: how much the trial asks for, sg: whose sign stands in for a picture that is still missing. Which dungeons a deck brings is in DECKS. */
 const DUNGEONS = {
@@ -840,11 +840,17 @@ const BOSSES = {
   avenor: {n:'The Gate That Never Falls', turn:'When every fourth turn of his starts, a Gate Recruit joins his hall. It arrives exhausted.', rage:'Heal all damage from his creatures. A Shieldbearer joins his hall. It arrives ready.', cry:'The gate holds!'},
   corvane: {n:'The Finished Work', turn:'When his turn starts, a Willing Vessel is fused under his strongest creature.', rage:'A Willing Vessel is fused under each of his creatures.', cry:'It lives!'},
   maerith: {n:'The Court of the Dead', turn:'When her turn starts, your top card goes to your graveyard.', rage:'She raises the strongest creature from any graveyard. It arrives ready.', cry:'Rise!'},
-  virelai: {n:'The Spring Without End', turn:'When her turn starts, heal 1 damage from each of her creatures.', rage:'Up to 2 creatures return from her graveyard to her hall. They arrive exhausted.', cry:'Encore!'}
+  virelai: {n:'The Spring Without End', turn:'When her turn starts, heal 1 damage from each of her creatures.', rage:'Up to 2 creatures return from her graveyard to her hall. They arrive exhausted.', cry:'Encore!'},
+  hesper: {n:'The First Flag', turn:'When her turn starts at low tide, a Pressed Conscript joins her hall. It arrives exhausted.', rage:'It becomes low tide. A Racer of the New Shore joins her hall. It arrives ready.', cry:'To the flag!'},
+  oru: {n:'The Thing in the Cellar', turn:'When his turn starts at low tide, he draws 2 cards.', rage:'The tide doesn’t change any more in this match. Deal 2 damage to each of your creatures at a dungeon.', cry:'Stand still!'},
+  nimm: {n:'The Second Moon', turn:'When her turn starts at high tide, put her top 2 cards into her graveyard. When it starts at low tide, a creature that costs 4 or less returns from her graveyard to her hall. It arrives exhausted.', rage:'It becomes low tide. Up to 3 creatures that cost 4 or less return from her graveyard to her hall. They arrive exhausted.', cry:'Everybody sing!'},
+  sael: {n:'The Light That Lies', turn:'When Sael’s turn starts at high tide, heal 1 damage from each of Sael’s creatures. When it starts at low tide, hide Sael’s top card as a ruse.', rage:'Your strongest creature at a dungeon follows the wrong light: it goes back to your hall, exhausted. Heal all damage from Sael’s creatures.', cry:'Follow the light!'}
 };
+const GREAT=['avenor','corvane','maerith','virelai']; // the great four of the first set. They have packs of their own, see KINDS
 /* Campaigns of your guild: one road per guildmaster, from easy to the boss battle. The steps open one after the other.
    A step: n name, t the story, vs the rivals [deck, level, name], and what is special about the match:
    goal (prestige to win, normally GOAL), edge (creatures that already stand in the first rival's hall), boss (the last step).
+   sea ('high' or 'low', the tide of the first round) and lock (the tide never changes) for the steps in Lowtide. say: what the first rival says, see SAY.
    The first four steps are played against the decks of the simple guildmasters, the great ones wait at the end.
    pz is the prize for the first win: ['card',id,copies], ['pack',kind] or ['sites'], the guild's three dungeons. The boss pays Guild's boss prize. */
 const CAMPS = {
@@ -875,7 +881,59 @@ const CAMPS = {
     {n:'Full House', t:'The best seats are taken: a Tavern Improviser and a Field Mender are already here.', vs:[['linnet','easy','The House Band']], edge:['improviser','mender'], pz:['sites']},
     {n:'The Dress Rehearsal', t:'The real cast steps onto the stage. They know every line, and yours too.', vs:[['linnet','medium','The First Cast']], pz:['card','stage',1]},
     {n:'The Great Contest', t:'One stage and four guilds. The crowd wants to see all of them at once.', vs:[['virelai','medium','The First Cast'],['avenor','easy','Avenor’s Watch'],['maerith','easy','Maerith’s Levy']], pz:['pack','virelai']},
-    {n:'The Spring Without End', t:'The curtain opens, and Virelai is alone on the stage. The show is about you now.', vs:[['virelai','medium','Virelai']], boss:1}]}
+    {n:'The Spring Without End', t:'The curtain opens, and Virelai is alone on the stage. The show is about you now.', vs:[['virelai','medium','Virelai']], boss:1}]},
+  hesper: {n:'The New Shore', t:'The sea pulls back a little further every year, and Hesper’s flags follow it. Her people waited a long time for land. They won’t share the beach.', steps:[
+    {n:'The Sand Race', t:'The water is gone for a few hours, and the racers are already running. Whoever plants a flag first owns the sand.', vs:[['hesper','easy','The Sand Runners']], goal:3, sea:'low', pz:['card','racer',2],
+      say:{face:'sandrunner', hi:'Low tide! Last one on the sand owns nothing!', hurt:'Hey! That was going to be my beach.', lead:'Flag’s in. That one is ours.', win:'You run well, for someone with shoes on.', lose:'Fine, keep it. There is more sand every year.'}},
+    {n:'A Lamp on the Wrong Rock', t:'A light shows you the way across the flats. Hesper’s scouts followed it too, and now all of you are stuck.', vs:[['hesper','easy','Hesper’s Scouts'],['sael','easy','The False Lights']], pz:['pack','lowtide'],
+      say:{face:'sandrunner', hi:'You followed that lamp as well? Then we share the trouble, not the land.', hurt:'They are quick. Close up!', lead:'First flag of the day.', win:'Go home before the water does.', lose:'Hesper will want to know your name.'}},
+    {n:'The Village on the Crab', t:'You wanted to rest on a hill. Then the hill stood up, and there were people living on it.', vs:[['hesper','easy','The Crab Village']], edge:['hermit'], pz:['sites'],
+      say:{face:'hermit', hi:'Mind the steps, please. He doesn’t like it when people stamp.', hurt:'You woke the baby. And the crab.', lead:'The whole village saw that!', win:'We’ll carry you to the pier. He is going that way anyway.', lose:'All right, all right. He will sit down again.'}},
+    {n:'Dead Low', t:'For one day the sea doesn’t come back. Hesper’s captains say this is how it will always be.', vs:[['hesper','medium','Hesper’s Captains']], sea:'low', lock:1, pz:['card','pressgang',1],
+      say:{face:'racer', hi:'No wave is coming to help you today. Look around. This is the future.', hurt:'Hold the line! The sand is still ours.', lead:'Write it on the map. This is ours now.', win:'The sea gave up this place. So can you.', lose:'One day without water, and we still could not keep it.'}},
+    {n:'Nine Piers, One Beach', t:'The largest piece of land in a hundred years lies open, and everybody has brought a flag.', vs:[['hesper','medium','Hesper’s Captains'],['nimm','easy','The Drowned'],['oru','easy','The Lamp Keepers']], pz:['pack','lowtide'],
+      say:{face:'racer', hi:'Four flags on one beach. By tonight there will be one.', hurt:'Pull that flag out again!', lead:'This is where the first house will stand.', win:'You can visit. Wipe your feet.', lose:'She is coming down here herself. I would start running.'}},
+    {n:'The First Flag', t:'Hesper walks out to you alone. She has nothing with her but a rope and the flag that started it all.', vs:[['hesper','medium','Hesper']], boss:1,
+      say:{hi:'My mother was born on a raft. My daughter will be born on land. Now stand aside.', hurt:'You think that is enough? We waited three hundred years.', lead:'Nobody gave us this. We took it, and we hold it.', win:'Go and tell them the shore has an owner.', lose:'Then hold it better than I did. And never let them close that gate.'}}]},
+  oru: {n:'The Sum on the Wall', t:'Master Oru has worked out how many years of sea are left. He has told nobody, and at night something hums in the cellar of his lighthouse.', steps:[
+    {n:'The Low Classroom', t:'Farlight’s lowest classroom is under water half of the day. Today’s lesson is short.', vs:[['oru','easy','The First Years']], goal:3, pz:['card','harpooner',2],
+      say:{face:'pupil', hi:'Is this a test? Nobody told us there would be a test!', hurt:'That was not in the book.', lead:'We did the reading!', win:'Same time tomorrow? An hour later, I mean. The tide.', lose:'Please don’t tell the Master.'}},
+    {n:'Everyone Move Up', t:'The water rises from floor to floor, and today it does not stop. Lessons go on all the same.', vs:[['oru','easy','The Wet Floor Class']], sea:'high', lock:1, pz:['pack','lowtide'],
+      say:{face:'pupil', hi:'Books up, feet up. The water has been rising since breakfast.', hurt:'Note that down. Quickly, the ink is running.', lead:'And that is why we study.', win:'Class dismissed. The stairs are behind you. Under you, I mean.', lose:'Full marks. Can you swim?'}},
+    {n:'A Song Under the Window', t:'Nimm’s choir sings a verse about two moons below the tower. The teachers want them gone, and you with them.', vs:[['oru','easy','The Teachers'],['nimm','easy','Nimm’s Choir']], pz:['sites'],
+      say:{face:'tideprof', hi:'There is one moon. There has always been one moon. Who let you in?', hurt:'This is a school, not a harbour bar!', lead:'Knowledge wins. Please be quiet on your way out.', win:'You may leave through the library. Touch nothing.', lose:'Two moons. What if they are right?'}},
+    {n:'The Lamp Room', t:'Two harpooners stand at the highest window in the world. They saw you a long time ago.', vs:[['oru','medium','The Lamp Room']], edge:['harpooner','harpooner'], pz:['card','tideprof',1],
+      say:{face:'harpooner', hi:'We have watched you since the third pier. You limp a little on the left.', hurt:'They are faster than the chart said.', lead:'From up here, everything looks easy.', win:'It is a long way down. Hold on to the rail.', lose:'Go on, then. But not into the cellar. Nobody goes into the cellar.'}},
+    {n:'How Many Years?', t:'Somebody has talked. Now everyone wants to see the number on Oru’s wall, and nobody wants the others to see it.', vs:[['oru','medium','The Lamp Keepers'],['hesper','easy','Hesper’s Captains'],['sael','easy','The False Lights']], pz:['pack','lowtide'],
+      say:{face:'harpooner', hi:'The Master’s rooms are closed. To all of you.', hurt:'Cover the wall! They must not read it!', lead:'You came for a number. Here is one.', win:'Some sums are better left alone.', lose:'You have seen it. Then you know why he does not sleep.'}},
+    {n:'The Thing in the Cellar', t:'The machine reaches from the cellar down to the sea floor. Oru has one hand on the lever. He looks very tired.', vs:[['oru','medium','Oru']], boss:1,
+      say:{hi:'You have read the wall. So you know I cannot let you stop me.', hurt:'No. No, I have worked all of this out.', lead:'Do you hear it? It is beginning to pull.', win:'Forgive me. I only need a little more time. We all do.', lose:'Forty years of numbers, and I never counted you.'}}]},
+  nimm: {n:'The Verse Nobody Knows', t:'Nimm drowned, and then she came back singing. There is one verse that she will not finish.', steps:[
+    {n:'Grandfather’s Afternoon', t:'At low tide the Drowned walk up the beach to see their families. They brought cake. It is a little wet.', vs:[['nimm','easy','The Visitors']], goal:3, sea:'low', pz:['card','visitor',2],
+      say:{face:'grandfather', hi:'We only have the afternoon, dear. Shall we?', hurt:'Oh, well done! Just like your grandmother.', lead:'I was quite good at this when I was alive.', win:'That was lovely. Same beach tomorrow?', lose:'Time to go, the water is coming. Dry feet, dear.'}},
+    {n:'Singing in the Fog', t:'Somebody is writing letters in the fog and humming along. The ink never dries.', vs:[['nimm','easy','The Letter Writers']], edge:['letters','apprentice'], pz:['pack','lowtide'],
+      say:{face:'letters', hi:'Dear stranger, I hope this letter finds you. Ah. There you are.', hurt:'I will have to write that part again.', lead:'P.S. We are winning.', win:'With wet regards.', lose:'The end. No, wait. To be continued.'}},
+    {n:'New Houses, Old Graves', t:'Hesper’s people are building right where the Drowned come out of the sea. Both sides say they were here first.', vs:[['nimm','easy','The Drowned'],['hesper','easy','Hesper’s Builders']], pz:['sites'],
+      say:{face:'visitor', hi:'You put your front door on top of my friends.', hurt:'I have had worse days. One, at least.', lead:'We were here first. By about two hundred years.', win:'Build a little to the left next time.', lose:'We will be back with the next low tide. We always are.'}},
+    {n:'The Night Without a Wave', t:'The wave that calls the Drowned home does not come. They are not sad about it. They have all night now.', vs:[['nimm','medium','The Old Crew']], sea:'low', lock:1, pz:['card','oldcrew',1],
+      say:{face:'oldcrew', hi:'No wave tonight! Do you know what we can do with a whole night?', hurt:'Row! Oh, we have no boat. Row anyway!', lead:'Sing up, the living are listening!', win:'Stay a while. Everybody does, in the end.', lose:'So that is the sun. I had forgotten.'}},
+    {n:'The Great Harbour Choir', t:'Once in a generation every ship sings its verse. Nimm’s choir wants to sing the one that is missing.', vs:[['nimm','medium','Nimm’s Choir'],['sael','easy','The False Lights'],['oru','easy','The Teachers']], pz:['pack','lowtide'],
+      say:{face:'sunkcap', hi:'Listen closely. There is a hole in the song, and we know what belongs in it.', hurt:'You came in too early.', lead:'Now everybody can hear it.', win:'And that was only the chorus.', lose:'You sang well. She wants to sing with you herself.'}},
+    {n:'The Second Moon', t:'The sea has gone out further than ever before. Nimm stands on the bare ground and begins the last verse.', vs:[['nimm','medium','Nimm']], boss:1,
+      say:{hi:'There were two, you know. Nobody remembers. Let me sing it for you.', hurt:'Don’t interrupt. I forget things when I am interrupted.', lead:'Two moons over the water, and one of them fell.', win:'Now you know the verse. You will hum it in your sleep.', lose:'You finished the verse. I never could. Can I come with you?'}}]},
+  sael: {n:'Two Lights', t:'One lantern leads ships onto the rocks. The other one heals whoever survives. Sael never says which is which.', steps:[
+    {n:'A Friendly Light', t:'There is a lamp on the cliff, and someone is waving. How nice of them.', vs:[['sael','easy','The Lamp Lighters']], goal:3, pz:['card','stowaway',2],
+      say:{face:'wrecker', hi:'This way! Very safe here! Hardly any rocks!', hurt:'Oh. You can steer.', lead:'And that was the first rock.', win:'Thank you for your cargo. Soup is over there.', lose:'Next time we use a bigger lamp.'}},
+    {n:'Whose Wreck Is It?', t:'A ship lies on the sand. Oru’s divers found it, the False Lights sank it, and you only wanted to walk past.', vs:[['sael','easy','The Smugglers'],['oru','easy','Oru’s Divers']], pz:['pack','lowtide'],
+      say:{face:'smuggler', hi:'We sank it, so it’s ours. That is the law. We wrote it this morning.', hurt:'Put that back! We stole it first!', lead:'Lovely. That goes on the cart.', win:'You were never here. Neither were we.', lose:'Take the ship. We know where the next one will be.'}},
+    {n:'The Tunnel Under Water', t:'The smugglers’ tunnel is only open at low tide. You are in it, and it isn’t low tide.', vs:[['sael','medium','The Tunnel Crew']], sea:'high', lock:1, pz:['sites'],
+      say:{face:'stowaway', hi:'Did nobody tell you about the water? Somebody should have told you about the water.', hurt:'Hold your breath, this takes longer than I thought.', lead:'We practise this, you know.', win:'Swim that way. Or that way. One of them is right.', lose:'You have good lungs. Want a job?'}},
+    {n:'The Good Lantern', t:'In a cave full of beds, Sael’s healers look after the shipwrecked. They don’t like visitors who ask questions.', vs:[['sael','medium','The Healers']], edge:['nurse','mender'], pz:['card','fogface',1],
+      say:{face:'nurse', hi:'Everyone in these beds was pulled out of the sea. Ask why, and you get one too.', hurt:'Careful! People are sleeping here.', lead:'Lie down. It will be over soon.', win:'We have a bed for you. Everyone gets a bed.', lose:'You could have hurt them, and you didn’t. Go on, Sael is outside.'}},
+    {n:'Every Ship at Once', t:'Tonight three fleets sail for the same harbour, and there are four lights on the coast.', vs:[['sael','medium','The False Lights'],['hesper','easy','Hesper’s Captains'],['nimm','easy','The Old Crew']], pz:['pack','lowtide'],
+      say:{face:'tallow', hi:'Three fleets in one night. We are going to need more lamps.', hurt:'Who gave them a map?', lead:'That one was easy. They waved back.', win:'Good night, little ship.', lose:'Every lamp is out. Only two are still burning, look.'}},
+    {n:'The Light That Lies', t:'Two lanterns are coming towards you over the water. Between them, you can see a smile.', vs:[['sael','medium','Sael']], boss:1,
+      say:{hi:'Two lights. Follow one of them. Go on, I’m curious.', hurt:'Oh, you chose well. Or I let you.', lead:'That was the other one.', win:'Hold still, this lantern heals. I think.', lose:'Nobody ever looked at me instead of the lights. Well then. Lead on.'}}]}
 };
 /* The weekly challenge: one strange rule for both sides, a new one every Monday. The week's number picks the rule and the rival, so everyone gets the same
    without a server (Guild.week). n name, x what the player reads. What a rule does stands in the Engine, look for st.odd. New rules go at the end.
@@ -930,7 +988,7 @@ const READY = [
   {id:'r-nix2', n:'Nix, Lowtide', gm:'nix', dungeons:['workshop','academy','school'], hall:'trap',
     list:{smuggler:3,stowaway:3,wrecker:2,tallow:2,vessel:1,smith:3,golem:3,duelist:3,crown:3,again:3,burn:3,walls:3,viper:3,ambusher:3,dagger:3,floor:3,empty:3,seller:3,runner:2,mechanic:2,wrench:3,wine:3}}
 ];
-if (typeof module !== 'undefined') module.exports = {BRINGABLE,LOWTIDE,HALLS,READY,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
+if (typeof module !== 'undefined') module.exports = {GREAT,BRINGABLE,LOWTIDE,HALLS,READY,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
 </script>
 <!-- RULES -->
 <script>
@@ -968,10 +1026,11 @@ const Engine = (() => {
      x.mix is how many of each card type its deck has. Only the guild itself sees both, see view() */
   const tally=(st,p,k)=>{ if(st.quick) return; const n=st.players[p].n??={}; n[k]=(n[k]||0)+1 };
   const HEIRS=['infirmary','yard','kitchen','starroom','walls','mirror','bell','props','stage','greenhouse']; // blueprints that help every guild
-  function newGame(players, art, rules) { // rules: {goal} for a match with another goal, {teams:true} for pairs, {odd} for a rule of ODD, {classic:true} for the rules before the guildhalls (nothing uses them any more). A player's edge: creatures that already stand in their hall
+  function newGame(players, art, rules) { // rules: {goal} for a match with another goal, {teams:true} for pairs, {odd} for a rule of ODD, {sea} for the tide of the first round, {lock:true} if it never changes, {classic:true} for the rules before the guildhalls (nothing uses them any more). A player's edge: creatures that already stand in their hall
     const st = {players:[],cards:{},slots:[],stack:[],passes:[],turn:0,round:1,turnNo:1,dry:0,claimedAny:false,claimedNow:false,
       fight:null,ask:null,again:null,winner:null,log:[],li:0,o:1,art:art||{},...(rules?.goal>0&&{goal:rules.goal}),...(rules&&Object.hasOwn(ODD,rules.odd||'')&&{odd:rules.odd}),...(rules?.classic?{goal:rules.goal||6}:{halls:true})}; // halls: the match is played with guildhalls and one dungeon fewer than guilds
     if(rules?.teams&&players.length===4){ st.teams=true; st.goal??=PAIRGOAL }
+    if(rules?.sea){ st.tide=true; if(rules.sea==='low') st.shift=1; if(rules.lock) st.lock=st.still=true }
     players.forEach((pl,p)=>{
       const dk = pl.own ? {gm:pl.deck,list:pl.own.list,dungeons:pl.own.dungeons,hall:pl.own.hall} : DECKS[pl.deck], fit=hallsOf(pl.deck); // own: a deck from the deck builder
       st.players.push({name:pl.name,deck:pl.deck,prestige:0,claimed:[],tax:0,path:null,fused:0,disc:0,packs:0,gmUsed:false,types:[],...(pl.boss&&Object.hasOwn(BOSS,pl.boss)&&{boss:pl.boss}),sites:[...dk.dungeons],...(st.halls&&{hall:[pl.own?dk.hall:pl.hall,DECKS[pl.deck].hall].find(h=>fit.includes(h))})});
@@ -1606,8 +1665,15 @@ const Engine = (() => {
     avenor:{turn(st,p,n){ if(n%4===0) recruitTo(st,p,'recruit') }, rage(st,p){ troop(st,p).forEach(c=>heal(st,c,99,true)); recruitTo(st,p,'shield',1) }},
     corvane:{turn(st,p){ const c=[...troop(st,p)].sort((a,b)=>eff(st,b).m-eff(st,a).m)[0]; if(c) vessel(st,p,c) }, rage(st,p){ troop(st,p).forEach(c=>vessel(st,p,c)) }},
     maerith:{turn(st,p){ st.players.forEach((_,q)=>!pal(st,q,p)&&mill(st,q,1)) }, rage(st,p){ const c=strongest(all(st).filter(c=>c.z==='grave'&&isCre(c))); if(!c) return; const o=c.own; c.own=p; put(st,c,'hall'); if(o!==p) c.org=o; say(st,`${name(st,p)} raises ${D(c).n}.`) }},
-    virelai:{turn(st,p){ troop(st,p).forEach(c=>c.dmg&&heal(st,c,1,true)) }, rage(st,p){ for(let i=0;i<2;i++){ const c=strongest(zone(st,'grave',p).filter(isCre)); if(!c) return; put(st,c,'hall'); c.ex=true; say(st,`${D(c).n} returns to ${name(st,p)}’s hall.`) } }}
+    virelai:{turn(st,p){ troop(st,p).forEach(c=>c.dmg&&heal(st,c,1,true)) }, rage(st,p){ for(let i=0;i<2;i++){ const c=strongest(zone(st,'grave',p).filter(isCre)); if(!c) return; put(st,c,'hall'); c.ex=true; say(st,`${D(c).n} returns to ${name(st,p)}’s hall.`) } }},
+    hesper:{turn(st,p){ if(tide(st)==='low') recruitTo(st,p,'conscript') }, rage(st,p){ ebb(st); recruitTo(st,p,'racer',1) }},
+    oru:{turn(st,p){ if(tide(st)==='low') draw(st,p,2) }, rage(st,p){ st.lock=st.still=true; say(st,`The tide doesn’t change any more. It stays ${tide(st)} tide.`); all(st).filter(c=>c.z==='dun'&&isCre(c)&&!pal(st,c.own,p)).forEach(c=>hurt(st,c.u,2)); sweep(st) }},
+    nimm:{turn(st,p){ if(high(st)) mill(st,p,2); else ashore(st,p,1,4) }, rage(st,p){ ebb(st); ashore(st,p,3,4) }},
+    sael:{turn(st,p){ if(high(st)) return troop(st,p).forEach(c=>c.dmg&&heal(st,c,1,true)); const t=zone(st,'deck',p)[0]; if(t&&zone(st,'pro',p).length<limit(st,p)){ put(st,t,'pro'); say(st,`${name(st,p)} hides the top card of the deck.`) } },
+      rage(st,p){ st.players.forEach((_,q)=>{ const c=!pal(st,q,p)&&strongest(all(st).filter(c=>c.z==='dun'&&isCre(c)&&c.own===q)); if(c){ put(st,c,'hall'); c.ex=true; say(st,`${D(c).n} follows the wrong light and goes back to ${name(st,q)}’s hall.`) } }); troop(st,p).forEach(c=>c.dmg&&heal(st,c,99,true)); sweep(st) }}
   };
+  const ebb=st=>{ st.tide=true; if(tide(st)==='high'){ st.shift=((st.shift||0)+1)%2; turnTide(st) } }; // the tide falls at once. After that it changes every round as before
+  const ashore=(st,p,n,max)=>{ for(let i=0;i<n;i++){ const c=strongest(zone(st,'grave',p).filter(c=>isCre(c)&&D(c).c<=max)); if(!c) return; put(st,c,'hall'); c.ex=true; say(st,`${D(c).n} returns to ${name(st,p)}’s hall.`) } };
   function bossTurn(st,p){ const pl=st.players[p], b=BOSS[pl.boss]; if(!b) return; pl.bossN=(pl.bossN||0)+1;
     if(!pl.raged&&st.players.some((x,q)=>!pal(st,q,p)&&x.prestige>=RAGE)){ pl.raged=true; say(st,`${name(st,p)} rages: ${BOSSES[pl.boss].cry}`); st.big={i:++st.li,t:`${name(st,p)}: ${BOSSES[pl.boss].cry}`,s:BOSSES[pl.boss].rage,p,rage:pl.boss}; b.rage(st,p) }
     b.turn(st,p,pl.bossN) }
@@ -1637,7 +1703,7 @@ const Engine = (() => {
     st.turn=(st.turn+1)%st.players.length; st.turnNo++; st.again=null;
     if(st.turn===st.first){
       if(dried(st)) return;
-      st.claimedNow=false; st.round++; if(st.tide&&st.still){ st.still=false; st.shift=((st.shift||0)+1)%2; say(st,`The tide doesn’t change. It is still ${tide(st)} tide.`) } else if(st.tide){ turnTide(st); if(st.winner!=null) return } }
+      st.claimedNow=false; st.round++; if(st.tide&&st.still){ st.still=!!st.lock; st.shift=((st.shift||0)+1)%2; if(!st.lock) say(st,`The tide doesn’t change. It is still ${tide(st)} tide.`) } else if(st.tide){ turnTide(st); if(st.winner!=null) return } }
     const p=st.turn, pl=st.players[p]; Object.assign(pl,{fused:0,disc:0,packs:0,gmUsed:false,sight:0,owls:0,rung:0,guess:null}); delete pl.note;
     for(const c of all(st)) if(c.own===p){ if(c.sub) delete c.sub; else c.ex=false }
     say(st,`${name(st,p)}’s turn.`); payBet(st,p); if(st.winner!=null) return; bossTurn(st,p);
@@ -2048,7 +2114,7 @@ const Bot = (() => {
 
   /* ---- a complete game that fits everything this seat can see ---- */
   function imagine(v){
-    const st={}; for(const k of ['goal','odd','halls','tide','shift','still','flip','teams','slots','stack','turn','first','round','turnNo','dry','claimedAny','claimedNow','fight','ask','again','winner','o']) st[k]=copy(v[k]);
+    const st={}; for(const k of ['goal','odd','halls','tide','shift','still','lock','flip','teams','slots','stack','turn','first','round','turnNo','dry','claimedAny','claimedNow','fight','ask','again','winner','o']) st[k]=copy(v[k]);
     Object.assign(st,{passes:[],log:[],li:0,art:{},cards:{},quick:[]});
     st.players=v.players.map(x=>({name:x.name,deck:x.deck,prestige:x.prestige,claimed:[...x.claimed],tax:x.tax,path:x.path,delved:x.delved,fused:x.fused,disc:x.disc,packs:x.packs,gmUsed:x.gmUsed,gmTurn:x.gmTurn,heat:x.heat,war:x.war,sight:x.sight,vigil:x.vigil,types:[...x.types||[]],note:x.note,owls:x.owls,guess:x.guess,guessN:x.guessN,sprung:x.sprung,prof:x.prof,risen:x.risen,bell:x.bell,poet:x.poet,hall:x.hall,sites:x.sites,ruses:x.ruses,feat:x.feat,drawn:x.drawn,act3:x.act3,homed:x.homed,took:x.took,raised:x.raised,steps:x.steps,sang:x.sang,turned:x.turned,swung:x.swung,backhit:x.backhit,bet:x.bet&&{...x.bet},bridge:x.bridge,gives:x.gives,stills:x.stills,rung:x.rung,...(x.plays&&{plays:{...x.plays}})}));
     const put=c=>{ st.cards[c.u]=c; st.quick.push(c) }, seen=Object.values(v.cards);
@@ -2396,7 +2462,8 @@ const Guild = (() => {
     legend:{n:'Songs Are Sung',t:'Win 200 matches',pay:['gild','both'],at:g=>[g.won,200]},
     hard:{n:'The Hard Way',t:'Win 10 matches on Hard',pay:['gild','foil'],at:sums('hard',10)},
     road:{n:'End of the Road',t:'Finish a campaign',pay:['pack','mixed'],at:g=>[Object.keys(CAMPS).filter(k=>g.camp[k]>=CAMPS[k].steps.length).length,1]},
-    giants:{n:'Giant Slayer',t:'Beat all the bosses',pay:['gild','full'],at:g=>[Object.keys(BOSSES).filter(k=>g.beat[k]?.includes('boss')).length,Object.keys(BOSSES).length]},
+    giants:{n:'Giant Slayer',t:'Beat the bosses of the great four',pay:['gild','full'],at:g=>[GREAT.filter(k=>g.beat[k]?.includes('boss')).length,GREAT.length]},
+    tides:{n:'Dry Feet',t:'Beat the four bosses of Lowtide',pay:['gild','full'],at:g=>{ const l=Object.keys(BOSSES).filter(k=>CARDS[k].set==='lowtide'); return [l.filter(k=>g.beat[k]?.includes('boss')).length,l.length] }},
     masters:{n:'Many Masters',t:'Win a match with every guildmaster',pay:['gild','full'],at:g=>[g.led.length,Object.keys(DECKS).length]},
     house:{n:'Full House',t:'Find every card of one principle',pay:['gild','foil'],at:g=>[...new Set(Object.values(CARDS).map(d=>d.p))].map(p=>{ const l=pathCards(p); return [l.filter(id=>g.cards[id]).length,l.length] }).filter(x=>x[1]).sort((a,b)=>b[0]/b[1]-a[0]/a[1])[0]},
     all:{n:'Nothing Left to Find',t:'Find every card and every guildmaster',pay:['gild','both'],at:g=>[Object.keys(CARDS).filter(id=>has(g,id)).length,Object.keys(CARDS).length]},
@@ -2423,7 +2490,7 @@ const Guild = (() => {
   const canLook=id=>own(CARDS,id)&&!isGm(id)&&!!PICS[id];
   const SPARE={Common:5,Uncommon:10,Rare:25,Legendary:60}, KNOWN=200; // cores for a card you can't use a further copy of, and for a guildmaster you already have
   const PRIZES=['easy','medium','hard','boss'];  // the first win against a rival guild on each level and in its boss battle, see pay()
-  const house=k=>CARDS[k].set==='lowtide'?'lowtide':Object.keys(CAMPS).find(c=>CARDS[c].p===CARDS[k].p)||'mixed'; // whose pack holds this guildmaster's principles
+  const house=k=>CARDS[k].set==='lowtide'?'lowtide':GREAT.find(c=>CARDS[c].p===CARDS[k].p)||'mixed'; // whose pack holds this guildmaster's principles
   const own=(o,k)=>Object.hasOwn(o,k), num=(x,m=1e9)=>Number.isFinite(+x)?Math.max(0,Math.min(m,Math.floor(+x))):0, sum=l=>Object.values(l).reduce((a,b)=>a+b,0);
   const code=gm=>CARDS[gm].p.split(' + '), isGm=id=>CARDS[id]?.t==='Guildmaster', most=id=>isGm(id)?1:MAX; // most: how many copies of this card a deck can use. Everything asks here, so a lower limit for some cards only needs a change in this place
   /* 1: the card fits the guildmaster's principles, 2: it is an ally, 0: it may not be in the deck */
@@ -2545,7 +2612,7 @@ const Guild = (() => {
       if(l==='boss'){ const known=g.gms.includes(rival); if(known) g.cores+=KNOWN; else g.gms.push(rival); for(const id in DECKS[rival].list) gain(g,id); // and one copy of each card in their deck
         r.gifts.push({k:'gm',id:rival,back:known?KNOWN:0}) } }
     if(won&&camp&&camp.i===(g.camp[camp.k]||0)){ const z=CAMPS[camp.k].steps[camp.i].pz; g.camp[camp.k]=camp.i+1; r.step=1;
-      if(!z){ if(!r.gifts.length){ g.free.push(camp.k); r.gifts.push({k:'pack',id:camp.k}) } } // you beat this boss before there were campaigns
+      if(!z){ if(!r.gifts.length){ g.free.push(house(camp.k)); r.gifts.push({k:'pack',id:house(camp.k)}) } } // you beat this boss before there were campaigns
       else if(z[0]==='pack'){ g.free.push(z[1]); r.gifts.push({k:'pack',id:z[1]}) }
       else if(z[0]==='card'){ const c=g.cores; let n=0; for(let i=0;i<z[2];i++) n+=!gain(g,z[1]).back; r.gifts.push({k:'card',id:z[1],n,back:g.cores-c}) }
       else { const ids=DECKS[camp.k].dungeons.filter(d=>!g.dungeons.includes(d)); g.dungeons.push(...ids); if(!ids.length) g.cores+=PRICE.mixed; r.gifts.push({k:'dungeons',ids,back:ids.length?0:PRICE.mixed}) } }
@@ -3272,7 +3339,7 @@ function home(){ const knows=learned()||g, n=Object.keys(DECKS).length;
   <div class="row mid">${btn('Rules',{x:'rules'})}${btn('Card gallery',{x:'gallery'})}${btn('Tutorial',{x:'lessons'})}${btn('Settings',{x:'set'})}</div></main>` }
 
 /* choosing a guildmaster, for practice and for rooms: all of them small, the chosen one large beside or below them */
-const HOUSES=()=>{ const l=[['Simple to learn',STARTERS],['The great four',Object.keys(CAMPS)],['Three principles',ROAMERS.filter(k=>Guild.code(k).length>2)]], tide=l.push(['From Lowtide',ROAMERS.filter(k=>CARDS[k].set==='lowtide')]), more=Object.keys(DECKS).filter(k=>!l.some(x=>x[1].includes(k))); return more.length?[...l,['More',more]]:l };
+const HOUSES=()=>{ const l=[['Simple to learn',STARTERS],['The great four',GREAT],['Three principles',ROAMERS.filter(k=>Guild.code(k).length>2)]], tide=l.push(['From Lowtide',Object.keys(DECKS).filter(k=>CARDS[k].set==='lowtide')]), more=Object.keys(DECKS).filter(k=>!l.some(x=>x[1].includes(k))); return more.length?[...l,['More',more]]:l };
 const nick=k=>first(DECKS[k].gm).replace(/^(Sister|Master) /,'').split(' ')[0]; // for small places
 const ownBtn=d=>`<button class="btn ${me.own===d.id?'go':''}" id="own-${d.id}" data-deck="${d.gm}" data-own="${d.id}" aria-pressed="${me.own===d.id}">${E(d.n)}</button>`;
 const picker=(top='')=>`<div class="houses">${top}${playable().length?`<section><h2>Your own decks</h2><div class="row">${playable().map(ownBtn).join('')}</div></section>`:''}${HOUSES().map(([t,l])=>`<section><h2>${t}</h2><div class="gms">${l.map(k=>{ const id=DECKS[k].gm, on=me.deck===k&&!me.own; return `<button class="gmt" style="${col({id})}" id="gm-${k}" data-deck="${k}" aria-pressed="${on}" aria-label="${E(CARDS[id].n)}"><span class="ar">${art({id})}<span class="gl"></span></span><b class="f">${E(nick(k))}</b><span class="pa">${paths(id).map(sign).join('')}</span></button>` }).join('')}</div></section>`).join('')}<section><h2>With cards of the second set</h2><div class="row">${READY.map(ownBtn).join('')}</div></section></div>`;
@@ -3434,11 +3501,11 @@ function founding(){ const t=Net.store.get('tried')||{}, b=ongoing('trial');
   <div class="tiles">${STARTERS.map(k=>[k,DECKS[k]]).map(([k,d])=>`<div class="deck" style="${col({id:d.gm})}">${banner(d.gm,t[k]?`<span class="on">${t[k]==='won'?'Tried and won':'Tried'}</span>`:'')}<span class="soft">${E(d.how)}</span><span class="soft"><b>Guildhall:</b> ${E(HALLS[d.hall].n)}</span><div class="row">${btn('Try it',{x:'trial',k})}${btn('Choose',{x:'choose',k},'go')}</div><div class="row">${btn('See the cards',{x:'seedeck',k},'sm')}</div></div>`).join('')}</div></main>` }
 const PRIZE={easy:k=>STARTERS.includes(k)?`${first(k)} joins your guild`:`${DECKS[k].dungeons.length} dungeons`,medium:k=>ROAMERS.includes(k)?`${first(k)} joins your guild`:packName(Guild.house(k))+', free',hard:k=>ROAMERS.includes(k)?packName(Guild.house(k))+', free':'And another one',boss:k=>`${first(k)} joins you, with 1 of each card`};
 /* campaigns: the tiles on the play page and the road of one guildmaster (texts and steps in CAMPS) */
-const stepNow=k=>g.camp[k]||0, modeOf=s=>[s.boss?'Boss battle':s.goal?`First to ${s.goal} prestige`:s.edge?'They have a head start':s.vs.length>1?'':'Duel',['','1v1','1v1v1','1v1v1v1'][s.vs.length]].filter(Boolean);
+const stepNow=k=>g.camp[k]||0, modeOf=s=>[s.boss?'Boss battle':s.goal?`First to ${s.goal} prestige`:s.edge?'They have a head start':s.vs.length>1||s.lock?'':'Duel',s.lock?`${s.sea==='low'?'Low':'High'} tide all match`:s.sea?`Starts at ${s.sea} tide`:'',['','1v1','1v1v1','1v1v1v1'][s.vs.length]].filter(Boolean);
 const levelOf=s=>{ const l=[...new Set(s.vs.map(v=>Bot.LEVELS[v[1]].n))]; return s.boss?'Boss':l.join(' and ') };
 const pips=k=>`<span class="pips" role="img" aria-label="${stepNow(k)} of ${CAMPS[k].steps.length} won">${CAMPS[k].steps.map((s,i)=>`<i class="${i<stepNow(k)?'won':i===stepNow(k)?'now':''} ${s.boss?'bs':''}"></i>`).join('')}</span>`;
-function camps(){ return `<section><h2 class="pl">Campaigns</h2><p class="soft">The four great guildmasters each have a road of ${CAMPS.avenor.steps.length} matches, from easy to a battle against them in person. Beat them there and they join your guild.</p>
-  <div class="tiles">${Object.entries(CAMPS).map(([k,c])=>{ const i=stepNow(k), n=c.steps.length; return `<div class="deck" style="${col({id:k})}">${banner(k,i>=n?'<span class="on">Won</span>':'')}<b class="cn">${E(c.n)}</b>${pips(k)}<span class="soft">${E(i>=n?'You have walked this road to its end.':`${i?'Next':'First'}: ${c.steps[i].n}`)}</span><div class="row">${btn(i>=n?'Look back':i?'Go on':'Set out',{x:'go2',h:'#my-guild/way-'+k},i>=n?'':'go',`aria-label="${E(c.n)}"`)}</div></div>` }).join('')}</div></section>` }
+function camps(){ return `<section><h2 class="pl">Campaigns</h2><p class="soft">These guildmasters each have a road of ${CAMPS.avenor.steps.length} matches, from easy to a battle against them in person. Beat them there and they join your guild.</p>
+  ${[['The great four',GREAT],['Lowtide',Object.keys(CAMPS).filter(k=>!GREAT.includes(k))]].map(([t,l])=>`<h3 class="grp">${t}</h3><div class="tiles">${l.map(k=>[k,CAMPS[k]]).map(([k,c])=>{ const i=stepNow(k), n=c.steps.length; return `<div class="deck" style="${col({id:k})}">${banner(k,i>=n?'<span class="on">Won</span>':'')}<b class="cn">${E(c.n)}</b>${pips(k)}<span class="soft">${E(i>=n?'You have walked this road to its end.':`${i?'Next':'First'}: ${c.steps[i].n}`)}</span><div class="row">${btn(i>=n?'Look back':i?'Go on':'Set out',{x:'go2',h:'#my-guild/way-'+k},i>=n?'':'go',`aria-label="${E(c.n)}"`)}</div></div>` }).join('')}</div>`).join('')}</section>` }
 const PZ={pack:z=>`A free pack: ${packName(z[1])}`,card:z=>`${z[2]>1?z[2]+' copies of ':''}${CARDS[z[1]].n}`,sites:(z,k)=>`${first(k)}’s dungeons: ${DECKS[k].dungeons.map(d=>DUNGEONS[d].n).join(', ')}`};
 function road(k){ const c=CAMPS[k], at=stepNow(k), d=mydeck(g.cur), bad=d?Guild.wrong(d,g):['Build a deck first'], b=ongoing('camp'), here=b?.bot.camp.k===k?b.bot.camp.i:-1;
   return `<main class="book"><header>${btn('Back',{x:'go2',h:'#my-guild'},'sm')}<h1>${E(c.n)}</h1><span class="purse" aria-label="${g.cores} monster cores">${cores(g.cores)}</span></header>
@@ -3473,7 +3540,7 @@ function album(){ const gems=Object.keys(g.looks).reduce((a,id)=>a+Guild.gems(g,
 const grown=()=>g.fresh60?`<div class="note paper"><span><b>New rules:</b> decks now have ${Guild.SIZE} cards and a guildhall. We filled up your decks with fitting cards from the ready deck of their guildmaster, and those cards are yours now. Nothing was taken away. You can change everything in the deck builder.</span>${btn('OK',{x:'grown'},'sm','style="flex:none"')}</div>`:'';
 function shelf(){ return `<div class="tiles">${g.decks.map(d=>{ const w=Guild.wrong(d,g); return `<div class="deck ${d.id===g.cur?'now':''}" style="${col({id:d.gm})}"><span class="ar">${art({id:d.gm},1)}${rise(CARDS[d.gm].p.split(' ')[0])}<span class="gl"></span></span>${d.id===g.cur?'<span class="on">In use</span>':''}<b class="f">${E(d.n)}</b><span class="pa">${CARDS[d.gm].p.split(' + ').map(sign).join('')}${E(first(d.gm))}</span><span class="soft">${E(HALLS[d.hall].n)}</span><span class="${w.length?'bad':'ok'}">${w.length?E(w[0]):'Ready to play'}</span>
   <div class="row">${btn('Edit',{x:'go2',h:'#my-guild/deck-'+d.id},'','aria-label="Edit '+E(d.n)+'"')}${d.id===g.cur||w.length?'':btn('Use',{x:'usedeck',id:d.id},'go')}${btn('Copy',{x:'copydeck',id:d.id})}${btn('Delete',{x:'dropdeck',id:d.id})}</div></div>` }).join('')}</div>
-  <section><h2 class="pl">New deck</h2><p>Who leads it?</p><div class="row">${g.gms.map(k=>btn(first(k),{x:'newdeck',k})).join('')}</div>${g.gms.length<Object.keys(DECKS).length?'<p class="soft">Win against a simple guildmaster, or finish the campaign of one of the great ones, and they join you. They can also be in packs.</p>':''}</section>` }
+  <section><h2 class="pl">New deck</h2><p>Who leads it?</p><div class="row">${g.gms.map(k=>btn(first(k),{x:'newdeck',k})).join('')}</div>${g.gms.length<Object.keys(DECKS).length?'<p class="soft">Win against a simple guildmaster, or finish a campaign, and they join you. They can also be in packs.</p>':''}</section>` }
 /* the deck builder */
 function bench(d){ const c=Guild.code(d.gm), n=Guild.sum(d.list), al=Guild.allies(d), w=Guild.wrong(d,g), own=Object.keys(g.cards).filter(id=>(Guild.fits(d.gm,id)||d.list[id])&&(!sift2||(sift2==='in'?d.list[id]:paths(id).includes(sift2)))).sort(byCost), of=f=>own.filter(id=>Guild.fits(d.gm,id)===f);
   const cell=id=>{ const k=d.list[id]||0; return spec(id,`<div class="stp">${btn('−',{x:'put',id,n:-1},'',`id="m-${id}" aria-label="Remove one ${E(CARDS[id].n)}" ${k?'':'disabled'}`)}<span aria-label="${k} in the deck, you own ${g.cards[id]}">${k}<small class="soft">/${g.cards[id]}</small></span>${btn('+',{x:'put',id,n:1},'',`id="p-${id}" aria-label="Add one ${E(CARDS[id].n)}" ${k<g.cards[id]?'':'disabled'}`)}</div>`,k?'inn':'') };
@@ -3505,7 +3572,7 @@ function goals(){ const got=Guild.reached(g), l=Object.keys(Guild.AIMS), on=k=>{
 function gilding(){ const look=g.gild[0], l=Guild.gildable(g,look).filter(id=>!sift||paths(id).includes(sift)).sort(byCost), none=!Guild.gildable(g,look).length;
   return `<main class="book"><header>${btn('Back',{x:'go2',h:'#my-guild/goals'},'sm')}<h1>Choose a card</h1></header><p>One copy of the card you choose gets <b>${LOOKED[look]}</b>. If you have no normal copy left, you get one more. It is only a different look.</p>${none?`<p>You already have as many of them as you can use.</p><div>${btn(`Take cores instead`,{x:'gild'},'go')}</div>`:`${sieve(sift,'sift')}${l.length?`<div class="gal">${l.map(id=>`<div>${plain(`aria-label="${E(CARDS[id].n)}">`,{x:'gildask',id})}${still(bare(id))}</button></div>`).join('')}</div>`:'<p class="soft">None of your cards of this principle can take it.</p>'}`}</main>` }
 const SEAPACK=`<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><defs><linearGradient id="lt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1c33"/><stop offset=".55" stop-color="#1c5470"/><stop offset="1" stop-color="#e2b36a"/></linearGradient></defs><rect width="120" height="160" fill="url(#lt1)"/><circle cx="82" cy="40" r="20" fill="#fdf3cf"/><circle cx="82" cy="40" r="29" fill="#fdf3cf" opacity=".16"/><circle cx="28" cy="24" r="7" fill="#d9e8ee" opacity=".7"/><path d="M0 104Q20 92 44 100T88 98T120 102V160H0Z" fill="#15586b" opacity=".85"/><g transform="translate(24 34) scale(.72)"><path d="M50 4A8 8 0 0 1 57 15C72 19 78 32 78 46V92H22V46C22 32 28 19 43 15A8 8 0 0 1 50 4Z" fill="#f0c56a" stroke="#4a2c0c" stroke-width="2.5"/><path d="M34 34C35 27 39 23 45 21M30 62H70M28 70H72" fill="none" stroke="#fff0c0" stroke-width="3" stroke-linecap="round" opacity=".75"/></g><path d="M0 128Q24 116 52 126T120 122V160H0Z" fill="#0e3d50" opacity=".93"/><path d="M0 144Q30 134 62 142T120 138V160H0Z" fill="#d9a55c"/></svg>`;
-const KINDS=()=>['lowtide','mixed',...Object.keys(CAMPS)], packName=k=>k==='lowtide'?'Lowtide pack':k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
+const KINDS=()=>['lowtide','mixed',...GREAT], packName=k=>k==='lowtide'?'Lowtide pack':k==='mixed'?'Wanderer’s pack':`${first(k)}’s pack`;
 const packLook=k=>k==='lowtide'?'--pc:#1f6f86;--pd:#0a2433;--pl:#bfe9ef':k==='mixed'?'--pc:#b3541e;--pd:#3a1408;--pl:#ffd9a3':col({id:k});
 const foil=k=>`<div class="foil" style="${packLook(k)}">${k==='lowtide'?SEAPACK:pic(k==='mixed'?'fair':k)}<span class="sg2">${k==='lowtide'?icon('high'):k==='mixed'?CORE:CARDS[k].p.split(' + ').map(sign).join('')}</span></div>`;
 /* in test mode packs go into a collection of their own that starts with one deck, because a guild that owns everything never finds anything */
@@ -3530,7 +3597,7 @@ function shop(){ const g=buyer(), pc=x=>Math.round(x*100), last=Guild.SLOTS.at(-
 /* menus of the guild pages */
 const HALL={
   hallof:()=>{ const x=V.players[S.p]; return wrap(`<p class="hwho">${E(S.p===V.me?'Your guildhall':`${nm(S.p)}’s guildhall`)}</p>${hallCard(x.hall,x.hallN)}${btn('Close',{x:'close'})}`,'leaf') },
-  tide:()=>paper(`<h2>${V.sea==='high'?'High tide':'Low tide'}</h2><p style="margin:0;text-align:center">The first round is high tide. After that, the tide changes whenever a new round starts. ${V.still?`Somebody holds the tide: next round is ${V.next} tide.`:`Next round is ${V.next} tide.`}${V.flip?' Somebody turned to the wrong page: until end of turn, it is the other tide.':''}</p>${btn('Close',{x:'close'})}`),
+  tide:()=>paper(`<h2>${V.sea==='high'?'High tide':'Low tide'}</h2><p style="margin:0;text-align:center">${V.lock?`The tide doesn’t change any more in this match.`:`The tide changes whenever a new round starts. `}${V.lock?'':V.still?`Somebody holds the tide: next round is ${V.next} tide.`:`Next round is ${V.next} tide.`}${V.flip?' Somebody turned to the wrong page: until end of turn, it is the other tide.':''}</p>${btn('Close',{x:'close'})}`),
   odd:()=>paper(`<h2>${E(ODD[V.odd].n)}</h2><p style="margin:0;text-align:center">${E(ODD[V.odd].x)}</p>${btn('Close',{x:'close'})}`),
   gildask:()=>wrap(`${writ({id:S.id,look:g.gild[0]})}<div class="opts duo2">${btn('Take this one',{x:'gild',id:S.id},'go')}${btn('Not yet',{x:'close'})}</div>`,'leaf'),
   gilded:()=>wrap(`${writ({id:S.id,look:S.look})}<div class="opts duo2">${btn(g.gild.length?'Choose the next one':'Back to your goals',{x:'go2',h:g.gild.length?'#my-guild/gild':'#my-guild/goals'},'go')}</div>`,'leaf'),
@@ -3550,7 +3617,7 @@ function HALLDO(a,N){ const d=mydeck(M?.id), save=()=>{ keep(); render() }, to=h
     trial(){ const l=STARTERS.filter(k=>k!==a.k), k=l[Math.random()*l.length|0]; table(null,a.k,{level:'easy',deck:k,trial:a.k,name:first(k)}) },
     dare(){ S={k:'dare',d:a.k}; render() }, duel(){ const x=mydeck(g.cur); if(a.boss){ const i=CAMPS[a.k].steps.length-1; if(stepNow(a.k)>=i) return local({x:'step',k:a.k,i,boss:1}); if(!Guild.dares(g,a.k)) return } if(!x||Guild.wrong(x,g).length) return say('Your deck is not ready yet.'); table(x,x.gm,{level:a.boss?'medium':me.level,deck:a.k,guild:1,name:first(a.k),...(a.boss&&{boss:a.k})}) },
     step(){ const x=mydeck(g.cur), s=CAMPS[a.k]?.steps[a.i]; if(!s||a.i>stepNow(a.k)) return; if(!x||Guild.wrong(x,g).length) return say('Your deck is not ready yet.');
-      const rivals=s.vs.map(([deck,level,name],i)=>({deck,level,name,...(s.boss&&{boss:a.k}),...(!i&&s.edge&&{edge:s.edge})})); table(x,x.gm,{level:Object.keys(Bot.LEVELS).findLast(l=>s.vs.some(v=>v[1]===l)),...(s.boss&&{boss:a.k}),rivals,guild:1,camp:{k:a.k,i:a.i},...(s.goal&&{rules:{goal:s.goal}})}) },
+      const rivals=s.vs.map(([deck,level,name],i)=>({deck,level,name,...(s.boss&&{boss:a.k}),...(!i&&s.edge&&{edge:s.edge})})); table(x,x.gm,{level:Object.keys(Bot.LEVELS).findLast(l=>s.vs.some(v=>v[1]===l)),...(s.boss&&{boss:a.k}),rivals,guild:1,camp:{k:a.k,i:a.i},...((s.goal||s.sea)&&{rules:{...(s.goal&&{goal:s.goal}),...(s.sea&&{sea:s.sea}),...(s.lock&&{lock:true})}})}) },
     onward(){ const k=L?.bot?.camp?.k; Net.leave(); anew(); L=null; status=''; visit('#my-guild/way-'+k); setTimeout(()=>document.querySelector('.road .now')?.scrollIntoView({block:'center'}),60) },
     choose(){ if(V){ Net.leave(); anew(); L=null; status=''; if(!M) visit('#my-guild') } else N(); if(g) return render(); S={k:'found',d:a.k}; render() },
     found(){ if(g) return; g=Guild.found(a.k); g.free.push('mixed'); keep(); to('#my-guild/packs'); confetti(false) },
@@ -3750,7 +3817,7 @@ function chips(){ if(V.winner!=null||V.fight||V.ask) return ''; const o=[...Show
     if(lead?.z==='guild'&&least(lead)<=pl.readyN) P(`Play ${named(D(lead))[0]}`,{x:'way',u:lead.u,v:'play'},lead);
     if(pl.packs<pl.packMax&&zone('hand',V.me).length) o.push(`<button class="chip" data-a='{"x":"packing"}'>${pl.packs?`<span class="sprt in">${SPROUT}</span>Plant a seed`:gem()+'Pack a supply'}</button>`) }
   if(V.watch) o.push(`<span class="chip info">Long Watch: ${V.watch.n} of ${V.watch.need} ready${V.watch.full?', takes two cards':V.watch.n>=V.watch.need?', takes a card at the end of your turn':''}</span>`);
-  if(V.still) o.push(`<span class="chip info">The tide is held: next round is ${V.sea===V.next?'still ':''}${V.next} tide</span>`);
+  if(V.still&&!V.lock) o.push(`<span class="chip info">The tide is held: next round is ${V.sea===V.next?'still ':''}${V.next} tide</span>`);
   if(V.flip) o.push(`<span class="chip info">The wrong page: ${V.sea} tide until end of turn</span>`);
   if(pl.gives) o.push('<span class="chip info">The Sea Gives Back: until the tide rises</span>');
   return o.length?`<div class="chips" data-k="chips">${o.join('')}</div>`:'' }
