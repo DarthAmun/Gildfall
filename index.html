@@ -343,6 +343,18 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 html:has(.show){overflow:hidden;scrollbar-gutter:auto!important}
 /* chat in online rooms, hangs below the top bar so the phone's keyboard never covers it */
 .chatb{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px}.chatb svg{width:21px;height:21px;flex:none}.bdg{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c2301a;color:#fff;font:800 13px/20px 'Alegreya Sans',system-ui,sans-serif;text-align:center;box-shadow:0 0 0 1.5px var(--gold)}.bdg:empty{display:none}
+/* the guildmasters speak: the scene before a match (.tale), a bubble at the table (.said), the last words (.lastw). See Tell */
+.tale{position:fixed;inset:0;z-index:14;background:radial-gradient(circle at 50% 40%,#33202f,#0f0914 75%);display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));animation:fadein .3s;cursor:pointer}
+.tt{text-align:center;color:#f4e3c1;max-width:640px;justify-self:center}.tt .f{font-size:30px;line-height:1.05;color:#f3d27c;display:block}.tt p{margin:2px 0 0;line-height:1.3;text-wrap:balance}
+.tp{position:relative;min-height:0;border-radius:12px;box-shadow:0 0 0 1px #5a3a0c,0 0 0 4px #dba94a,0 0 0 5px #5a3a0c;background:var(--pd);display:flex;align-items:flex-end;transition:opacity .35s,transform .35s;animation:fadein .5s}
+.tp .art{position:absolute;inset:0;border-radius:inherit;overflow:hidden}.tp .art .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tq{position:relative;margin:0 auto 12px 12px;max-width:min(430px,88%);padding:7px 15px 10px;border-radius:12px;border:1.5px solid #a8741d;box-shadow:0 5px 18px #000a}.tq .f{font-size:23px;line-height:1.1;color:var(--pd)}.tq p{margin:0;font-size:18px;line-height:1.28;text-wrap:pretty}.tp.me .tq{margin:0 12px 12px auto}
+.tale:not(.re) .tp.me{opacity:.35}.tale .tp.me .tq{transition:opacity .3s,transform .3s}.tale:not(.re) .tp.me .tq{opacity:0;transform:translateY(10px)}.tale>.btn{justify-self:center;min-height:48px;padding:6px 26px}
+.sp1{position:relative;flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #dba94a,0 0 0 3px #5a3a0c;background:var(--pd)}.sp1 .art,.sp1 .pic,.sp1 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.said{position:fixed;z-index:4;pointer-events:none;display:flex;gap:11px;align-items:center;max-width:min(400px,100vw - 16px);padding:7px 15px 7px 8px;border-radius:33px 14px 14px 33px;border:1.5px solid #a8741d;box-shadow:0 6px 20px #000a;animation:said .28s cubic-bezier(.2,1.4,.4,1);transition:opacity .22s}.said.bye{opacity:0}@keyframes said{from{opacity:0;transform:translateY(-8px) scale(.94)}}
+.said p,.lastw p{margin:0;line-height:1.25;font-size:17px}.said p b,.lastw p b{display:block;color:var(--pd);font-size:15px}
+.lastw{display:flex;gap:12px;align-items:center;justify-self:center;max-width:460px;text-align:left}.lastw p:only-child{text-align:center}
+@media(min-width:860px){.tale{grid-template:auto auto auto/repeat(2,minmax(0,560px));justify-content:center;align-content:center;gap:22px}.tt,.tale>.btn{grid-column:1/-1}.tp{aspect-ratio:4/3;max-height:64dvh;width:100%}.tt .f{font-size:38px}.tt p{font-size:19px}}
 .talk{position:fixed;z-index:10;right:12px;top:58px;width:min(350px,100vw - 16px);height:min(440px,var(--vh,100dvh) - 70px);display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:10px 12px 12px;border-radius:14px;box-shadow:0 0 0 1px #5a3a0c,0 0 0 4px #dba94a,0 0 0 5px #5a3a0c,0 10px 34px #000a}
 .talk header{display:flex;justify-content:space-between;align-items:center}.talk h2{font-size:28px}.talk form{display:grid;grid-template-columns:1fr auto;gap:8px}.msgs{overflow-y:auto;overscroll-behavior:contain;border-block:1.5px dotted #a8741d80;padding:4px 0}.msgs p{margin:0;padding:4px 2px;line-height:1.3;overflow-wrap:anywhere}.msgs p:first-child{margin-top:auto}.msgs b,.talkpop b{color:var(--pd)}.msgs .own{opacity:.82}
 .talkpop{position:fixed;z-index:8;right:10px;top:58px;max-width:min(340px,100vw - 20px);border:1.5px solid #a8741d;border-radius:12px;padding:8px 14px;text-align:left;box-shadow:0 6px 20px #0007}.talkpop p{margin:0;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -855,33 +867,81 @@ const GREAT=['avenor','corvane','maerith','virelai']; // the great four of the f
    pz is the prize for the first win: ['card',id,copies], ['pack',kind] or ['sites'], the guild's three dungeons. The boss pays Guild's boss prize. */
 const CAMPS = {
   avenor: {n:'The Long Road to the Gate', t:'Avenor opens the gate only to guilds that have proven themselves. Walk the road, and then knock.', steps:[
-    {n:'The Outer Post', t:'Young recruits guard the road. They want to see you fight before they let you pass.', vs:[['tove','easy','Gate Recruits']], goal:3, pz:['card','shield',2]},
-    {n:'The Crossroads', t:'Corvane’s smiths want the same road. The watch gives way to neither of you.', vs:[['tove','easy','The Road Watch'],['nix','easy','Corvane’s Smiths']], pz:['pack','avenor']},
-    {n:'The Walled Yard', t:'Two Shieldbearers are waiting for you, and behind them the yard is still building.', vs:[['tove','easy','The Yard Guard']], edge:['shield','shield'], pz:['sites']},
-    {n:'The Night Watch', t:'The veterans take over. They have held this gate for thirty years.', vs:[['tove','medium','The Night Watch']], pz:['card','foretold',1]},
-    {n:'Four Banners', t:'All the guilds have come to see the gate open. None of them wants to go in second.', vs:[['avenor','medium','The Night Watch'],['maerith','easy','Maerith’s Levy'],['virelai','easy','Virelai’s Troupe']], pz:['pack','avenor']},
-    {n:'The Gate That Never Falls', t:'Avenor steps out alone and closes the gate behind him.', vs:[['avenor','medium','Avenor']], boss:1}]},
+    {n:'The Outer Post', t:'Young recruits guard the road. They want to see you fight before they let you pass.',
+      say:{face:'recruit', hi:'Halt! Who goes there? Was that right, sergeant?', lead:'We did it! Did anyone see that? We did it!', hurt:'Nobody told us what to do now.', win:'Come back with a better password!', lose:'You may pass. Please don’t tell Avenor how quickly.'},
+      vs:[['tove','easy','Gate Recruits']], goal:3, pz:['card','shield',2]},
+    {n:'The Crossroads', t:'Corvane’s smiths want the same road. The watch gives way to neither of you.',
+      say:{face:'shield', hi:'This is the watch’s road. The smiths can wait, and so can you.', lead:'The road is ours. Keep to the left, please.', hurt:'You cut in line!', win:'Move along. All of you.', lose:'Fine. Go first. But no running.'},
+      vs:[['tove','easy','The Road Watch'],['nix','easy','Corvane’s Smiths']], pz:['pack','avenor']},
+    {n:'The Walled Yard', t:'Two Shieldbearers are waiting for you, and behind them the yard is still building.',
+      say:{face:'mason', hi:'Careful, the wall behind you is still wet.', lead:'One more stone on top!', hurt:'That took us a week to build!', win:'Solid work. Ours, I mean.', lose:'Mind the rubble on your way through. It was a wall this morning.'},
+      vs:[['tove','easy','The Yard Guard']], edge:['shield','shield'], pz:['sites']},
+    {n:'The Night Watch', t:'The veterans take over. They have held this gate for thirty years.',
+      say:{face:'captain', hi:'We have held this gate for thirty years. Tonight is a night like any other.', lead:'Quiet again. As it should be.', hurt:'Ring the bell. This one is serious.', win:'Good night. Try again in thirty years.', lose:'The old man will want to meet you. Straighten your collar.'},
+      vs:[['tove','medium','The Night Watch']], pz:['card','foretold',1]},
+    {n:'Four Banners', t:'All the guilds have come to see the gate open. None of them wants to go in second.',
+      say:{face:'warden', hi:'Four banners and one gate. We have been told to pick none of them.', lead:'The gate stays closed for now.', hurt:'Your banner stands close to the gate. Too close.', win:'Take your banners home.', lose:'Lift your banner. The gate has seen it.'},
+      vs:[['avenor','medium','The Night Watch'],['maerith','easy','Maerith’s Levy'],['virelai','easy','Virelai’s Troupe']], pz:['pack','avenor']},
+    {n:'The Gate That Never Falls', t:'Avenor steps out alone and closes the gate behind him.',
+      say:{hi:'You walked the whole road. Now there is only me.', lead:'One step closer. It is a long step.', win:'The road is still there. Walk it again, and knock louder.', lose:'Thirty years, and you are the one. Come in. I will hold the lantern.'},
+      vs:[['avenor','medium','Avenor']], boss:1}]},
   corvane: {n:'The Locked Workshop', t:'Nobody has seen Corvane for weeks. The hammering behind the door never stops.', steps:[
-    {n:'The Delivery Door', t:'The apprentices only open for deliveries. You did not bring one.', vs:[['nix','easy','The Apprentices']], goal:3, pz:['card','smith',2]},
-    {n:'Spare Parts', t:'Three Willing Vessels stand in the corridor. They are waiting for their turn.', vs:[['nix','easy','The Parts Room']], edge:['vessel','vessel','vessel'], pz:['pack','corvane']},
-    {n:'The Buyers', t:'Maerith’s envoys want to buy the finished work. The smiths would rather keep it.', vs:[['nix','easy','The Smiths'],['grusk','easy','Maerith’s Envoys']], pz:['sites']},
-    {n:'The Night Shift', t:'The master smiths work at night, and they do not like to be disturbed.', vs:[['nix','medium','The Night Shift']], pz:['card','ambusher',1]},
-    {n:'The Auction', t:'The plans are for sale, and every guild has sent someone to win them.', vs:[['corvane','medium','The Auctioneers'],['avenor','easy','Avenor’s Escort'],['virelai','easy','Virelai’s Troupe']], pz:['pack','corvane']},
-    {n:'The Finished Work', t:'The hammering stops. Corvane wants to show you what he has made.', vs:[['corvane','medium','Corvane']], boss:1}]},
+    {n:'The Delivery Door', t:'The apprentices only open for deliveries. You did not bring one.',
+      say:{face:'smith', hi:'Delivery? Where’s the box? Wait, are you the box?', lead:'Signed and stamped!', hurt:'Hey, you’re not on the list!', win:'Return to sender!', lose:'All right, all right, come in. Wipe your feet.'},
+      vs:[['nix','easy','The Apprentices']], goal:3, pz:['card','smith',2]},
+    {n:'Spare Parts', t:'Three Willing Vessels stand in the corridor. They are waiting for their turn.',
+      say:{face:'vessel', hi:'We are parts. We wait. Are you a part?', lead:'This part fits.', hurt:'This part is broken.', win:'You will make a good part.', lose:'You are not a part. Strange. Go on.'},
+      vs:[['nix','easy','The Parts Room']], edge:['vessel','vessel','vessel'], pz:['pack','corvane']},
+    {n:'The Buyers', t:'Maerith’s envoys want to buy the finished work. The smiths would rather keep it.',
+      say:{face:'mechanic', hi:'Not for sale! Not to them and not to you!', lead:'Price just went up.', hurt:'Put that down, it bites!', win:'Shop’s closed!', lose:'Take it, then. But it doesn’t come with a manual.'},
+      vs:[['nix','easy','The Smiths'],['grusk','easy','Maerith’s Envoys']], pz:['sites']},
+    {n:'The Night Shift', t:'The master smiths work at night, and they do not like to be disturbed.',
+      say:{face:'duelist', hi:'Keep your voice down. He is thinking.', lead:'One cut. That’s enough.', hurt:'Loud. Very loud. He heard that.', win:'Back to work, everyone.', lose:'Go on in, then. He has been waiting. He doesn’t sleep.'},
+      vs:[['nix','medium','The Night Shift']], pz:['card','ambusher',1]},
+    {n:'The Auction', t:'The plans are for sale, and every guild has sent someone to win them.',
+      say:{face:'collector', hi:'Lot one: the plans. Lot two: whoever makes trouble.', lead:'Going once!', hurt:'We have a new bidder.', win:'Sold! Not to you.', lose:'Sold, to the guild with the burn marks. Congratulations.'},
+      vs:[['corvane','medium','The Auctioneers'],['avenor','easy','Avenor’s Escort'],['virelai','easy','Virelai’s Troupe']], pz:['pack','corvane']},
+    {n:'The Finished Work', t:'The hammering stops. Corvane wants to show you what he has made.',
+      say:{hi:'Look at it. No, look at it properly. I made this out of what was left.', lead:'It is breathing. Do you hear it?', win:'Finished. And you were the last piece.', lose:'It fell apart. Do you know what that means? I get to start again.'},
+      vs:[['corvane','medium','Corvane']], boss:1}]},
   maerith: {n:'The Road of Graves', t:'Whoever falls on this road serves Maerith afterwards. She is looking forward to your visit.', steps:[
-    {n:'The Toll', t:'Conscripts block the road. The toll is one guild.', vs:[['grusk','easy','The Conscripts']], goal:3, pz:['card','drummer',2]},
-    {n:'Drums in the Fog', t:'Two War Drummers were here before you. The rest of the levy is not far behind.', vs:[['grusk','easy','The Levy']], edge:['drummer','drummer'], pz:['pack','maerith']},
-    {n:'Grave Robbers', t:'Virelai’s players want their dead back. Maerith’s diggers want yours too.', vs:[['grusk','easy','The Diggers'],['linnet','easy','Virelai’s Troupe']], pz:['sites']},
-    {n:'The Vanguard', t:'Maerith sends the ones who have never lost. She raised them herself.', vs:[['grusk','medium','The Vanguard']], pz:['card','breaker',1]},
-    {n:'War of the Four Guilds', t:'Avenor and Corvane march on the court as well. Not one of them is on your side.', vs:[['maerith','medium','The Vanguard'],['avenor','easy','Avenor’s Watch'],['corvane','easy','Corvane’s Smiths']], pz:['pack','maerith']},
-    {n:'The Court of the Dead', t:'Maerith rises from her throne. Everyone else in the room is already dead.', vs:[['maerith','medium','Maerith']], boss:1}]},
+    {n:'The Toll', t:'Conscripts block the road. The toll is one guild.',
+      say:{face:'conscript', hi:'The toll is one guild. We don’t give change.', lead:'Paid in part!', hurt:'Is that allowed? Can they do that?', win:'Toll paid. Next!', lose:'Just go. We never saw you.'},
+      vs:[['grusk','easy','The Conscripts']], goal:3, pz:['card','drummer',2]},
+    {n:'Drums in the Fog', t:'Two War Drummers were here before you. The rest of the levy is not far behind.',
+      say:{face:'drummer', hi:'Boom. Boom. That’s for you, you know.', lead:'Louder! They heard us!', hurt:'Who lost the beat?', win:'And now the slow march.', lose:'The drums stop. That has never happened before.'},
+      vs:[['grusk','easy','The Levy']], edge:['drummer','drummer'], pz:['pack','maerith']},
+    {n:'Grave Robbers', t:'Virelai’s players want their dead back. Maerith’s diggers want yours too.',
+      say:{face:'robber', hi:'We’re not robbing. We’re collecting early.', lead:'Found one! Still fresh!', hurt:'Hey, that grave was taken!', win:'Lie down a while, it’s comfortable.', lose:'You’re too lively for us. Try further down the road.'},
+      vs:[['grusk','easy','The Diggers'],['linnet','easy','Virelai’s Troupe']], pz:['sites']},
+    {n:'The Vanguard', t:'Maerith sends the ones who have never lost. She raised them herself.',
+      say:{face:'breaker', hi:'She raised us herself. We have not lost since.', lead:'As ordered.', hurt:'That hurt. I had forgotten that.', win:'She will be pleased with you. You start tonight.', lose:'So this is losing. Tell her it was quick.'},
+      vs:[['grusk','medium','The Vanguard']], pz:['card','breaker',1]},
+    {n:'War of the Four Guilds', t:'Avenor and Corvane march on the court as well. Not one of them is on your side.',
+      say:{face:'general', hi:'Four armies, and only one of them gets up again tomorrow.', lead:'The queen takes the first field!', hurt:'Close that gap! With anyone!', win:'The field belongs to the queen.', lose:'Retreat! In good order! You, pick up your arm!'},
+      vs:[['maerith','medium','The Vanguard'],['avenor','easy','Avenor’s Watch'],['corvane','easy','Corvane’s Smiths']], pz:['pack','maerith']},
+    {n:'The Court of the Dead', t:'Maerith rises from her throne. Everyone else in the room is already dead.',
+      say:{hi:'Welcome to my court. Everyone here has lost to me once.', lead:'They cheer for me. In their way.', win:'There is a place for you, third row, next to the others who tried.', lose:'The room is quiet. I had forgotten what that sounds like.'},
+      vs:[['maerith','medium','Maerith']], boss:1}]},
   virelai: {n:'The Endless Encore', t:'Virelai’s show has never had a last night. You could give it one.', steps:[
-    {n:'Street Players', t:'A few apprentices play in the market square. It is only a short piece.', vs:[['linnet','easy','The Street Players']], goal:3, pz:['card','improviser',2]},
-    {n:'Hecklers', t:'Corvane’s smiths think the show is too loud. Now everyone is on the stage.', vs:[['linnet','easy','The Troupe'],['nix','easy','Corvane’s Smiths']], pz:['pack','virelai']},
-    {n:'Full House', t:'The best seats are taken: a Tavern Improviser and a Field Mender are already here.', vs:[['linnet','easy','The House Band']], edge:['improviser','mender'], pz:['sites']},
-    {n:'The Dress Rehearsal', t:'The real cast steps onto the stage. They know every line, and yours too.', vs:[['linnet','medium','The First Cast']], pz:['card','stage',1]},
-    {n:'The Great Contest', t:'One stage and four guilds. The crowd wants to see all of them at once.', vs:[['virelai','medium','The First Cast'],['avenor','easy','Avenor’s Watch'],['maerith','easy','Maerith’s Levy']], pz:['pack','virelai']},
-    {n:'The Spring Without End', t:'The curtain opens, and Virelai is alone on the stage. The show is about you now.', vs:[['virelai','medium','Virelai']], boss:1}]},
+    {n:'Street Players', t:'A few apprentices play in the market square. It is only a short piece.',
+      say:{face:'improviser', hi:'Good people, a short piece in one act! You play the dragon.', lead:'The crowd throws coins!', hurt:'The dragon wasn’t supposed to win that one.', win:'And the dragon falls! Thank you, thank you!', lose:'Well, now it’s a tragedy. They love those, too.'},
+      vs:[['linnet','easy','The Street Players']], goal:3, pz:['card','improviser',2]},
+    {n:'Hecklers', t:'Corvane’s smiths think the show is too loud. Now everyone is on the stage.',
+      say:{face:'juggler', hi:'Everyone off the stage who isn’t on fire!', lead:'Did you see that? All of them in the air!', hurt:'Who threw that?', win:'The show goes on. Without you.', lose:'Ladies and gentlemen, the loudest one in the house!'},
+      vs:[['linnet','easy','The Troupe'],['nix','easy','Corvane’s Smiths']], pz:['pack','virelai']},
+    {n:'Full House', t:'The best seats are taken: a Tavern Improviser and a Field Mender are already here.',
+      say:{face:'painter', hi:'The best seats are gone, but you can stand in the light.', lead:'Oh, listen to them cheer!', hurt:'Somebody in row one is on your side.', win:'Good night, and mind the steps!', lose:'Standing ovation. For you! We checked twice.'},
+      vs:[['linnet','easy','The House Band']], edge:['improviser','mender'], pz:['sites']},
+    {n:'The Dress Rehearsal', t:'The real cast steps onto the stage. They know every line, and yours too.',
+      say:{face:'poet', hi:'We know every line. Yours, too. Shall we prompt you?', lead:'Exactly as written.', hurt:'That is not in the script.', win:'Once more from the top, please. Just you.', lose:'We’ll have to rewrite the ending. She will love it.'},
+      vs:[['linnet','medium','The First Cast']], pz:['card','stage',1]},
+    {n:'The Great Contest', t:'One stage and four guilds. The crowd wants to see all of them at once.',
+      say:{face:'conductor', hi:'One stage, four guilds, and I hold the baton.', lead:'Brass, louder!', hurt:'You’re ahead of the beat.', win:'And silence. Thank you.', lose:'I put down my baton. Take the stage.'},
+      vs:[['virelai','medium','The First Cast'],['avenor','easy','Avenor’s Watch'],['maerith','easy','Maerith’s Levy']], pz:['pack','virelai']},
+    {n:'The Spring Without End', t:'The curtain opens, and Virelai is alone on the stage. The show is about you now.',
+      say:{hi:'At last, darling. I kept the last scene free for you.', lead:'Do you hear them? They want more!', win:'Again? Of course again. It is called a show without end.', lose:'So that is how it ends. Oh, it is beautiful. Play it again someday.'},
+      vs:[['virelai','medium','Virelai']], boss:1}]},
   hesper: {n:'The New Shore', t:'The sea pulls back a little further every year, and Hesper’s flags follow it. Her people waited a long time for land. They won’t share the beach.', steps:[
     {n:'The Sand Race', t:'The water is gone for a few hours, and the racers are already running. Whoever plants a flag first owns the sand.', vs:[['hesper','easy','The Sand Runners']], goal:3, sea:'low', pz:['card','racer',2],
       say:{face:'sandrunner', hi:'Low tide! Last one on the sand owns nothing!', hurt:'Hey! That was going to be my beach.', lead:'Flag’s in. That one is ours.', win:'You run well, for someone with shoes on.', lose:'Fine, keep it. There is more sand every year.'}},
@@ -988,7 +1048,174 @@ const READY = [
   {id:'r-nix2', n:'Nix, Lowtide', gm:'nix', dungeons:['workshop','academy','school'], hall:'trap',
     list:{smuggler:3,stowaway:3,wrecker:2,tallow:2,vessel:1,smith:3,golem:3,duelist:3,crown:3,again:3,burn:3,walls:3,viper:3,ambusher:3,dagger:3,floor:3,empty:3,seller:3,runner:2,mechanic:2,wrench:3,wine:3}}
 ];
-if (typeof module !== 'undefined') module.exports = {GREAT,BRINGABLE,LOWTIDE,HALLS,READY,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
+/* What guildmasters say in a match. The code is Tell, near the end of the page.
+   at: the small scene when they are the rival. hi: they open the match as your rival. re: they answer, as your own guildmaster.
+   lead: they gained their first prestige. hurt: a rival gained theirs. win, lose: they have won or lost the match, said as your rival.
+   Keep a line under 90 characters. It must fit against everyone and in every match, so no numbers and nothing about the table.
+   A step of a campaign can bring its own lines: say:{face,hi,re,lead,hurt,win,lose}, each a text or a list, all said by the first rival. face is
+   the card whose picture stands for the speaker. A crew (a rival who is not the guildmaster in person) only says what stands there. */
+const SAY = {
+  tove: {at:'The gate yard, just after sunrise. Somebody is already shouting orders.',
+    hi:['Line up! Oh, you’re not one of mine. Then we do this the other way.','Shields up, chins up. Let’s see what you have learned.'],
+    re:['My recruits have had breakfast. You should worry.','Nobody gets through. That’s the whole plan, and it works.'],
+    lead:['That’s how we do it! Again, and this time in step!','See? Hold the line, and the line holds you.'],
+    hurt:['Hm. Well drilled. I’ll allow it once.','Everyone back on their feet! That was only one.'],
+    win:['Good fight. Same time tomorrow, and bring more shields.','The gate stands. Go home, eat something, come back stronger.'],
+    lose:['Ha! Somebody trained you well. I wish it had been me.','You broke my line. I’ll be proud of you once my knees stop shaking.']},
+  nix: {at:'A dark hall full of ropes, and not one of them is there by accident.',
+    hi:['Come in, come in! Mind the third floorboard. Or don’t.','I hid something in this room. I also forgot where. Exciting, isn’t it?'],
+    re:['I already moved your chair a little. You’ll notice later.','Fair play? Oh, I love that one. Tell it again.'],
+    lead:['Surprise! It was behind you the whole time.','Hihi! And that was the small trick.'],
+    hurt:['Hey! I was going to steal that!','You didn’t even look at my trap. Rude.'],
+    win:['The best part? You held the rope yourself.','Don’t be sad. Almost nobody sees it the first time.'],
+    lose:['You stepped over every single one. Who told you?','Fine, you win. Now help me find the traps that are still out there.']},
+  grusk: {at:'A burning hill, and a goblin with a shovel who thinks it is a good day.',
+    hi:['You! Nice dungeon. It’s mine now.','My diggers have shovels. Shovels are good for two things. Guess!'],
+    re:['Less talk, more digging!','I brought a shovel. You brought a speech.'],
+    lead:['DIG! DIG! DIG! Ha, it works!','First one is ours! Write that on something!'],
+    hurt:['Lucky hit. Who was on guard? Was it me?','Keep it warm for me. I’ll be right over.'],
+    win:['And that hole there? That one is for your flag.','Good bones, this guild. We’ll use them again.'],
+    lose:['Ugh. Diggers, we dig the other way. Quickly!','You hit hard. Want a shovel? I mean it.']},
+  linnet: {at:'A meadow in the evening. Where Linnet sings, something grows.',
+    hi:['Oh, company! Sit down, the flowers are just getting to the good part.','I planted a song here last spring. Let’s see if it likes you.'],
+    re:['Then let’s make it a pretty one.','I’ll sing, you try to keep up.'],
+    lead:['Did you hear that? It bloomed!','First flower of the day!'],
+    hurt:['Ouch. Well, a little rain never hurt a garden.','That was lovely. Annoying, but lovely.'],
+    win:['Thank you for the dance! Take a flower home with you.','It only needed a little patience. It always does.'],
+    lose:['What a song! I’ll be humming yours all week.','You win this spring. There is always another one.']},
+  morrow: {at:'An archive under the ground. One candle, and it burns green.',
+    hi:['Hush. They sleep lightly down here.','I have read your file. Shall I tell you how it ends?'],
+    re:['I already know. Please, go on anyway.','You may ask one question. You won’t like the answer.'],
+    lead:['So it was written. I only turned the page.','One secret less. I have many more.'],
+    hurt:['Interesting. That was not in the book.','Enjoy it. I will make a note.'],
+    win:['Your story is filed under “short”.','Don’t worry. I will keep your secret.'],
+    lose:['A page I have never read before. Thank you.','You found out. Now we both have to keep quiet.']},
+  bram: {at:'The last day of harvest. The wheat is in, and the swords are out.',
+    hi:['Good soil you have here. I’d hate to fight on it, but I will.','There’s a time to plant and a time to march. Listen, drums.'],
+    re:['I have weathered worse than you. Hail, for example.','We sow first. Then you’ll see.'],
+    lead:['First sheaf is in! Keep going, there’s more on the field.','That grew well.'],
+    hurt:['One bad day doesn’t spoil a harvest.','So you reached it first. My fields are bigger.'],
+    win:['You planted too late, friend. It happens to everyone once.','Come to the feast. Nobody goes home hungry, not even you.'],
+    lose:['A hard winter, then. We’ve had those before.','You earned your bread today. Sit down and share it.']},
+  fenna: {at:'You can hear the forge from three streets away. Now you are standing in it.',
+    hi:['WHAT? SPEAK UP! Oh, a fight? WONDERFUL!','Stand back a bit. No, further. It does that sometimes.'],
+    re:['LOVELY! Let me just turn this all the way up!','It is perfectly safe. I built it this morning.'],
+    lead:['HA! Did you SEE that? It didn’t even explode!','It works! Quick, before it stops working!'],
+    hurt:['Hmph. Mine would have been LOUDER.','Nice one! Now watch what THIS lever does!'],
+    win:['And THAT is why you wear gloves!','Best day of the week! Can you still hear me? HELLO?'],
+    lose:['Well, the roof was old anyway.','You beat the machine! Come on, show me how you did it!']},
+  pell: {at:'The curtain is still closed. Behind it, somebody is whispering your lines.',
+    hi:['Ladies, gentlemen and whoever you are tonight: welcome!','Which one of us is the real Pell? Good question. We drew lots.'],
+    re:['Oh good, a villain. Or are we the villain this time?','Places, everyone! Smile, they can see us.'],
+    lead:['And the mask falls! Applause, please.','You were watching the wrong one.'],
+    hurt:['What a twist! Who wrote this?','Keep smiling, troupe. The second act is ours.'],
+    win:['Curtain! You were wonderful as the one who loses.','Thank you, thank you. The real Pell sends regards.'],
+    lose:['We take a bow. Yours was the better face.','Masks off, everyone. That one saw us all.']},
+  hollin: {at:'There was a castle here yesterday. Today it is mostly leaves.',
+    hi:['You built on old roots. They would like a word.','Walk softly. The wood is awake.'],
+    re:['The forest was here before us. It can wait for you.','Stone breaks. I have seen it, slowly.'],
+    lead:['Here. This place may be green again.','The first root has found water.'],
+    hurt:['You cut a branch. The tree did not notice.','Keep it for now. Moss is patient.'],
+    win:['Leave the doors open. The birds are moving in.','It was never yours or mine. It only comes home.'],
+    lose:['Then look after it well. I will come and check.','Even a great tree falls. Count the seeds.']},
+  avenor: {at:'Night on the wall. One lantern, and the man who never puts it down.',
+    hi:['Thirty years I have stood here. You are not the first, and not the worst.','State your name, and then your reason. I have time.'],
+    re:['My watch does not end because of you.','Come as far as you dare. I will be standing at the end of it.'],
+    lead:['The watch holds.','Patience. That is all it ever was.'],
+    hurt:['You passed the first light. There are many more.','Well done. I saw it, and I will not forget it.'],
+    win:['Go home. The gate will still be here when you are ready.','You fought honestly. That counts up here.'],
+    lose:['So this is how it feels to step aside. The lantern is yours tonight.','Pass, guildmaster. I will tell them I opened the gate myself.']},
+  corvane: {at:'The workshop door is open. It has never been open before.',
+    hi:['Don’t touch anything. Some of it is still deciding what it is.','You have good hands. May I keep them?'],
+    re:['Hold still. I want to see how you are put together.','I’m not finished. You are about to be.'],
+    lead:['Yes. Yes! That part fits.','Closer. Only a few pieces are missing.'],
+    hurt:['A flaw. Good. Now I know where to cut.','Do that again, slowly. I want to draw it.'],
+    win:['Beautiful. Leave the broken ones here, I have a use for them.','It works. And I still see a hundred mistakes.'],
+    lose:['No. No, it was almost finished!','Perfect. You, I mean. What a horrible thing to see.']},
+  maerith: {at:'Nobody in this army is breathing except you.',
+    hi:['You brought so many soldiers. How generous of you.','Kneel now or stand up later. Everyone serves me in the end.'],
+    re:['I have buried better ones. Most of them are standing behind me.','Speak quickly. My dead are impatient.'],
+    lead:['Mine. Mark the grave.','My court grows.'],
+    hurt:['Take it. I will take you.','You spend your living so carelessly. I thank you.'],
+    win:['Don’t cry. You will see them all again tomorrow, in my colours.','Rise. You work for me now.'],
+    lose:['You cannot kill a queen twice. But you were very close.','Enjoy your crown. I have all the time there is.']},
+  virelai: {at:'Snow is melting around the stage, and it is the middle of winter.',
+    hi:['Shh, darling, the overture! Now. Enter you.','Every flower here fell once. Tonight they sing. Do you?'],
+    re:['Then sing it to my face, and sing it well.','Oh, I do love a hard audience.'],
+    lead:['Encore! No, wait, we have only just begun!','And the first spring opens. Listen!'],
+    hurt:['Lovely entrance. I’ll take it from the top.','A wrong note makes the next one sweeter.'],
+    win:['Bow with me, darling. You were half of it.','Nothing ends here. Come back, and we will play it again.'],
+    lose:['What a finale! And for once it wasn’t mine.','Let the curtain fall. I know how to make it rise again.']},
+  hesper: {at:'Low tide. The sand is still wet, and there is already a flag in it.',
+    hi:['This shore belongs to those who ran for it. Did you run?','My people had nothing but rope. Look at us now.'],
+    re:['We were here first. We’ll be here last, too.','Tie in, crew. Nobody gets left behind.'],
+    lead:['Plant it deep! This is home now.','First flag! Let them see it from the piers!'],
+    hurt:['Keep your feet dry. I want that place back.','That flag of yours stands a little crooked.'],
+    win:['The sea gives, and we hold on. Dry feet, stranger.','Take the long way home. The short one is ours now.'],
+    lose:['Flags can be carried. Pull in the rope, we walk.','You ran faster today. The tide turns again tomorrow.']},
+  oru: {at:'The top of Farlight. Far below, the sea closes over the classrooms.',
+    hi:['You are early. By four minutes, if the table is right. It is right.','Mind the stairs, half of them are under water. Now, your lesson.'],
+    re:['I worked this out last winter. Shall we check my numbers?','Please don’t go into the cellar. Shall we begin?'],
+    lead:['As calculated.','One bell has answered. Good. Good.'],
+    hurt:['Curious. I must have dropped a number somewhere.','Write that down, pupils. Even the tide can be late.'],
+    win:['The sea always comes back. A little lower each time.','You may go. Homework: think about why.'],
+    lose:['I knew the hour. I did not know it would be you.','Full marks. Tell nobody what you saw in the cellar.']},
+  nimm: {at:'The fog hums. Then the fog turns out to be a girl, dripping wet.',
+    hi:['I know a verse about you. It hasn’t happened yet.','Hello! I was dead, but it got so quiet down there.'],
+    re:['Sing along if you know it. You will soon.','Don’t be scared. Drowning is mostly waiting.'],
+    lead:['That was the chorus! Everyone down there is clapping.','Hear it? The whole sea hums along.'],
+    hurt:['Oh, that note was cold.','You sing it differently. I like it.'],
+    win:['There’s a place in the choir for you. It’s a bit wet.','That’s how the verse ends. I told you I knew it.'],
+    lose:['I don’t know this verse. Nobody does. You just made it!','Back into the water, then. I’ll wave at high tide.']},
+  sael: {at:'Two lights on a dark shore. One of them is lying.',
+    hi:['You steered by my light? Oh dear. Everyone does.','One lantern heals, one lantern kills. Pick one, I won’t tell.'],
+    re:['Look at this hand. Yes, this one. Very good.','Come a little closer. The water is deep here, I promise.'],
+    lead:['And there go the rocks.','You saw the light. You didn’t ask whose it was.'],
+    hurt:['Hm. You came without a lamp. Clever.','Keep it. I know a tunnel that leads right under it.'],
+    win:['Don’t look so lost. I’ll show you the way out. Maybe.','A good wreck, this. I’ll patch up whoever swims.'],
+    lose:['You sailed between them. Nobody sails between them.','Lights out. Well steered, captain.']},
+  /* two who know each other: the first one is the rival and opens, the second one is yours and answers */
+  pairs: {
+    'avenor maerith': ['I know half the faces in your army, Maerith. I buried them.','And I thanked you for digging so neatly, old man.'],
+    'maerith avenor': ['Still on your wall, Avenor? I have such a fine place for you in my guard.','I will stand here as long as you walk there.'],
+    'corvane virelai': ['You let them die and bring them back the same. What a waste.','You never let anything be finished, Corvane. That is the waste.'],
+    'virelai corvane': ['Corvane, darling! Have you slept? Have you ever?','Sleep is for finished things.'],
+    'avenor corvane': ['I heard hammering all night. What is it this time?','Open the gate and find out.'],
+    'corvane avenor': ['Thirty years and no change. You are the most finished thing I know.','From you, I don’t know if that is praise.'],
+    'maerith virelai': ['Your dead dance. Mine march. We could share.','Mine want to come back, dear. Ask yours.'],
+    'virelai maerith': ['Maerith! You always sit in the last row and never clap.','My hands are full. With hands.'],
+    'tove avenor': ['Sir! Permission to hit you with everything I have, sir?','Granted, sergeant. Don’t hold back.'],
+    'avenor tove': ['Show me what your recruits can do, sergeant.','With pleasure, sir. Mind your shins.'],
+    'nix corvane': ['Boss! I made a trap for you. It’s a surprise. Act surprised.','It is under the carpet, Nix. It is always under the carpet.'],
+    'corvane nix': ['You left your tools in my machine again, Nix.','That wasn’t a mistake, boss. Wait for it.'],
+    'grusk maerith': ['Majesty! If I win, do I get a bigger shovel?','If you lose, you get a grave. You may dig it yourself.'],
+    'maerith grusk': ['Captain. You are still alive. We should talk about that.','Busy, majesty! Ask me after the fight!'],
+    'linnet virelai': ['You taught me this song. I changed the ending!','Oh, let me hear it, little bird. Loudly.'],
+    'virelai linnet': ['Sing for me, Linnet. And don’t be polite.','I never am. I’m just quiet about it.'],
+    'tove grusk': ['Grusk. You owe me a gate.','It was open when we were done with it!'],
+    'grusk tove': ['Your wall is still there? I’ll fix that.','Bring a ladder this time, Grusk. You’re short.'],
+    'nix linnet': ['I put a bell in one of your flowers. Guess which.','All of them ring now, Nix. They liked it.'],
+    'linnet nix': ['Nix, did you dig holes in my meadow?','Not holes. Opportunities!'],
+    'hesper oru': ['You know something about this sea, old man. Say it.','After the lesson, Hesper. If there is time.'],
+    'oru hesper': ['Hesper. That land of yours has a price.','Land always does. We’ve paid it.'],
+    'nimm oru': ['You’re building something in the cellar. We can hear it from below.','Then you hear better than my pupils. Please, not a word.'],
+    'oru nimm': ['Sing me the verse about the second moon, child.','Win first. Then you get one line of it.'],
+    'sael hesper': ['Your crews follow my lights so nicely, Hesper.','That’s why they are all on one rope, Sael.'],
+    'hesper sael': ['Put that lantern out, Sael. I lost a ship to it.','Only one? I must be getting old.'],
+    'fenna corvane': ['CORVANE! YOURS IS TOO QUIET!','Some of us work at night, Fenna. Near others.'],
+    'corvane fenna': ['You finish things, Fenna. And then they explode. Why?','BECAUSE THEY’RE FINISHED!'],
+    'bram linnet': ['Your flowers are in my wheat again, Linnet.','Your wheat is in my flowers, Bram. It likes the music.'],
+    'linnet bram': ['Put the sword away, Bram! Look, the clover is out.','Clover first, then. But I’m keeping the sword on.'],
+    'pell nix': ['We hired you to open the curtain, Nix. Where is the curtain?','Look up. No, don’t stop walking.'],
+    'nix pell': ['I bet I know which one is you.','We bet against you. All seven of us.'],
+    'morrow maerith': ['Some of your soldiers have told me their secrets, majesty.','Then give them back, sister. The soldiers, too.'],
+    'maerith morrow': ['Your archive holds people of mine, Sister Morrow.','They came to me for peace and quiet.'],
+    'hollin avenor': ['There is ivy on your wall, Avenor. I am only telling you.','I have seen it. It keeps good watch.'],
+    'avenor hollin': ['Your wood has reached my gate, Hollin.','It only wanted to see who carries the light.']},
+  /* the same guildmaster on both sides */
+  same: [['Wait. That is my face.','It suits me better.'],['One of us is the real one.','Yes. Me.'],['I know everything you are going to do.','Good. Then you know how it ends.']]
+};
+if (typeof module !== 'undefined') module.exports = {SAY,GREAT,BRINGABLE,LOWTIDE,HALLS,READY,ODD,CARDS,KEYWORDS,WHEN,DECKS,STARTERS,ROAMERS,DUNGEONS,PICS,GOAL,PAIRGOAL,BOSSES,CAMPS};
 </script>
 <!-- RULES -->
 <script>
@@ -3314,7 +3541,7 @@ function render(){ if(drag?.on){ late=true; return } late=false; if(!S&&V&&taugh
   const f=document.activeElement, fid=f?.id, fu=f?.dataset?.u, fv=f?.tagName==='INPUT'?f.value:null;
   $.innerHTML=(V?table():L?lobby():reading?rules():B?gallery():M?hall():W==='practice'?practice():W==='backstage'?Desk.page():W==='battle'?Arena.page():W?friends():home())+(looking()?leaf():S?sheet():'')+(V?.fight&&!S&&!Show.early?fight():'')+(V?.ask&&V.ask.p===V.me&&!S&&!Show.early?ask():'')+hailing()+gone+(toast?`<div class="toast" role="status">${E(toast)}</div>`:'');
   document.querySelectorAll('[data-k]').forEach(e=>{const k=keep[e.dataset.k]; if(k){e.scrollLeft=k[0];e.scrollTop=k[1]}});
-  if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}); guide(); Leaf(); Talk.sync(); Desk.sync(); Show.sync() }
+  if(fid){const n=document.getElementById(fid); if(n){n.focus({preventScroll:true}); if(fv!=null) n.value=fv}} else if(fu) document.querySelector(`[data-u="${CSS.escape(fu)}"]`)?.focus({preventScroll:true}); guide(); Leaf(); Talk.sync(); Desk.sync(); Show.sync(); Tell.sync() }
 function say(t){ toast=t; clearTimeout(toastT); toastT=setTimeout(()=>{toast='';document.querySelector('.toast')?.remove()},3200); render() }
 
 /* gold trim for pages and menus: corner suns, and a rising sun that carries a sign */
@@ -3603,7 +3830,7 @@ const HALL={
   gilded:()=>wrap(`${writ({id:S.id,look:S.look})}<div class="opts duo2">${btn(g.gild.length?'Choose the next one':'Back to your goals',{x:'go2',h:g.gild.length?'#my-guild/gild':'#my-guild/goals'},'go')}</div>`,'leaf'),
   found:()=>paper(`<h2>${E(first(S.d))} it is?</h2><p style="margin:0;text-align:center">You start with ${E(first(S.d))}’s ${Guild.SIZE} cards, guildhall, ${DECKS[S.d].dungeons.length} dungeons and one free pack.</p>${btn('Found my guild',{x:'found',k:S.d},'go')}${btn('Not yet',{x:'close'})}`),
   dare:()=>{ const k=S.d, b=BOSSES[k]; return `<div class="veil over boss" ${V?'data-close="1"':''}><div class="sheet paper" role="dialog" aria-modal="true" data-k="sheet"><div class="ovp" style="${col({id:k})}">${art({id:k},1)}${corners}${rise(CARDS[k].p.split(' ')[0])}<span class="gl"></span></div>
-    <p class="who">Boss battle</p><h2>${E(first(k))}</h2><p class="f bn">${E(b.n)}</p><div class="score"><div><b>All match long</b><span>${E(b.turn)}</span></div><div><b>Once you have ${RAGE} prestige</b><span>${E(b.rage)}</span></div></div>
+    <p class="who">Boss battle</p><h2>${E(first(k)).replace(/\S+-\S+/,x=>`<span style="white-space:nowrap">${x}</span>`)}</h2><p class="f bn">${E(b.n)}</p><div class="score"><div><b>All match long</b><span>${E(b.turn)}</span></div><div><b>Once you have ${RAGE} prestige</b><span>${E(b.rage)}</span></div></div>
     ${V?btn('Close',{x:'close'}):`<p class="soft">${g.beat[k]?.includes('boss')?'You have won this battle before. ':g.gms.includes(k)?`Win, and you get 1 of each of ${E(first(k))}’s cards. `:`Win, and ${E(first(k))} joins your guild. `}A win pays ${Guild.WIN.boss} cores.</p><div class="opts duo2">${btn('Fight',{x:'duel',k,boss:1},'hot')}${btn('Not yet',{x:'close'})}</div>`}</div></div>` },
   peek:()=>{ const id=S.id, n=CARDS[id]&&g?Guild.has(g,id):0; return wrap(`${DUNGEONS[id]?siteWrit(id):writ({id})+how({id})}${CARDS[id]?`<p class="soft use">${CARDS[id].q}${g?Guild.most(id)>1?`, you own ${n}`:n?', yours':', not yours yet':''}<br>Set: ${setOf(CARDS[id]).n}</p>`:''}${btn('Close',{x:'close'})}`,'leaf') },
   drop:()=>paper(`<h2>Delete this deck?</h2><p style="margin:0;text-align:center">${E(mydeck(S.id)?.n)} is gone for good. You keep all of its cards.</p>${btn('Delete it',{x:'dropdeck',id:S.id,yes:1},'hot')}${btn('Keep it',{x:'close'})}`),
@@ -3988,7 +4215,7 @@ function sheet(){ if(S.k==='sim') return Arena.sheet();
   if(S.k==='deck'&&pays()) return paper(`<h2>Your deck</h2><p style="margin:0;text-align:center">${V.players[V.me].deckN} cards left. You draw 2 at the start of your turn.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='deck') return paper(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='dun'){ if(!V.slots[S.s]) return ''; return wrap(`${siteWrit(V.slots[S.s].id)}${V.slots[S.s].was?`<p style="margin:0;text-align:center">It changes back into ${E(DUNGEONS[V.slots[S.s].was].n)} after the next delve.</p>`:''}${btn('Close',{x:'close'})}`) }
-  if(S.k==='set'){ const p=(t,l)=>`<div class="pace"><b>${t}</b>${l}</div>`; return paper(`<h2>Settings</h2>${p('Animations in matches',Object.entries(Show.PACES).map(([k,l])=>btn(l,{x:'pace',k},k===Show.pace?'go':'',`aria-pressed="${k===Show.pace}"`)).join('')+`<p>${Show.ABOUT[Show.pace]}</p>`)}${p('Sound',btn('On',{x:'mute',v:0},Sound.off?'':'go',`aria-pressed="${!Sound.off}"`)+btn('Off',{x:'mute',v:1},Sound.off?'go':'',`aria-pressed="${Sound.off}"`))}${btn(V?'Back':'Close',{x:V?'more':'close'})}`) }
+  if(S.k==='set'){ const p=(t,l)=>`<div class="pace"><b>${t}</b>${l}</div>`; return paper(`<h2>Settings</h2>${p('Animations in matches',Object.entries(Show.PACES).map(([k,l])=>btn(l,{x:'pace',k},k===Show.pace?'go':'',`aria-pressed="${k===Show.pace}"`)).join('')+`<p>${Show.ABOUT[Show.pace]}</p>`)}${p('Sound',btn('On',{x:'mute',v:0},Sound.off?'':'go',`aria-pressed="${!Sound.off}"`)+btn('Off',{x:'mute',v:1},Sound.off?'go':'',`aria-pressed="${Sound.off}"`))}${p('Guildmasters talk',btn('On',{x:'hush',v:0},Tell.off?'':'go',`aria-pressed="${!Tell.off}"`)+btn('Off',{x:'hush',v:1},Tell.off?'go':'',`aria-pressed="${Tell.off}"`)+'<p>A short scene before a match, and a few words during it and at the end.</p>')}${btn(V?'Back':'Close',{x:V?'more':'close'})}`) }
   if(S.k==='more') return paper(`<h2>${L?.bot?.camp?E(CAMPS[L.bot.camp.k].steps[L.bot.camp.i].n):L?.bot?.week?'This week’s challenge':L?.bot?.lesson?'Tutorial':L?.bot?`Computer, ${E(Bot.LEVELS[L.bot.level].n)}`:`Room ${E(L?.code||'')}`}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('Rules',{x:'rules'})}${btn('Settings',{x:'set'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='rules') return ruleSheet();
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
@@ -4008,6 +4235,7 @@ const won=()=>ours(V.winner)||!!L?.solo;
 function finale(){ const w=V.players[V.teams&&ours(V.winner)?V.me:V.winner], gm=DECKS[w.deck].gm, c={id:gm}, n=V.players.length, yes=won(), order=V.players.map((p,i)=>i).sort((a,b)=>pal(b,V.winner)-pal(a,V.winner)||(b===V.me)-(a===V.me)||V.players[b].prestige-V.players[a].prestige);
   return `<div class="veil over ${yes?'yes':'no'}"><div class="sheet paper" role="dialog" aria-modal="true" aria-label="${yes?'Victory':'Defeat'}" data-k="sheet"><div class="ovp" style="${col(c)}">${art(c,1)}${corners}${rise(CARDS[gm].p.split(' ')[0])}<span class="gl"></span></div>
   <h2>${yes?'Victory!':'Defeat'}</h2><p class="who">${V.teams?E(duo(ours(V.winner)?V.me:V.winner))+(yes?' lead the greatest guilds in the land.':' take the crown this time.'):`${E(L?.solo||!yes?w.name:first(gm))} ${yes?'leads the greatest guild in the land.':'takes the crown this time.'}`}</p>
+  ${Tell.last()}
   <div class="stars">${Array.from({length:Math.max(goal(),w.prestige)},(_,i)=>gleam(i<w.prestige,'pop').replace('<path',`<path style="--i:${i}"`)).join('')}</div>
   <div class="score">${order.map(i=>`<div class="${pal(i,V.winner)?'top':''}"><b>${E(nm(i))}</b><span>${Object.entries((V.players[i].claimed||[]).reduce((a,id)=>({...a,[id]:(a[id]||0)+1}),{})).map(([id,n])=>E(id==='hall'?'Guildhall':DUNGEONS[id]?.n||'')+(n>1?` ×${n}`:'')).join(', ')||'No delve'}</span><b class="f">${V.players[i].prestige}</b></div>`).join('')}</div>
   <p class="soft">${E([`${V.round} rounds`,yes&&wins?`your win number ${wins.all} against the computer${wins.deck>1?`, number ${wins.deck} with ${first(gm)}`:''}`:''].filter(Boolean).join(', '))}</p>
@@ -4097,7 +4325,7 @@ function ask(){ const q=V.ask;
    transform and opacity only, and reads nothing but the two views, so new cards need no code here. What you do yourself is shown, too, only faster;
    a card you dropped somewhere does not fly in, it only lands. */
 const Show=(()=>{
-  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, PACES={normal:'Normal',fast:'Fast',tap:'Wait for my tap',off:'Off'}, ABOUT={normal:'Every step is shown, one after the other.',fast:'Every step is shown, in about half the time.',tap:'After each step of the computer, the match waits until you tap.',off:'Nothing moves, and the computer plays almost without pauses. The button “What they did” still lists every step.'}, TAU=Math.PI*2;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, PACES={normal:'Normal',fast:'Fast',tap:'Wait for my tap',off:'Off'}, ABOUT={normal:'Every step is shown, one after the other.',fast:'Every step is shown, in about half the time.',tap:'After each step of the computer, the match waits until you tap.',off:'Nothing moves, guildmasters only speak at the end, and the computer plays almost without pauses. The button “What they did” still lists every step.'}, TAU=Math.PI*2;
   let box=null, cv, g, S1=1, parts=[], draws=[], drawing=false, last=0; // the layer and what is painted on it
   let queue=[], on=false, early=false, no=0, cut=null, held=null, quiet=new Set(), seenDid=0, dropped=null, redoing=false; // what is going on
   let next=null; // what you asked for while the table was still showing the step before
@@ -4258,8 +4486,52 @@ const Show=(()=>{
     drop(u,x,y){ const w=el(u)?.offsetWidth||70; dropped={u,x,y:y-w*.45,w:w*1.1} },
     get pace(){ return pace }, set pace(k){ pace=PACES[k]?k:'normal'; Net.store.set('pace',pace); if(pace!=='tap') cut?.() }, PACES, ABOUT } })();
 
+/* ---- what guildmasters say (SAY) ----
+   The opening scene before a match, speech bubbles when a guild gains its first prestige, and the last words on the end screen.
+   It lives above #app in layers of its own, the rules and the computers know nothing about it. Silent in lessons and when you play alone. */
+const Tell=(()=>{ let box=null, answers=null, t0=0, bubbles=[], line=[], lineT=0, told=new Set(), heard={}, end=null, off=!!Net.store.get('hush');
+  const quiet=()=>off||!V||taught()||!!L?.solo, gmOf=p=>DECKS[V.players[p].deck].gm, any=l=>l[Math.random()*l.length|0];
+  const one=(k,l)=>{ if(!Array.isArray(l)) return l||''; const x=any(l.length>1?l.filter(x=>x!==heard[k]):l); heard[k]=x; return x };
+  const step=()=>{ const c=L?.bot?.camp; return c&&CAMPS[c.k]?.steps[c.i]||null }, foes=()=>V.players.map((_,p)=>p).filter(p=>!ours(p)), foe=()=>step()?foes()[0]:any(foes());
+  const crew=p=>!!step()&&p!==V.me&&![first(gmOf(p)),nick(V.players[p].deck)].includes(V.players[p].name), own=p=>p===foes()[0]&&step()?.say||{};
+  const words=(p,k)=>own(p)[k]?one(p+k,own(p)[k]):crew(p)?'':one(gmOf(p)+k,SAY[gmOf(p)]?.[k]);
+  const who=p=>({id:CARDS[own(p).face]?own(p).face:gmOf(p), n:crew(p)?V.players[p].name:first(gmOf(p))});
+
+  /* the scene: your rival speaks, you answer. A tap goes on */
+  function open(){ clear(); if(quiet()||Show.pace==='off') return; const p=foe(), s=step(), A=who(p), B=who(V.me), a=gmOf(p), b=gmOf(V.me); let hi=words(p,'hi'), re=own(p).re?one('re',own(p).re):'';
+    if(!hi) return; if(!own(p).hi){ const l=a===b?any(SAY.same):Math.random()<.6&&SAY.pairs[a+' '+b]; if(l) [hi,re]=l } re=re||one(b+'re',SAY[b]?.re);
+    const side=(x,t,k)=>`<div class="tp ${k}" style="${col(x)}">${art(x,1)}<div class="tq paper"><b class="f">${E(x.n)}</b><p>${E(t)}</p></div></div>`;
+    box=document.createElement('div'); box.className='tale'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label',`${A.n} and ${B.n}`);
+    box.innerHTML=`<div class="tt">${s?`<b class="f">${E(s.n)}</b>`:''}<p>${E(s?s.t:SAY[a].at)}</p></div>${side(A,hi,'foe')}${re?side(B,re,'me'):''}<button class="btn go">To your opening hand</button>`;
+    document.body.append(box); $.inert=true; box.querySelector('button').focus({preventScroll:true});
+    answers=setTimeout(reply,1100+hi.length*26); box.onclick=e=>{ if(e.target.closest('button')||box.classList.contains('re')) shut(); else reply() }; }
+  document.addEventListener('keydown',e=>{ if(!box||!['Escape','Enter',' '].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); if(e.key==='Escape'||box.classList.contains('re')) shut(); else reply() },true);
+  function reply(){ clearTimeout(answers); box?.classList.add('re') }
+  function shut(){ clearTimeout(answers); if(!box) return; box.remove(); box=null; $.inert=false }
+
+  /* bubbles: they wait until nothing else is in front, and never stand in the way: taps go through them, and a tap makes them leave */
+  const clearTable=()=>!box&&!S&&!hail&&!drag&&!V.fight&&!(V.ask&&V.ask.p===V.me)&&V.winner==null;
+  function next(){ clearTimeout(lineT); line=line.filter(x=>Date.now()-x.at<2e4); if(!line.length||!V) return; if(!clearTable()) return void(lineT=setTimeout(next,350)); const x=line.shift(); pop(x); if(line.length) lineT=setTimeout(next,1500) }
+  function pop({p,t}){ const x=who(p), me=p===V.me, h=document.querySelector(`.board .guild[data-p="${p}"] .gh`)?.getBoundingClientRect(), f=document.querySelector('.foot')?.getBoundingClientRect(), e=document.createElement('div');
+    if(!h) return; e.className='said paper '+(me?'me':''); e.setAttribute('role','status'); e.style.cssText=col(x); e.innerHTML=`<span class="sp1">${art(x)}</span><p><b>${E(x.n)}</b>${E(t)}</p>`; document.body.append(e);
+    const w=e.offsetWidth, z=e.offsetHeight, low=(f?.top??innerHeight)-z-8; e.style.left=Math.max(8,Math.min(innerWidth-w-8,h.left))+'px'; e.style.top=Math.max(54,Math.min(low,me?h.top-z-8:h.bottom+6))+'px';
+    const b={e,at:Date.now()}; b.t=setTimeout(()=>gone1(b),2800+t.length*48); bubbles.push(b) }
+  const gone1=b=>{ clearTimeout(b.t); bubbles=bubbles.filter(x=>x!==b); b.e.classList.add('bye'); setTimeout(()=>b.e.remove(),250) };
+  document.addEventListener('pointerdown',()=>{ for(const b of [...bubbles]) if(Date.now()-b.at>1500) gone1(b) },true);
+
+  function clear(){ shut(); clearTimeout(lineT); line=[]; told=new Set(); end=null; bubbles.forEach(b=>{ clearTimeout(b.t); b.e.remove() }); bubbles=[] }
+  return { clear, sync(){ if(!V&&(box||line.length||bubbles.length)) clear() }, get off(){ return off }, set off(x){ off=!!x; Net.store.set('hush',off); if(off) clear() },
+    /* every new state of the match */
+    hear(old,v){ const asks=x=>x?.ask?.k==='opening'&&x.ask.p===x.me; if(asks(v)){ if(!old||old.ask?.k!=='opening') open(); return }
+      if(!old||v.winner!=null||quiet()||Show.pace==='off') return;
+      v.players.forEach((x,p)=>{ if(told.has(p)||old.players[p]?.prestige!==0||!(x.prestige>0)) return; told.add(p); const add=(p,k)=>{ const t=words(p,k); if(t) line.push({p,t,at:Date.now()}) };
+        if(p===v.me){ add(p,'lead'); add(foe(),'hurt') } else if(!ours(p)) add(p,'lead') }); if(line.length){ clearTimeout(lineT); lineT=setTimeout(next,250) } },
+    /* the last words of your rival. They stay the same while the end screen is open */
+    last(){ if(quiet()||V.winner==null) return ''; if(!end){ const yes=won(), p=yes?foe():V.winner; end={p,yes,t:ours(p)?'':words(p,yes?'lose':'win')} } if(!end.t) return ''; const x=who(end.p);
+      return `<div class="lastw" style="${col(x)}">${end.yes||x.id!==gmOf(end.p)?`<span class="sp1">${art(x)}</span>`:''}<p><b>${E(x.n)}</b>${E(end.t)}</p></div>` } } })();
+
 /* ---- input ---- */
-const anew=()=>{ V=S=null; noteSeen=bigSeen=lootSeen=0; hail=''; Show.clear(); wins=null; document.querySelector('.conf')?.remove(); fresh.clear() }; // a new game counts its messages from the start again
+const anew=()=>{ V=S=null; noteSeen=bigSeen=lootSeen=0; hail=''; Show.clear(); Tell.clear(); wins=null; document.querySelector('.conf')?.remove(); fresh.clear() }; // a new game counts its messages from the start again
 const bearers=()=>Object.values(V.cards).filter(x=>inPlay(x)&&ours(x.own));
 let fin={k:''}; // Grand Finale: what you chose so far
 let op=[]; // the opening hand: the cards you want to put back
@@ -4293,7 +4565,7 @@ function local(a){ const c=V?.cards[a.u]; fail='';
     loot(){ S={k:'pick',loot:1,end:a.end,title:a.end?'You still have loot':'Your loot: who returns to your hand?',o:zone('grave',V.me).filter(cre).map(x=>({c:x.u,l:`Return ${D(x).n}`,a:{a:'to',u:x.u,z:'hand'}}))};render() },
     end(){ spoils()?local({x:'loot',end:1}):send({a:'end'}) },
     packing(){ S={k:'pick',title:V.players[V.me].packs?'Plant which card as a seed?':'Pack which card as a supply?',o:zone('hand',V.me).map(x=>({c:x.u,l:`Pack ${D(x).n}`,a:{a:'pack',u:x.u}}))};render() }, look(){S=null;Net.look(a.p)}, note(){noteSeen=a.i;render()},
-    grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, did(){S={k:'did'};render()}, redo(){Show.redo(a.i)}, set(){S={k:'set'};render()}, pace(){Show.pace=a.k;S=was;render()}, mute(){Sound.off=!!a.v;Net.store.set('mute',Sound.off);Sound.play('land');S=was;render()}, help(){local({x:'rules'})}, rules(){ if(V||L) S={k:'rules'},render(); else{ const n=document.getElementById('name'); if(n) me.name=n.value; visit('#rules'); scrollTo(0,0) } if(a.k) toSection(a.k) },
+    grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, did(){S={k:'did'};render()}, redo(){Show.redo(a.i)}, set(){S={k:'set'};render()}, pace(){Show.pace=a.k;S=was;render()}, mute(){Sound.off=!!a.v;Net.store.set('mute',Sound.off);Sound.play('land');S=was;render()}, hush(){Tell.off=a.v;S=was;render()}, help(){local({x:'rules'})}, rules(){ if(V||L) S={k:'rules'},render(); else{ const n=document.getElementById('name'); if(n) me.name=n.value; visit('#rules'); scrollTo(0,0) } if(a.k) toSection(a.k) },
     section(){ if(V||L) S={k:'rules'}; else history.replaceState(history.state,'','#rules/'+a.k); toSection(a.k) },
     way(){ const n=c.id==='burn'?0:D(c).eat||0, got=a.eat||[]; if(got.length<n) return choose(`Use up which supply? ${got.length+1} of ${n}`,zone('sup',V.me).filter(x=>!got.includes(x.u)).map(x=>({l:`${D(x).n}${x.ex?' (tapped)':''}`,c:x.u,s:x.ex?'Tapped':'Ready',a:{...a,eat:[...got,x.u]}})),'You have too few supplies.');
       const whose=x=>({l:`${D(x).n} · ${x.own===V.me?'yours':nm(x.own)}`,c:x.u,s:x.own===V.me?'Yours':nm(x.own)});
@@ -4530,7 +4802,7 @@ Net.init({ held:()=>taught()&&(!lesson()||!!lesson().next), haste:()=>!!L?.bot&&
     else if(news&&old){ cheer(v.big,3600); if(ours(v.big.p)) confetti(false) }
     else if(old&&!L?.solo&&v.turn===v.me&&old.turn!==v.me&&v.turnNo>old.turnNo) { cheer({t:'Your turn',sm:1},1300); Sound.play('turn') }
     if(spoils()&&mine()&&v.players[v.me].note.i>lootSeen&&!v.stack.length){ lootSeen=v.players[v.me].note.i; setTimeout(()=>{ if(V&&!S&&!drag&&spoils()&&mine()&&!V.ask&&!V.fight&&!V.stack.length&&V.winner==null) local({x:'loot'}) },news&&old?3000:300) }
-    follow(); render(); if(!S&&!drag&&waiting()&&v.stack.at(-1).i!==old?.stack.at(-1)?.i) document.querySelector('#t .xh')?.closest('.c').scrollIntoView({block:'center'}) }) },
+    Tell.hear(old,v); follow(); render(); if(!S&&!drag&&waiting()&&v.stack.at(-1).i!==old?.stack.at(-1)?.i) document.querySelector('#t .xh')?.closest('.c').scrollIntoView({block:'center'}) }) },
   chat:(l,all)=>Talk.take(l,all), status(t){status=t;render()}, err(m){say(m)}, fail(m){fail=m;status='';L=V=null;render()} });
 route(); }
 </script>
