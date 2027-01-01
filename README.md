@@ -11,7 +11,9 @@ Players in a room can write to each other with the chat button, in the lobby and
 
 **Practice** lets you pick any guildmaster and gives you one, two or three opponents on Easy, Medium or Hard. With several, everyone plays for themselves. **Two against two** gives you a partner instead. The computer runs in your browser, follows fixed rules of thumb and only knows what a player in its seat could see. **Play both sides**, on the same page, lets you play both sides.
 
-Every step in a match is shown: cards come to the middle, point at their targets, land, fight and tear. **What they did** above your hand lists what your rivals did since your last turn, and a tap shows a step again. In the **Settings** (start page, or **More** in a match) you choose how the animations run (Normal, Fast, Wait for my tap or Off) and turn the sound off.
+Every step in a match is shown: cards come to the middle, point at their targets, land, fight and tear. **What they did** above your hand lists what your rivals did since your last turn, and a tap shows a step again. In the **Settings** (start page, or **More** in a match) you choose how the animations run (Normal, Fast, Wait for my tap or Off) turn the sound off and decide if the guildmasters talk.
+
+Guildmasters talk: a short scene opens a match, they say something when a guild gains its first prestige, and your rival has the last word at the end. All lines stand in `SAY` in `index.html`, those of a campaign step in `say` of that step in `CAMPS`.
 
 The start page only says where to go (`home()`). Practice has the address `#practice`, playing with friends `#friends`; both use `setup()` and `picker()` in `index.html`, which list new decks by themselves.
 
