@@ -47,6 +47,14 @@ All three are on the **Goals** page of your guild (`#my-guild/goals`). A new que
 
 Quests are in `QUESTS` and achievements in `AIMS`, both in `Guild`; `count()` adds up a finished match, from what `tally()` in the Engine noted. The strange rules have their texts in `ODD`, what they do is wherever the Engine asks for `st.odd`. Keep all of them independent of the prestige goal, the number of dungeons and the deck size.
 
+## Installing it, and its version
+
+The site can be installed as an app. **Install the game** stands on the start page and in the **Settings**, and from the second visit on the game asks once. Browsers that have no install button get the steps for doing it by hand. An installed game saves all pictures, so playing against the computer works without internet.
+
+**The version goes up by itself with every push to `main`.** It is 1 followed by the number of commits, `.github/build.py` writes it into the page when the site is published, and it shows at the bottom of the start page and in the Settings. Never write a version by hand; `VERSION='dev'` in `index.html` has to stay as it is. The Settings also check for a new version, and the start page says when there is one.
+
+`.github/build.py` decides which files belong to the site (`SITE`), so a new file or folder has to be added there. `python3 .github/build.py <new folder>` builds the site like it is published. What the app does is in `App` in `index.html`, what works without internet is in `sw.js`, name and icons are in `manifest.webmanifest` and `icons/`.
+
 ## Working on it
 
 Every large card shows the symbol of its set after its type. Sets are in `SETS`; a card without `set` belongs to the first one, The Gates Stand Open. The second one, Lowtide, is being built card by card: its cards stand in a list of their own below `CARDS` (`set:'lowtide'`), and its tide is `tide()` in `Engine`.

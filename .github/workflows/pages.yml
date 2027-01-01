@@ -21,9 +21,12 @@ jobs:
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # all commits, because the version counts them
+          filter: blob:none
       - uses: actions/configure-pages@v6
       - name: Collect the site files
-        run: mkdir _site && cp -r index.html art _site/
+        run: python3 .github/build.py _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

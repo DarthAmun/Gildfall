@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Guildfall</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17111f">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&family=Grenze+Gotisch:wght@600&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
 <style>
 :root{--bg:#1d1629;--deep:#17111f;--lift:#291f37;--line:#a8741d;--ink:#f8efdc;--soft:#cfbf9f;--can:#5fdca4;--hot:#ff7d5e;--cink:#2a1b12;--gold:#e7c46a;
  --foil:linear-gradient(100deg,#f8e3a1,#dba94a 42%,#f3d27c 68%,#c9963a);--paper:#ecdcb8 url(art/parchment.webp) 50%/cover;--hair:#d9b05a59;
@@ -179,7 +179,7 @@ details summary{min-height:40px;padding:8px 0;cursor:pointer;color:var(--soft);f
 .wax{position:absolute;border-radius:47% 53% 51% 49%/52% 48% 53% 47%;background:var(--c);box-shadow:inset 0 0 0 2px #0003,inset 0 0 0 6px #0000001f,inset 3px 4px 3px #fff4,1px 3px 4px #000a;display:grid;place-items:center;color:#fff3d8}.wax svg{width:62%}
 .cap1{position:absolute;left:0;right:0;display:grid;justify-items:center;padding:0 8px}.cap1 span{background:var(--paper);color:var(--cink);border:1.5px solid #a8741d;border-radius:10px;box-shadow:0 5px 16px #000b;padding:6px 14px;font-weight:700;font-size:16px;line-height:1.2;text-align:center;text-wrap:balance;max-width:min(520px,100%)}.cap1 b{color:#8a1f10}.cap1 i{display:block;font-style:normal;font-size:14px;color:#5a4426}
 .num1{position:absolute;left:0;top:0;font-size:38px;font-weight:800;line-height:1;color:#fff3d8;-webkit-text-stroke:5px #1a0d08;paint-order:stroke fill;white-space:nowrap}.num1.well{color:#9be8b8}.num1.gold{color:#ffd76a;font-size:30px}
-.didl{display:grid;gap:7px}.didl .btn{display:flex;gap:12px;align-items:center;text-align:left;font-weight:500;line-height:1.25;padding:7px 10px}.didl .btn>span:last-child{flex:1}.bk1{display:grid;place-items:center;font-size:20px;color:#e7c46a;background:#4a120e;box-shadow:0 0 0 1px #5a3a0c,0 0 0 2px #dba94a}.pace{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pace p{grid-column:1/-1;margin:0;text-align:center}.pace b{grid-column:1/-1;text-align:center}.pace .btn{padding:6px;line-height:1.15}
+.didl{display:grid;gap:7px}.didl .btn{display:flex;gap:12px;align-items:center;text-align:left;font-weight:500;line-height:1.25;padding:7px 10px}.didl .btn>span:last-child{flex:1}.bk1{display:grid;place-items:center;font-size:20px;color:#e7c46a;background:#4a120e;box-shadow:0 0 0 1px #5a3a0c,0 0 0 2px #dba94a}.pace{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pace .wide2{grid-column:1/-1}.pace p{grid-column:1/-1;margin:0;text-align:center}.pace b{grid-column:1/-1;text-align:center}.pace .btn{padding:6px;line-height:1.15}
 .hail{position:fixed;inset:34% 0 auto;text-align:center;z-index:8;background:var(--paper);color:var(--cink);border:solid #dba94a;border-width:5px 0;box-shadow:0 0 0 1px #5a3a0c,0 10px 40px #000a;font-size:18px;font-weight:700;padding:18px;pointer-events:none;animation:hail 2.6s both}.hail .f{font-size:46px;line-height:1;color:#5a1a0e}.hail{--pd:#5a1a0e}.hail .rise{bottom:100%}
 @keyframes hail{0%{transform:scaleY(0)}10%,85%{transform:none;opacity:1}100%{opacity:0}}
 .hits{display:grid;gap:8px}.hit{display:flex;gap:10px;align-items:center;background:#fff8e480;border:1px solid #a8741d80;border-radius:10px;padding:8px 10px;text-align:left;width:100%}button.hit{border:1.5px solid #a8741d}.hit b{flex:1}.hit .kill{color:#a3200c;font-weight:800}
@@ -374,7 +374,7 @@ body:has(.testing){padding-top:22px}.testing{position:fixed;z-index:7;left:50%;t
 @media(min-width:860px){.rbp{grid-template-columns:200px minmax(0,1fr);gap:18px 36px;padding:0 32px 64px}.rbp .rtop{grid-column:1/-1;margin:0 -32px;padding:12px 32px}.rbp .toc{display:none}.rbp .tocs{position:sticky;top:84px;align-self:start;display:grid;gap:2px}.rbp section{scroll-margin-top:84px}.rbp .defs{grid-template-columns:1fr 1fr}}.tocs{display:none}
 .tocs .btn{border:0!important;background:none!important;text-align:left;min-height:36px;padding:4px 10px}.tocs .btn:hover{background:#fff8e480!important}
 @media print{.rtop .btn,.toc,.tocs{display:none!important}}
-.home{gap:16px}.home .gate{height:clamp(150px,24dvh,300px)}.home h1{margin-top:0}.doors{display:grid;gap:14px}
+.ask1{margin:0;text-align:center}.ver{margin:0;text-align:center;font-size:14px;color:var(--soft)}.home{gap:16px}.home .gate{height:clamp(150px,24dvh,300px)}.home h1{margin-top:0}.doors{display:grid;gap:14px}
 .door{position:relative;overflow:hidden;display:grid;align-items:end;min-height:124px;padding:0;border:0;border-radius:14px;text-align:left;background:var(--deep);color:#f8efdc;box-shadow:0 0 0 1px #5a3a0c,0 0 0 3px #dba94a,0 0 0 4px #5a3a0c,0 4px 12px #0006}.door.first{box-shadow:0 0 0 1px #5a3a0c,0 0 0 5px #dba94a,0 0 0 6px #5a3a0c,0 4px 14px #0008}
 .door .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dx{position:relative;display:grid;gap:3px;padding:44px 16px 12px;font-size:16px;line-height:1.25;font-weight:500;background:linear-gradient(#0000,#120c1bd9 42%,#120c1bf2)}.dx b.f{font-size:32px;line-height:.95;color:#f3d27c}.dx b.f::first-letter{font-size:1.3em;color:#ff9a7d}.dx .core{vertical-align:-4px}
 @media(hover:hover){.door:hover{filter:brightness(1.1)}.gmt:hover .ar{filter:brightness(1.12)}}
@@ -3038,7 +3038,7 @@ const Net = (() => {
   const PRE='guildfall-v1-', q=new URLSearchParams(location.search);
   const opt=q.get('broker')?{host:q.get('broker').split(':')[0],port:+q.get('broker').split(':')[1],path:'/'}:{};
   /* test mode (see Desk): everything is saved in places of its own, so the real guild and the real matches are never touched */
-  const test=(()=>{try{return localStorage.getItem('gf-test')==='1'}catch{return false}})(), at=k=>'gf-'+(test&&!['learned','mute','art'].includes(k)?'test-':'')+k;
+  const test=(()=>{try{return localStorage.getItem('gf-test')==='1'}catch{return false}})(), at=k=>'gf-'+(test&&!['learned','mute','art','app'].includes(k)?'test-':'')+k;
   const store={get(k){try{return JSON.parse(localStorage.getItem(at(k)))}catch{return null}},set(k,v){try{localStorage.setItem(at(k),JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(at(k))}catch{}}};
   const code=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
   const tok=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
@@ -3558,12 +3558,12 @@ function going(...ks){ const b=recent('bot'), h=recent('host'), l=Net.store.get(
     host:h&&btn(`Continue room ${h.code}`,{x:'cont'},'go'), last:l&&btn(`Rejoin room ${l.code}`,{x:'rejoin'},'go')}, on=ks.map(k=>o[k]).filter(Boolean);
   return on.length?`<div class="row mid">${on.join('')}</div>`:'' }
 function home(){ const knows=learned()||g, n=Object.keys(DECKS).length;
-  return `<main class="start home paper">${gate('peaks')}<h1>Guildfall</h1><p class="sub">A card game for 2 to 4 players</p>${notes()}${going('bot','host','last')}
+  return `<main class="start home paper">${gate('peaks')}<h1>Guildfall</h1><p class="sub">A card game for 2 to 4 players</p>${App.news()}${notes()}${going('bot','host','last')}
   <div class="doors">${knows?'':door(Lesson.GM,'New here?','Play the tutorial. Tove explains every step of a short match.',{x:'learn'},'first')}
   ${g?door('oath','Your guild',`${cores(g.cores)} monster cores, ${Guild.sum(g.cards)} cards, ${g.decks.length} deck${g.decks.length===1?'':'s'}${g.free.length?`. <b>${g.free.length} free pack${g.free.length>1?'s':''} to open!</b>`:''}${g.gild.length?' <b>A special card to choose!</b>':Guild.reached(g).length?' <b>A reward to collect!</b>':''}`,{x:'enter'},'wide first'):door('oath','Found your guild','Choose a starter deck, win cores, open packs and build your own decks.',{x:'enter'},knows?'wide first':'')}
   ${door('yard','Practice',`Play any of the ${n} guildmasters against the computer.`,{x:'go2',h:'#practice'})}
   ${door('kitchen','Play with friends','Open a room, or join one with its code.',{x:'go2',h:'#friends'})}</div>
-  <div class="row mid">${btn('Rules',{x:'rules'})}${btn('Card gallery',{x:'gallery'})}${btn('Tutorial',{x:'lessons'})}${btn('Settings',{x:'set'})}</div></main>` }
+  <div class="row mid">${btn('Rules',{x:'rules'})}${btn('Card gallery',{x:'gallery'})}${btn('Tutorial',{x:'lessons'})}${btn('Settings',{x:'set'})}${App.offers()?btn('Install the game',{x:'install'}):''}</div><p class="ver">${App.version}</p></main>` }
 
 /* choosing a guildmaster, for practice and for rooms: all of them small, the chosen one large beside or below them */
 const HOUSES=()=>{ const l=[['Simple to learn',STARTERS],['The great four',GREAT],['Three principles',ROAMERS.filter(k=>Guild.code(k).length>2)]], tide=l.push(['From Lowtide',Object.keys(DECKS).filter(k=>CARDS[k].set==='lowtide')]), more=Object.keys(DECKS).filter(k=>!l.some(x=>x[1].includes(k))); return more.length?[...l,['More',more]]:l };
@@ -4215,7 +4215,8 @@ function sheet(){ if(S.k==='sim') return Arena.sheet();
   if(S.k==='deck'&&pays()) return paper(`<h2>Your deck</h2><p style="margin:0;text-align:center">${V.players[V.me].deckN} cards left. You draw 2 at the start of your turn.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='deck') return paper(`<h2>Your deck</h2><div class="opts">${btn('Draw a card',{a:'draw'})}${btn('Top card to supplies',{a:'top'})}${btn('Shuffle',{a:'shuffle'})}${btn('+1 prestige',{a:'prestige',n:1})}${btn('−1 prestige',{a:'prestige',n:-1})}</div><p class="soft">You draw your 2 cards at the start of your turn automatically. These are for card effects and corrections.</p>${btn('Close',{x:'close'})}`);
   if(S.k==='dun'){ if(!V.slots[S.s]) return ''; return wrap(`${siteWrit(V.slots[S.s].id)}${V.slots[S.s].was?`<p style="margin:0;text-align:center">It changes back into ${E(DUNGEONS[V.slots[S.s].was].n)} after the next delve.</p>`:''}${btn('Close',{x:'close'})}`) }
-  if(S.k==='set'){ const p=(t,l)=>`<div class="pace"><b>${t}</b>${l}</div>`; return paper(`<h2>Settings</h2>${p('Animations in matches',Object.entries(Show.PACES).map(([k,l])=>btn(l,{x:'pace',k},k===Show.pace?'go':'',`aria-pressed="${k===Show.pace}"`)).join('')+`<p>${Show.ABOUT[Show.pace]}</p>`)}${p('Sound',btn('On',{x:'mute',v:0},Sound.off?'':'go',`aria-pressed="${!Sound.off}"`)+btn('Off',{x:'mute',v:1},Sound.off?'go':'',`aria-pressed="${Sound.off}"`))}${p('Guildmasters talk',btn('On',{x:'hush',v:0},Tell.off?'':'go',`aria-pressed="${!Tell.off}"`)+btn('Off',{x:'hush',v:1},Tell.off?'go':'',`aria-pressed="${Tell.off}"`)+'<p>A short scene before a match, and a few words during it and at the end.</p>')}${btn(V?'Back':'Close',{x:V?'more':'close'})}`) }
+  if(S.k==='set'){ const p=(t,l)=>`<div class="pace"><b>${t}</b>${l}</div>`; return paper(`<h2>Settings</h2>${p('Animations in matches',Object.entries(Show.PACES).map(([k,l])=>btn(l,{x:'pace',k},k===Show.pace?'go':'',`aria-pressed="${k===Show.pace}"`)).join('')+`<p>${Show.ABOUT[Show.pace]}</p>`)}${p('Sound',btn('On',{x:'mute',v:0},Sound.off?'':'go',`aria-pressed="${!Sound.off}"`)+btn('Off',{x:'mute',v:1},Sound.off?'go':'',`aria-pressed="${Sound.off}"`))}${p('Guildmasters talk',btn('On',{x:'hush',v:0},Tell.off?'':'go',`aria-pressed="${!Tell.off}"`)+btn('Off',{x:'hush',v:1},Tell.off?'go':'',`aria-pressed="${Tell.off}"`)+'<p>A short scene before a match, and a few words during it and at the end.</p>')}${App.settings(p)}${btn(V?'Back':'Close',{x:V?'more':'close'})}`) }
+  if(S.k==='install') return App.sheet();
   if(S.k==='more') return paper(`<h2>${L?.bot?.camp?E(CAMPS[L.bot.camp.k].steps[L.bot.camp.i].n):L?.bot?.week?'This week’s challenge':L?.bot?.lesson?'Tutorial':L?.bot?`Computer, ${E(Bot.LEVELS[L.bot.level].n)}`:`Room ${E(L?.code||'')}`}</h2><div class="opts">${btn('What happened',{x:'log'})}${btn('Rules',{x:'rules'})}${btn('Settings',{x:'set'})}${btn('Leave the table',{x:'leave'})}</div>${btn('Close',{x:'close'})}`);
   if(S.k==='rules') return ruleSheet();
   const c=V.cards[S.u]; if(!c) return ''; const [o,t]=options(c);
@@ -4565,7 +4566,7 @@ function local(a){ const c=V?.cards[a.u]; fail='';
     loot(){ S={k:'pick',loot:1,end:a.end,title:a.end?'You still have loot':'Your loot: who returns to your hand?',o:zone('grave',V.me).filter(cre).map(x=>({c:x.u,l:`Return ${D(x).n}`,a:{a:'to',u:x.u,z:'hand'}}))};render() },
     end(){ spoils()?local({x:'loot',end:1}):send({a:'end'}) },
     packing(){ S={k:'pick',title:V.players[V.me].packs?'Plant which card as a seed?':'Pack which card as a supply?',o:zone('hand',V.me).map(x=>({c:x.u,l:`Pack ${D(x).n}`,a:{a:'pack',u:x.u}}))};render() }, look(){S=null;Net.look(a.p)}, note(){noteSeen=a.i;render()},
-    grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, did(){S={k:'did'};render()}, redo(){Show.redo(a.i)}, set(){S={k:'set'};render()}, pace(){Show.pace=a.k;S=was;render()}, mute(){Sound.off=!!a.v;Net.store.set('mute',Sound.off);Sound.play('land');S=was;render()}, hush(){Tell.off=a.v;S=was;render()}, help(){local({x:'rules'})}, rules(){ if(V||L) S={k:'rules'},render(); else{ const n=document.getElementById('name'); if(n) me.name=n.value; visit('#rules'); scrollTo(0,0) } if(a.k) toSection(a.k) },
+    grave(){S={k:'grave',p:a.p};render()}, deck(){S={k:'deck'};render()}, dun(){S={k:'dun',s:a.s};render()}, more(){S={k:'more'};render()}, log(){S={k:'log'};render()}, did(){S={k:'did'};render()}, redo(){Show.redo(a.i)}, set(){S={k:'set'};render()}, pace(){Show.pace=a.k;S=was;render()}, mute(){Sound.off=!!a.v;Net.store.set('mute',Sound.off);Sound.play('land');S=was;render()}, hush(){Tell.off=a.v;S=was;render()}, install(){App.install()}, notnow(){App.notNow()}, check(){S=was;App.check(true)}, update(){S=was;App.update()}, offline(){S=was;App.fill(true)}, help(){local({x:'rules'})}, rules(){ if(V||L) S={k:'rules'},render(); else{ const n=document.getElementById('name'); if(n) me.name=n.value; visit('#rules'); scrollTo(0,0) } if(a.k) toSection(a.k) },
     section(){ if(V||L) S={k:'rules'}; else history.replaceState(history.state,'','#rules/'+a.k); toSection(a.k) },
     way(){ const n=c.id==='burn'?0:D(c).eat||0, got=a.eat||[]; if(got.length<n) return choose(`Use up which supply? ${got.length+1} of ${n}`,zone('sup',V.me).filter(x=>!got.includes(x.u)).map(x=>({l:`${D(x).n}${x.ex?' (tapped)':''}`,c:x.u,s:x.ex?'Tapped':'Ready',a:{...a,eat:[...got,x.u]}})),'You have too few supplies.');
       const whose=x=>({l:`${D(x).n} · ${x.own===V.me?'yours':nm(x.own)}`,c:x.u,s:x.own===V.me?'Yours':nm(x.own)});
@@ -4793,6 +4794,51 @@ const Desk=(()=>{ let box=null, who=0, find='', to='hand', look=false;
   document.addEventListener('click',e=>{ if(e.target.closest('[data-desk]')) show() });
   return { page, turn, wipe, button:()=>Net.bench()?`<button class="btn sm ${Net.bench().hold?'hot':''}" data-desk="1">${Net.bench().hold?'Paused':'Test'}</button>`:'',
     sync(){ if(box) V&&Net.bench()?fill():shut(); let p=document.querySelector('.testing'); if(!Net.test||V){ p?.remove(); return } if(!p){ p=document.createElement('a'); p.className='testing'; p.href='#backstage'; p.textContent='Test mode'; document.body.append(p) } } } })();
+/* The game as an app: installing it, playing without internet (sw.js) and new versions.
+   .github/build.py writes the version in when the site is published. It counts the commits, so never change it by hand.
+   In a working copy it stays 'dev', and then nothing here talks to the internet or keeps files. */
+const VERSION='dev', BUILT='';
+const App=(()=>{
+  const live=VERSION!=='dev', ua=navigator.userAgent, NOTE=()=>Net.store.get('app')||{}, note=x=>Net.store.set('app',{...NOTE(),...x});
+  const inApp=()=>navigator.standalone===true||['standalone','minimal-ui','fullscreen','window-controls-overlay'].some(m=>matchMedia(`(display-mode:${m})`).matches);
+  const apple=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1, fox=/Firefox\/(\d+)/.exec(ua), mac=!apple&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrom/.test(ua);
+  let offer=null, next='', busy='', said='', left=null, last=0;
+  const draw=()=>{ if(!V||S?.k==='set') render() }, sure=()=>inApp()||!!NOTE().in;
+  const newer=v=>{ const [a,b]=String(v).split('.').map(Number), [c,d]=VERSION.split('.').map(Number); return a>c||a===c&&b>d };
+  /* how to do it by hand, in browsers that have no button for it. null: this browser can't */
+  const steps=()=>apple?'Tap the Share button of your browser, then <b>Add to Home Screen</b>.'
+    :fox?(/Android/.test(ua)?'Open the menu of Firefox and tap <b>Install</b> or <b>Add to Home screen</b>.':/Windows/.test(ua)&&+fox[1]>=143?'Click the web apps button at the right end of the address bar. Firefox then puts the game on your taskbar.':null)
+    :mac?'Open the <b>File</b> menu of Safari and choose <b>Add to Dock</b>.'
+    :/Chrom/.test(ua)?'Open the menu of your browser and look for <b>Install</b> or <b>Add to Home screen</b>. If the game is installed already, you find it among your apps.':null;
+  const offers=()=>live&&!sure();
+  async function install(){ if(!offer){ S={k:'install'}; return render() }
+    const o=offer; offer=null; S=null; render(); o.prompt(); const r=await o.userChoice.catch(()=>null); if(r?.outcome!=='accepted') note({no:Date.now()}) }
+  function notNow(){ note({no:Date.now()}); S=null; render() }
+  const sheet=()=>{ const way=steps(), can=offer||way; return paper(`<h2>Install the game?</h2><p class="ask1">${can?'Guildfall gets its own icon and its own window. You can play against the computer without internet, and new versions come by themselves.':'This browser can’t install games. Open this page in Chrome or Edge to install it there, or keep playing here. Nothing is missing.'}</p>${!offer&&way?`<p class="ask1">${way}</p>`:''}${g&&!offer&&(apple||mac||!can)?'<p class="ask1">Your guild stays in this browser. To take it along, choose Back up your guild on its Cards page, and bring it back in the new place.</p>':''}<div class="row mid">${offer?btn('Install',{x:'install'},'go'):''}${btn(can?'Not now':'Close',{x:'notnow'},offer?'':'go')}</div>`) };
+  /* ask once by ourselves: on the start page, from the second visit on or once someone has played, and not again for a month after a no */
+  function ask(){ const n=NOTE(); if(!offers()||Net.test||S||V||L||M||B||W||reading||!(offer||apple||fox&&steps())||!(g||learned()||n.visits>1)||n.no>Date.now()-864e5*30) return; S={k:'install'}; render() }
+  const soon=()=>setTimeout(ask,1200);
+  async function check(loud){ if(!live) return; if(loud){ busy='check'; said=''; draw() } last=Date.now(); const had=next;
+    try{ const r=await fetch('version.json?t='+last,{cache:'no-store'}); if(!r.ok) throw 0; const v=(await r.json()).v; next=newer(v)?v:''; if(loud&&!next) said='You have the newest version.' }catch{ if(loud) said='The check needs internet. Try again later.' }
+    if(loud){ busy=''; draw() } else if(next!==had) draw() }
+  /* the page comes from the internet whenever it can, so loading it again is the whole update */
+  async function update(){ busy='update'; said=''; draw();
+    try{ const r=await fetch('./',{cache:'reload'}); if(r.ok&&(await r.text()).includes(`VERSION='${next}'`)) return location.reload(); said='The new version is still on its way. Try again in a few minutes.' }catch{ said='The update needs internet. Try again later.' }
+    busy=''; draw() }
+  /* loads every picture that is still missing, so that all of them are there without internet */
+  async function fill(){ if(!live||left>0||!navigator.serviceWorker) return; note({all:1}); navigator.storage?.persist?.().catch(()=>{});
+    const reg=await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller) await new Promise(ok=>navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true}));
+    const list=await new Promise(ok=>{ const c=new MessageChannel(); c.port1.onmessage=e=>ok(e.data); reg.active.postMessage('missing',[c.port2]) });
+    left=list.length; let bad=0; draw(); await Promise.all([1,2,3,4].map(async()=>{ while(list.length){ const r=await fetch(list.pop()).catch(()=>null); if(r?.ok) await r.blob().catch(()=>bad++); else bad++; left--; if(left%10===0) draw() } })); left=bad?-1:0; draw() }
+  const offline=()=>left>0?`Saving the pictures, ${left} to go.`:left===0?'All pictures are saved. Practice, campaigns and your guild work without internet.':left<0?'Some pictures could not be saved. They load when you need them.':'';
+  const settings=p=>p('This game',!live?'<p>Working copy, without a version.</p>':`<p>${App.version}</p>${next&&V?`<p>Version ${next} is ready. You can update after this match.</p>`:next?btn(busy==='update'?'Updating…':`Update to ${next}`,{x:'update'},'go wide2',busy?'disabled':''):btn(busy==='check'?'Checking…':'Check for a new version',{x:'check'},'wide2',busy?'disabled':'')}${said?`<p role="status">${said}</p>`:''}${offers()&&!V?btn('Install the game',{x:'install'},'wide2'):''}${offline()?`<p>${offline()}</p>`:navigator.serviceWorker&&!V?btn('Save all pictures for offline play',{x:'offline'},'wide2'):''}`);
+  const news=()=>next?`<div class="row mid"><p class="ver" role="status">${said||`Version ${next} is ready.`}</p>${btn(busy==='update'?'Updating…':'Update now',{x:'update'},'go',busy?'disabled':'')}</div>`:'';
+  if(live){ note({visits:(NOTE().visits||0)+1});
+    addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); offer=e; note({in:0}); draw(); soon() });
+    addEventListener('appinstalled',()=>{ offer=null; note({in:1}); if(S?.k==='install') S=null; draw(); fill() });
+    addEventListener('hashchange',soon); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-last>6e5) check() }); setInterval(check,18e5); setTimeout(check,3000); soon();
+    navigator.serviceWorker?.register('sw.js').then(()=>{ if(inApp()||NOTE().in||NOTE().all) fill() }).catch(()=>{}) }
+  return { offers, install, notNow, sheet, check, update, fill, settings, news, version:live?`Version ${VERSION}, ${BUILT}`:'Working copy' } })();
 Net.init({ held:()=>taught()&&(!lesson()||!!lesson().next), haste:()=>!!L?.bot&&!taught()&&{fast:.5,off:.12}[Show.pace]||1, busy:()=>Show.busy||!!L?.bot&&!!S&&!taught()&&V?.winner==null, lobby(l){L=l;fail='';if(!V||!l.host)Net.seen();if(!V)render()}, state(v){ if(v.fight?.over) v.fight=null; /* only a Rope is left to decide, see aftermath() */ Show.take(v,v=>{ const old=V; V=v; const lost=old&&old.turnNo<=v.turnNo&&Object.values(v.cards).find(c=>!c.hid&&c.z==='grave'&&old.cards[c.u]?.z==='sup'); if(lost){gone=goneCard(lost);clearTimeout(goneT);goneT=setTimeout(()=>{gone='';document.querySelector('.gone')?.remove()},2200)} if(!old) setTimeout(()=>{const b=document.querySelector('.board'); if(b) b.scrollTop=1e5},30); if(v.ask?.p===v.me&&v.ask.k!==old?.ask?.k||v.fight&&!old?.fight) S=null; if(['card','read'].includes(S?.k)&&!v.cards[S.u]||S?.k==='over'&&v.winner==null) S=null; status='';
     // the cards that a computer just moved glow for a moment
     if((L?.bot||L?.mixed)&&old){ fresh=new Set(v.did?Object.values(v.cards).filter(c=>c.own!==v.me&&['hall','dun','bp','pro','on','sup'].includes(c.z)&&(old.cards[c.u]?.z!==c.z||old.cards[c.u]?.s!==c.s)).map(c=>c.u):[]);
