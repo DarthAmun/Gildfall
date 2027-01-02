@@ -1,6 +1,6 @@
 """The paintings behind the menus:  python3 card-art/scenes.py <folder with the finished pictures>
 
-Every world has two, named in REALM in index.html (`from`): one for its banner, one for its campaign map. Run it again when one of
+Every world has two, named in REALM in index.html (`from`): one for home and its page, one for its map. Run it again when one of
 these pictures changes. The finished pictures are larger than the ones in art/, so take them from there and not from the game.
 A picture that is still missing in the folder is skipped, and its old painting stays.
 """
