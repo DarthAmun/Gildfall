@@ -4078,7 +4078,7 @@ void main(){
  vec2 f=vec2(F.x*100.,F.y*100./A); float away=smoothstep(14.,46.,length((p-f)*vec2(1.,.85)));
  float sweep=exp(-pow((dot(q-.5,normalize(vec2(1.,.55)))-L.x*.62-L.y*.3)*3.2,2.));
  float foot=smoothstep(.6,.72,q.y)*step(A,1.), rim=clamp(dot(g,L)*5.+length(g)*.8,0.,1.);
- if(K>2.5){ float keep=1.; vec3 a=amber(p,f,away*(1.-.6*foot),sweep,keep); o=screen(b*keep,a+vec3(1.,.85,.5)*rim*.3*sweep); gl_FragColor=vec4(o,1.); return; }
+ if(K>2.5){ float keep=1.; vec3 a=amber(p,away*(1.-.6*foot),sweep,keep); o=screen(b*keep,a+vec3(1.,.85,.5)*rim*.3*sweep); gl_FragColor=vec4(o,1.); return; }
  if(K>.5){ bool bow=K<1.5; o=screen(b*(bow?.9:1.),(bow?rainbow(p,l,sweep)*(1.-.55*foot):pearl(p,f,away*(1.-.7*foot),sweep))+(bow?hue(l+L.x):vec3(1.,.95,.85))*rim*.3*sweep); gl_FragColor=vec4(o,1.); return; }
  // gold leaf: rays and rings engraved around the figure, quiet behind the text at the foot
   vec2 d=p-f; float r=length(d),a=atan(d.y,d.x),n=36.; float k=a/6.28318*n,ci=floor(k),x=fract(k)-.5;
@@ -4095,7 +4095,7 @@ void main(){
  gl_FragColor=vec4(o,1.); }`;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, tex=new Map(); let gl=null, dead=false, U={}, on=false, x=0, y=0, tx=0, ty=0, last=-1e9, rest=null;
   function start(){ const cv=document.createElement('canvas'), q=cv.getContext('webgl',{alpha:false}); if(!q){ dead=true; return } const sh=(t,s)=>{ const o=q.createShader(t); q.shaderSource(o,s); q.compileShader(o); return o }, P=q.createProgram();
-    q.attachShader(P,sh(q.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}')); q.attachShader(P,sh(q.FRAGMENT_SHADER,FS)); q.linkProgram(P); if(!q.getProgramParameter(P,q.LINK_STATUS)){ dead=true; return }
+    q.attachShader(P,sh(q.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}')); q.attachShader(P,sh(q.FRAGMENT_SHADER,FS)); q.linkProgram(P); if(!q.getProgramParameter(P,q.LINK_STATUS)){ dead=true; console.error('The foil does not work',q.getAttachedShaders(P).map(o=>q.getShaderInfoLog(o)).join(' ')); return }
     q.useProgram(P); q.bindBuffer(q.ARRAY_BUFFER,q.createBuffer()); q.bufferData(q.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),q.STATIC_DRAW); const a=q.getAttribLocation(P,'a'); q.enableVertexAttribArray(a); q.vertexAttribPointer(a,2,q.FLOAT,false,0,0);
     for(const n of ['L','F','X','Y','A','K']) U[n]=q.getUniformLocation(P,n); cv.addEventListener('webglcontextlost',()=>{ gl=null; tex.clear() }); gl=q }
   function skin(id,im){ if(tex.has(id)) return tex.get(id); if(!im?.complete||!im.naturalWidth) return null; if(tex.size>5){ const [k,t]=tex.entries().next().value; gl.deleteTexture(t); tex.delete(k) }
