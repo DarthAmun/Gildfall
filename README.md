@@ -1,6 +1,6 @@
 # Guildfall
 
-A trading card game about rival guilds, for 2 to 4 players. This is the online table, with thirteen guildmasters and their decks.
+A trading card game about rival guilds, for 2 to 4 players. This is the online table, with 21 guildmasters and their decks.
 
 **Play:** https://darthamun.github.io/Gildfall/
 
@@ -57,7 +57,7 @@ The site can be installed as an app. **Install the game** stands on the start pa
 
 ## Working on it
 
-Every large card shows the symbol of its set after its type. Sets are in `SETS`; a card without `set` belongs to the first one, The Gates Stand Open. The second one, Lowtide, is being built card by card: its cards stand in a list of their own below `CARDS` (`set:'lowtide'`), and its tide is `tide()` in `Engine`.
+Every large card shows the symbol of its set after its type. Sets are in `SETS`; a card without `set` belongs to the first one, The Gates Stand Open. The second one, Lowtide, is being built card by card: its cards stand in a list of their own below `CARDS` (`set:'lowtide'`), and its tide is `tide()` in `Engine`. The third one, Drowse, has its cards right after them, with its own pack (`WORLD`), amber foil, four campaigns and four bosses. A card whose picture is only a placeholder from the local image model stands in `DRAFT`: the finished picture replaces the files in `art/`, then its id leaves that list.
 
 New cards and decks work with the computer player right away. To teach it how to use them better, see the comment above `Bot` in `index.html`.
 

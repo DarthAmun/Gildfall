@@ -108,7 +108,6 @@ def cool(setup):
 
 
 def make(a, cards, setup):
-    style = a.style or setup['style'] or sys.exit('No style is fixed yet, so say which one with --style.')
     refs, images = [], []
     if a.ref is not None:
         refs = [pathlib.Path(r) for r in a.ref] or [HERE / r for r in setup['reference'] or sys.exit('No style reference is fixed yet.')]
@@ -117,7 +116,7 @@ def make(a, cards, setup):
             if not (COMFY / 'input' / images[-1]).exists(): shutil.copy(ref, COMFY / 'input' / images[-1])
     comfy = call('/system_stats')['system']['comfyui_version']
     for id in a.ids:
-        card = cards[id]
+        card = cards[id]; style = a.style or card.get('style') or setup['style']
         if card.get('chosen') and not a.again:
             sys.exit(f'{id} has an approved picture. --again makes new tries next to it, and never touches it.')
         for _ in range(a.n):
@@ -199,6 +198,6 @@ for n in ('placeholder', 'export'):
     else: q.add_argument('--replace', action='store_true', help='only when Amon wants a finished picture replaced')
 a = p.parse_args(); cards, setup = load('cards.json'), load('setup.json')
 if a.do == 'show':
-    for id in a.ids: print(f'== {id}\n' + prompt_for(cards[id], setup, a.style or setup['style'] or 'painted', [] if a.ref is None else a.ref or setup['reference'] or ['?']) + '\n')
+    for id in a.ids: print(f'== {id}\n' + prompt_for(cards[id], setup, a.style or cards[id].get('style') or setup['style'], [] if a.ref is None else a.ref or setup['reference'] or ['?']) + '\n')
 else:
     {'make': make, 'approve': approve, 'placeholder': placeholder, 'export': export}[a.do](a, cards, setup)
