@@ -24,6 +24,8 @@ Everything outside a match has one bar with six places (`topbar()`): home, campa
 - **Worlds** (`#world-lowtide`, `#world-lowtide-cards`, `worldPage()`) is the page of a set over its painting: story, guildmasters, dungeons on a path, guildhalls and cards.
 - **Matches** has the weekly challenge, practice (`#practice`), playing with friends (`#friends`) and free matches. Practice and friends both use `setup()` and `picker()`, which list new decks by themselves.
 
+- **Card gallery** (`#gallery`, `gallery()`), **rules** (`#rules/fights`, `rules()`, one chapter at a time), the **deck builder** (`#my-guild/deck-<id>`, `bench()`) and the **room** before a match (`lobby()`) are full-screen paintings too. Long lists of cards turn pages (`leaves()`).
+
 A new set needs an entry in `REALM`: its two paintings, its lines and where its campaigns stand on the map. `card-art/scenes.py` makes the paintings `art/scene-*.webp` out of finished pictures. An address of exactly five letters is always read as a room code, so don't give a page one.
 
 ## Guildhalls and the number of dungeons
