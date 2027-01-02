@@ -15,7 +15,16 @@ Every step in a match is shown: cards come to the middle, point at their targets
 
 Guildmasters talk: a short scene opens a match, they say something when a guild gains its first prestige, and your rival has the last word at the end. All lines stand in `SAY` in `index.html`, those of a campaign step in `say` of that step in `CAMPS`.
 
-The start page only says where to go (`home()`). Practice has the address `#practice`, playing with friends `#friends`; both use `setup()` and `picker()` in `index.html`, which list new decks by themselves.
+## The menus
+
+Everything outside a match has one bar with six places (`topbar()`): home, campaigns, matches, worlds, guild and packs. On a phone it sits at the bottom.
+
+- **Home** (`home()`) is a painting of one world. The arrows and signs change the world, and **Enter** opens its campaigns.
+- **Campaigns** (`#campaigns`, `#campaigns-lowtide`, `atlas()`) is a map for each world. One campaign opens beside it (`#my-guild/way-<guildmaster>`, `road()`).
+- **Worlds** (`#world-lowtide`, `#world-lowtide-cards`, `worldPage()`) is the page of a set: story, campaigns as banners, guildmasters, dungeons, guildhalls and cards.
+- **Matches** has the weekly challenge, practice (`#practice`), playing with friends (`#friends`) and free matches. Practice and friends both use `setup()` and `picker()`, which list new decks by themselves.
+
+A new set needs an entry in `REALM`: its two paintings, its lines and where its campaigns stand on the map. `card-art/scenes.py` makes the paintings `art/scene-*.webp` out of finished pictures. An address of exactly five letters is always read as a room code, so don't give a page one.
 
 ## Guildhalls and the number of dungeons
 
